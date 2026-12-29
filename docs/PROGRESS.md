@@ -1,6 +1,6 @@
 # Clinova development progress
 
-Phases 01–06 are approved (04 and 06 on 2026-12-30). Phase 07 is awaiting review. Earlier "awaiting review" and email delivery notes below are historical and superseded.
+Phases 01–07 are approved (04, 06 and 07 on 2026-12-30). Phase 08 has not started. Earlier "awaiting review" and email delivery notes below are historical and superseded.
 
 | Phase | Name | Status | Evidence / notes |
 |---|---|---|---|
@@ -10,7 +10,7 @@ Phases 01–06 are approved (04 and 06 on 2026-12-30). Phase 07 is awaiting revi
 | 04 | Authentication & Authorization | Approved | MVP authentication checks passed on LocalDB. Email verification and recovery deferred. |
 | 05 | Clinics, Doctors & Search | Approved | LocalDB workflow and search checks passed. |
 | 06 | Scheduling & Appointment Booking | Approved | Booking, queue, follow-up, no-show and closure checks passed on LocalDB. Booking rules approved (IMPLEMENTATION_PLAN.md). |
-| 07 | Medical Records & Prescriptions | Awaiting review | Records, prescriptions, revisions, completion and access checks passed on LocalDB. |
+| 07 | Medical Records & Prescriptions | Approved | Records, prescriptions, revisions, completion and access checks passed on LocalDB. |
 | 08 | Payments & Reviews | Not started | |
 | 09 | SignalR & Notifications | Not started | |
 | 10 | MudBlazor Dashboards | Not started | |
