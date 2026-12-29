@@ -8,7 +8,8 @@ namespace Clinova.Presentation.Controllers;
 [ApiController]
 [Route("api/catalog")]
 [TypeFilter(typeof(ApiExceptionFilter))]
-public sealed class CatalogController(DoctorSearchService search, DoctorFileService files) : ControllerBase
+public sealed class CatalogController(
+    DoctorSearchService search, DoctorFileService files, ReviewService reviews) : ControllerBase
 {
     [HttpGet("clinics")]
     public Task<IReadOnlyList<ClinicOption>> Clinics(CancellationToken ct) => search.GetClinicsAsync(ct);
@@ -24,6 +25,10 @@ public sealed class CatalogController(DoctorSearchService search, DoctorFileServ
         [FromQuery] int page = 1, [FromQuery] int pageSize = 20) =>
         search.SearchAsync(new DoctorSearch(name, specialtyId, governorate, area, clinicId,
             maxFee, minRating, availableOnly, sort, page, pageSize), ct);
+
+    [HttpGet("doctors/{id:int}/reviews")]
+    public Task<PageResult<PublicReviewView>> Reviews(int id, CancellationToken ct, [FromQuery] int page = 1) =>
+        reviews.ForDoctorAsync(id, page, ct);
 
     [HttpGet("doctors/{id:int}/photo")]
     public async Task<IActionResult> Photo(int id, CancellationToken ct)

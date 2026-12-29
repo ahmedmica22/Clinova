@@ -10,6 +10,14 @@ public static class ClinicTime
 
     public static DateOnly DateOf(DateTimeOffset instant) => DateOnly.FromDateTime(LocalDateTime(instant));
 
+    // Midnight can be skipped or repeated on daylight saving days, so report ranges use this.
+    public static DateTimeOffset StartOfDay(DateOnly date)
+    {
+        var local = date.ToDateTime(TimeOnly.MinValue, DateTimeKind.Unspecified);
+        if (Zone.IsInvalidTime(local)) local = local.AddHours(1);
+        return new DateTimeOffset(TimeZoneInfo.ConvertTimeToUtc(local, Zone));
+    }
+
     public static DateTimeOffset ToUtc(DateOnly date, TimeOnly time)
     {
         var local = date.ToDateTime(time, DateTimeKind.Unspecified);

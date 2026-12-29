@@ -11,6 +11,14 @@ public sealed class Appointment
     public static readonly AppointmentStatus[] ReleasedStatuses =
         [AppointmentStatus.Cancelled, AppointmentStatus.NoShow];
 
+    public void EnsureCanBePaid()
+    {
+        if (ReleasedStatuses.Contains(Status))
+            throw new InvalidOperationException("Cancelled and missed appointments cannot be paid.");
+        if (ConsultationFee <= 0)
+            throw new InvalidOperationException("There is nothing to pay for this appointment.");
+    }
+
     // The visit itself, not only the booking, must fall inside the follow-up window.
     public bool AllowsFollowUpOn(DateOnly visitDate, int validDays) =>
         CompletedAt is not null && visitDate <= ClinicTime.DateOf(CompletedAt.Value).AddDays(validDays);

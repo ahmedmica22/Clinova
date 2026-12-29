@@ -41,6 +41,7 @@ public interface IClinovaDbContext : IAsyncDisposable
     DbSet<Prescription> Prescriptions { get; }
     DbSet<PrescriptionItem> PrescriptionItems { get; }
     DbSet<PrescriptionRevision> PrescriptionRevisions { get; }
+    DbSet<Payment> Payments { get; }
     DbSet<Review> Reviews { get; }
     DbSet<Notification> Notifications { get; }
     DbSet<AuditLog> AuditLogs { get; }

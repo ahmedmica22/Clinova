@@ -60,6 +60,7 @@ public sealed class BookingService(IClinovaDbContextFactory factory, TimeProvide
             input with { PatientId = original.PatientId, IdempotencyKey = key }, clock.GetUtcNow(), ct,
             followUpOf, original.ConsultationFee);
         await db.SaveChangesAsync(ct);
+        await MovePaymentsAsync(db, original, replacement, ct);
         db.Audit(userId, "AppointmentRescheduledFrom", nameof(Appointment), original.Id, clock.GetUtcNow());
         db.Audit(userId, "AppointmentRescheduledTo", nameof(Appointment), replacement.Id, clock.GetUtcNow());
         await db.SaveChangesAsync(ct);
@@ -137,6 +138,14 @@ public sealed class BookingService(IClinovaDbContextFactory factory, TimeProvide
             orderby a.Id descending
             select new BookingView(a.Id, a.PatientId, a.WorkingSessionId, a.AppointmentSlotId, a.QueueNumber,
                 a.Status, a.ConsultationFee)).Take(100).ToListAsync(ct);
+    }
+
+    private static async Task MovePaymentsAsync(IClinovaDbContext db, Appointment original,
+        Appointment replacement, CancellationToken ct)
+    {
+        var paid = await db.Payments.Where(p => p.AppointmentId == original.Id &&
+            p.TransactionStatus == TransactionStatus.Succeeded).ToListAsync(ct);
+        foreach (var payment in paid) payment.TransferTo(replacement);
     }
 
     // Reschedule and follow-up keys are prefixed, so the caller's part must leave room for it.

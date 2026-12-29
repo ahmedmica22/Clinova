@@ -20,6 +20,10 @@ public static class ApplicationRegistration
         services.AddScoped<MedicalRecordService>();
         services.AddScoped<PrescriptionService>();
         services.AddScoped<RecordReadingService>();
+        services.AddScoped<PaymentService>();
+        services.AddScoped<RevenueReportService>();
+        services.AddScoped<ReviewService>();
+        services.AddScoped<ReviewModerationService>();
         return services;
     }
 }

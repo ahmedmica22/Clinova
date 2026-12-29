@@ -1,5 +1,6 @@
 using Clinova.Application.Interfaces;
 using Clinova.Infrastructure.Identity;
+using Clinova.Infrastructure.Payments;
 using Clinova.Infrastructure.Persistence;
 using Clinova.Infrastructure.Storage;
 using Microsoft.AspNetCore.Identity;
@@ -29,6 +30,7 @@ public static class InfrastructureRegistration
         services.AddScoped<IAccountService, AccountService>();
         services.AddScoped<RefreshTokenStore>();
         services.AddScoped<TokenService>();
+        services.AddSingleton<IPaymentGateway, MockPaymentGateway>();
         return services;
     }
 }

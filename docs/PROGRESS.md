@@ -1,6 +1,7 @@
 # Clinova development progress
 
-Phases 01–07 are approved (04, 06 and 07 on 2026-12-30). Phase 08 has not started. Earlier "awaiting review" and email delivery notes below are historical and superseded.
+Phases 01–07 are approved (04, 06 and 07 on 2026-12-30). On 2026-12-30 the user asked to
+continue through the remaining phases; finished ones are marked Awaiting review. Earlier "awaiting review" and email delivery notes below are historical and superseded.
 
 | Phase | Name | Status | Evidence / notes |
 |---|---|---|---|
@@ -11,7 +12,7 @@ Phases 01–07 are approved (04, 06 and 07 on 2026-12-30). Phase 08 has not star
 | 05 | Clinics, Doctors & Search | Approved | LocalDB workflow and search checks passed. |
 | 06 | Scheduling & Appointment Booking | Approved | Booking, queue, follow-up, no-show and closure checks passed on LocalDB. Booking rules approved (IMPLEMENTATION_PLAN.md). |
 | 07 | Medical Records & Prescriptions | Approved | Records, prescriptions, revisions, completion and access checks passed on LocalDB. |
-| 08 | Payments & Reviews | Not started | |
+| 08 | Payments & Reviews | Awaiting review | Payment, revenue and review checks passed on a test database. |
 | 09 | SignalR & Notifications | Not started | |
 | 10 | MudBlazor Dashboards | Not started | |
 | 11 | React Native Patient Application | Not started | |
@@ -442,3 +443,27 @@ verify-catalog, verify-scheduling and the new verify-remaining passed on LocalDB
 verify-remaining covers the 17 endpoints no earlier script called, including the queue
 position, receptionist denial on records and record paging. Every endpoint returned a
 successful status at least once. Synthetic data was cleaned up.
+
+## 2026-12-30 — Phase 08: Payments and reviews
+
+What changed
+- At-clinic cash/card recording by the doctor or clinic receptionist; simulated online
+  payment for patients through IPaymentGateway (MockPaymentGateway, tokens
+  `mock-approved` and `mock-declined`; anything else is refused).
+- Payment history, per-appointment status, and a revenue report scoped to the actor
+  that keeps simulated money apart.
+- Reviews by the attending patient, public list per doctor, admin hide/restore.
+- Payment and Review now own their rules. No migration was needed.
+
+Provisional rules (please confirm)
+- The amount is always the booking fee; no partial payments or refunds.
+- A successful payment moves with a rescheduled booking.
+- Cancelling a paid booking keeps the payment on record, still counted as received.
+
+Known limit
+- The mock charge runs inside the scheduling transaction. A real provider needs two
+  steps: save a pending attempt, charge outside the lock, then confirm.
+
+Verification: build 0 warnings, 0 errors; no pending model changes.
+.local/verify-payments.ps1 passed against the disposable ClinovaDb_Test database.
+Completed visit status for the review checks was set by SQL.
