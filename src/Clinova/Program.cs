@@ -11,7 +11,7 @@ builder.Services.AddCascadingAuthenticationState();
 builder.Services.AddMudServices();
 builder.Services.AddControllersWithViews();
 builder.Services.AddProblemDetails();
-builder.Services.AddSignalR();
+builder.Services.AddLiveUpdates();
 builder.Services.AddAccountRateLimiting();
 
 builder.Services.AddApplication();

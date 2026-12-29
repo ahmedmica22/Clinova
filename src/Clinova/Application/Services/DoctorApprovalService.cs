@@ -10,7 +10,8 @@ using Microsoft.EntityFrameworkCore;
 namespace Clinova.Application.Services;
 
 // Administrator review of doctors and their clinic assignment.
-public sealed class DoctorApprovalService(IClinovaDbContextFactory factory, TimeProvider clock)
+public sealed class DoctorApprovalService(IClinovaDbContextFactory factory, LiveAnnouncer live,
+    TimeProvider clock)
 {
     public async Task<IReadOnlyList<DoctorReviewItem>> GetReviewQueueAsync(ClaimsPrincipal actor, CancellationToken ct)
     {
@@ -46,6 +47,7 @@ public sealed class DoctorApprovalService(IClinovaDbContextFactory factory, Time
         NotifyDoctor(db, doctor, approved);
         await db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
+        await live.NotificationAsync(doctor.UserId);
     }
 
     public async Task AssignClinicAsync(ClaimsPrincipal actor, int doctorId, int clinicId, CancellationToken ct)
@@ -86,8 +88,5 @@ public sealed class DoctorApprovalService(IClinovaDbContextFactory factory, Time
     }
 
     private void NotifyDoctor(IClinovaDbContext db, Doctor doctor, bool approved) =>
-        db.Notifications.Add(new Notification(doctor.UserId, null, "Doctor verification",
-            approved ? "Your verification was approved." : "Your verification was rejected. Review your profile.",
-            NotificationType.DoctorVerificationUpdated, false, clock.GetUtcNow(), null, null,
-            DeliveryStatus.NotRequired, 0, null, null));
+        Notices.Add(db, doctor.UserId, null, NotificationType.DoctorVerificationUpdated, clock.GetUtcNow(), approved);
 }

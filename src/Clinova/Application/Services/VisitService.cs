@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Clinova.Application.Services;
 
 // The visit lifecycle at the clinic and the live queue.
-public sealed class VisitService(IClinovaDbContextFactory factory, TimeProvider clock)
+public sealed class VisitService(IClinovaDbContextFactory factory, LiveAnnouncer live, TimeProvider clock)
 {
     public Task<BookingView> CheckInAsync(ClaimsPrincipal actor, int id, CancellationToken ct) =>
         ChangeAsync(actor, id, doctorOnly: false, "AppointmentCheckedIn", (_, appointment, session) =>
@@ -26,6 +26,7 @@ public sealed class VisitService(IClinovaDbContextFactory factory, TimeProvider 
             EnsureSessionIsToday(session);
             await EnsureIsNextAsync(db, appointment, session, ct);
             appointment.StartConsultation(clock.GetUtcNow());
+            await NotifyNextInQueueAsync(db, appointment, session, ct);
         }, ct);
 
     public Task<BookingView> CompleteAsync(ClaimsPrincipal actor, int id, CancellationToken ct) =>
@@ -57,6 +58,30 @@ public sealed class VisitService(IClinovaDbContextFactory factory, TimeProvider 
         return entries.Select((a, index) => new QueueEntry(a.Id, a.QueueNumber!.Value, index + 1)).ToList();
     }
 
+    // A patient sees their own place without seeing anyone else in the queue.
+    public async Task<PatientQueueView> OwnQueuePlaceAsync(ClaimsPrincipal actor, int id, CancellationToken ct)
+    {
+        await using var db = await factory.CreateAsync(ct);
+        var (appointment, session, patient) =
+            await BookingAccess.LoadAuthorizedAsync(db, actor, id, false, false, ct);
+        if (!patient) throw new UnauthorizedAccessException();
+        if (appointment.QueueNumber is not int number) throw new InvalidOperationException("Not a queue booking.");
+        var ahead = await db.Appointments.CountAsync(a => a.WorkingSessionId == session.Id &&
+            a.Status == AppointmentStatus.CheckedIn && a.QueueNumber < number, ct);
+        return new(appointment.Id, number, appointment.Status, ahead);
+    }
+
+    private async Task NotifyNextInQueueAsync(IClinovaDbContext db, Appointment current, WorkingSession session,
+        CancellationToken ct)
+    {
+        if (session.BookingType != BookingType.Queue) return;
+        var next = await db.Appointments.Where(a => a.WorkingSessionId == session.Id && a.Id != current.Id &&
+            a.Status == AppointmentStatus.CheckedIn).OrderBy(a => a.QueueNumber).FirstOrDefaultAsync(ct);
+        if (next is null) return;
+        var userId = await db.Patients.Where(p => p.Id == next.PatientId).Select(p => p.UserId).SingleAsync(ct);
+        Notices.Add(db, userId, next.Id, NotificationType.QueueUpdated, clock.GetUtcNow());
+    }
+
     // Every staff action on a visit: authorize, apply the change, audit and commit together.
     private async Task<BookingView> ChangeAsync(ClaimsPrincipal actor, int id, bool doctorOnly, string auditAction,
         Func<IClinovaDbContext, Appointment, WorkingSession, Task> change, CancellationToken ct)
@@ -70,6 +95,7 @@ public sealed class VisitService(IClinovaDbContextFactory factory, TimeProvider 
         db.Audit(userId, auditAction, nameof(Appointment), appointment.Id, clock.GetUtcNow());
         await db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
+        await live.AppointmentAsync(appointment.Id);
         return BookingAccess.View(appointment);
     }
 

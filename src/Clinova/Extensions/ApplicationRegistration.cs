@@ -24,6 +24,10 @@ public static class ApplicationRegistration
         services.AddScoped<RevenueReportService>();
         services.AddScoped<ReviewService>();
         services.AddScoped<ReviewModerationService>();
+        services.AddScoped<LiveAnnouncer>();
+        services.AddScoped<NotificationService>();
+        services.AddScoped<NotificationDelivery>();
+        services.AddScoped<DeviceService>();
         return services;
     }
 }

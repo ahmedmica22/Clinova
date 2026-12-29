@@ -13,7 +13,7 @@ continue through the remaining phases; finished ones are marked Awaiting review.
 | 06 | Scheduling & Appointment Booking | Approved | Booking, queue, follow-up, no-show and closure checks passed on LocalDB. Booking rules approved (IMPLEMENTATION_PLAN.md). |
 | 07 | Medical Records & Prescriptions | Approved | Records, prescriptions, revisions, completion and access checks passed on LocalDB. |
 | 08 | Payments & Reviews | Awaiting review | Payment, revenue and review checks passed on a test database. |
-| 09 | SignalR & Notifications | Not started | |
+| 09 | SignalR & Notifications | Awaiting review | Live update, inbox, reminder and retry checks passed; push is simulated. |
 | 10 | MudBlazor Dashboards | Not started | |
 | 11 | React Native Patient Application | Not started | |
 | 12 | Gemini AI Clinic Assistant | Not started | |
@@ -467,3 +467,24 @@ Known limit
 Verification: build 0 warnings, 0 errors; no pending model changes.
 .local/verify-payments.ps1 passed against the disposable ClinovaDb_Test database.
 Completed visit status for the review checks was set by SQL.
+
+## 2026-12-30 — Phase 09: SignalR and notifications
+
+What changed
+- After each committed booking, visit, payment, session or prescription change, the
+  people concerned get a "changed" message with ids only; clients refetch through the
+  API. Patients use /hubs/patient; management screens use the in-process LiveFeed.
+- In-app notifications for patients, doctors and reception with unread count and read
+  state; device token registration; patient queue place endpoint.
+- NotificationWorker sends due pushes and reminders, retrying up to five times.
+- No migration was needed.
+
+Provisional rules (please confirm)
+- Reminders go 24 hours before the visit; later bookings get none.
+- In a queue, the next checked-in patient is told when a consultation starts.
+
+Not done: real FCM delivery. MockPushSender stands in until test credentials exist.
+
+Verification: build 0 warnings, 0 errors. .local/run-regression.ps1 passed all six
+scripts (auth, catalog, scheduling, remaining, payments, notifications) on
+ClinovaDb_Test.

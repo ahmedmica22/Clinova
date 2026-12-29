@@ -9,7 +9,8 @@ using Microsoft.EntityFrameworkCore;
 namespace Clinova.Application.Services;
 
 // Payments at the clinic, the simulated online payment and payment history.
-public sealed class PaymentService(IClinovaDbContextFactory factory, IPaymentGateway gateway, TimeProvider clock)
+public sealed class PaymentService(IClinovaDbContextFactory factory, IPaymentGateway gateway,
+    LiveAnnouncer live, TimeProvider clock)
 {
     public async Task<PaymentView> RecordAtClinicAsync(ClaimsPrincipal actor, int appointmentId,
         ClinicPaymentInput input, CancellationToken ct)
@@ -25,6 +26,7 @@ public sealed class PaymentService(IClinovaDbContextFactory factory, IPaymentGat
         var payment = Payment.AtClinic(appointment, input.Method, input.IdempotencyKey, userId, clock.GetUtcNow());
         await SaveAsync(db, payment, userId, "PaymentRecorded", ct);
         await tx.CommitAsync(ct);
+        await live.AppointmentAsync(appointmentId, LiveTopic.Payment);
         return View(payment);
     }
 
@@ -47,6 +49,7 @@ public sealed class PaymentService(IClinovaDbContextFactory factory, IPaymentGat
         else payment.Fail(result.Reference);
         await SaveAsync(db, payment, userId, "SimulatedPaymentAttempted", ct);
         await tx.CommitAsync(ct);
+        await live.AppointmentAsync(appointmentId, LiveTopic.Payment);
         return View(payment);
     }
 

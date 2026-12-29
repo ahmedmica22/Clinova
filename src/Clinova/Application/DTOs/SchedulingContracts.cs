@@ -8,6 +8,8 @@ public sealed record ExceptionInput(DateOnly Date, TimeOnly? Start, TimeOnly? En
     ScheduleExceptionType Type, string? Reason);
 public sealed record SessionInput(DateOnly Date, ScheduleInput Schedule, int? ScheduleId);
 public sealed record BookingInput(int WorkingSessionId, int? SlotId, int? PatientId, string IdempotencyKey);
+public sealed record PatientQueueView(int AppointmentId, int QueueNumber, AppointmentStatus Status, int Ahead);
+
 public sealed record BookingView(int Id, int PatientId, int WorkingSessionId, int? SlotId,
     int? QueueNumber, AppointmentStatus Status, decimal Fee);
 public sealed record SlotView(int Id, TimeOnly Start, TimeOnly End, bool Available);

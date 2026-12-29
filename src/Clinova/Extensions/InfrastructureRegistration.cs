@@ -1,5 +1,6 @@
 using Clinova.Application.Interfaces;
 using Clinova.Infrastructure.Identity;
+using Clinova.Infrastructure.Notifications;
 using Clinova.Infrastructure.Payments;
 using Clinova.Infrastructure.Persistence;
 using Clinova.Infrastructure.Storage;
@@ -31,6 +32,8 @@ public static class InfrastructureRegistration
         services.AddScoped<RefreshTokenStore>();
         services.AddScoped<TokenService>();
         services.AddSingleton<IPaymentGateway, MockPaymentGateway>();
+        services.AddSingleton<IPushSender, MockPushSender>();
+        services.AddHostedService<NotificationWorker>();
         return services;
     }
 }

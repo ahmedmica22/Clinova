@@ -14,6 +14,10 @@ public sealed class PatientBookingController(BookingService bookings) : Controll
     [HttpGet]
     public Task<IReadOnlyList<BookingView>> List(CancellationToken ct) => bookings.ListAsync(User, ct);
 
+    [HttpGet("{id:int}/queue")]
+    public Task<PatientQueueView> QueuePlace(int id, [FromServices] VisitService visits, CancellationToken ct) =>
+        visits.OwnQueuePlaceAsync(User, id, ct);
+
     [HttpPost]
     public Task<BookingView> Book(BookingInput input, CancellationToken ct) => bookings.BookAsync(User, input, ct);
 

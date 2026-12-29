@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Clinova.Application.Services;
 
 // Dated working sessions: creating, closing and public availability.
-public sealed class SessionService(IClinovaDbContextFactory factory, TimeProvider clock)
+public sealed class SessionService(IClinovaDbContextFactory factory, LiveAnnouncer live, TimeProvider clock)
 {
     public async Task<IReadOnlyList<SessionView>> AvailabilityAsync(int doctorId, DateOnly date, CancellationToken ct)
     {
@@ -59,6 +59,7 @@ public sealed class SessionService(IClinovaDbContextFactory factory, TimeProvide
         AddSlots(db, session.Id, schedule);
         await db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
+        await live.AvailabilityAsync(session.Id);
         return session.Id;
     }
 
@@ -80,6 +81,7 @@ public sealed class SessionService(IClinovaDbContextFactory factory, TimeProvide
         db.Audit(userId, "SessionClosed", nameof(WorkingSession), session.Id, clock.GetUtcNow());
         await db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
+        await live.AvailabilityAsync(session.Id);
     }
 
     private IReadOnlyList<SessionView> HidePastTimes(IReadOnlyList<SessionView> sessions)

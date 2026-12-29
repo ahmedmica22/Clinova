@@ -11,7 +11,8 @@ using Microsoft.EntityFrameworkCore;
 namespace Clinova.Application.Services;
 
 // Prescriptions of a medical record, with their earlier versions.
-public sealed class PrescriptionService(IClinovaDbContextFactory factory, TimeProvider clock)
+public sealed class PrescriptionService(IClinovaDbContextFactory factory, LiveAnnouncer live,
+    TimeProvider clock)
 {
     private const int MaxItems = 50;
 
@@ -32,6 +33,7 @@ public sealed class PrescriptionService(IClinovaDbContextFactory factory, TimePr
         db.Audit(userId, "PrescriptionCreated", nameof(Prescription), prescription.Id, clock.GetUtcNow());
         await db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
+        await live.AppointmentAsync(appointment.Id, LiveTopic.Notification);
         return prescription.Id;
     }
 
@@ -86,9 +88,7 @@ public sealed class PrescriptionService(IClinovaDbContextFactory factory, TimePr
     {
         var patientUser = await db.Patients.Where(p => p.Id == appointment.PatientId)
             .Select(p => p.UserId).SingleAsync(ct);
-        db.Notifications.Add(new Notification(patientUser, appointment.Id, "Prescription available",
-            "A prescription is available in your visit history.", NotificationType.PrescriptionAvailable, false,
-            clock.GetUtcNow(), null, null, DeliveryStatus.NotRequired, 0, null, null));
+        Notices.Add(db, patientUser, appointment.Id, NotificationType.PrescriptionAvailable, clock.GetUtcNow());
     }
 
     private static void AddItems(IClinovaDbContext db, int prescriptionId, IReadOnlyList<ItemInput> items) =>

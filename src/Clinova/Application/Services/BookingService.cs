@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Clinova.Application.Services;
 
 // Booking, cancellation, rescheduling, follow-ups and booking lists.
-public sealed class BookingService(IClinovaDbContextFactory factory, TimeProvider clock)
+public sealed class BookingService(IClinovaDbContextFactory factory, LiveAnnouncer live, TimeProvider clock)
 {
     private const string ReschedulePrefix = "reschedule:";
     private const string FollowUpPrefix = "followup:";
@@ -25,6 +25,7 @@ public sealed class BookingService(IClinovaDbContextFactory factory, TimeProvide
         var appointment = await BookingReservation.ReserveAsync(db, actor, input, clock.GetUtcNow(), ct);
         await SaveNewBookingAsync(db, actor, appointment, ct);
         await tx.CommitAsync(ct);
+        await live.AppointmentAsync(appointment.Id);
         return BookingAccess.View(appointment);
     }
 
@@ -63,8 +64,11 @@ public sealed class BookingService(IClinovaDbContextFactory factory, TimeProvide
         await MovePaymentsAsync(db, original, replacement, ct);
         db.Audit(userId, "AppointmentRescheduledFrom", nameof(Appointment), original.Id, clock.GetUtcNow());
         db.Audit(userId, "AppointmentRescheduledTo", nameof(Appointment), replacement.Id, clock.GetUtcNow());
+        await Notices.RescheduledAsync(db, replacement, clock.GetUtcNow(), ct);
         await db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
+        await live.AppointmentAsync(original.Id);
+        await live.AppointmentAsync(replacement.Id);
         return BookingAccess.View(replacement);
     }
 
@@ -77,8 +81,10 @@ public sealed class BookingService(IClinovaDbContextFactory factory, TimeProvide
         appointment.Cancel(clock.GetUtcNow(), reason);
         var userId = await db.RequireUserAsync(actor, ct);
         db.Audit(userId, "AppointmentCancelled", nameof(Appointment), appointment.Id, clock.GetUtcNow());
+        await Notices.CancelledAsync(db, appointment, clock.GetUtcNow(), ct);
         await db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
+        await live.AppointmentAsync(appointment.Id);
         return BookingAccess.View(appointment);
     }
 
@@ -113,6 +119,7 @@ public sealed class BookingService(IClinovaDbContextFactory factory, TimeProvide
             input with { PatientId = previous.PatientId, IdempotencyKey = key }, clock.GetUtcNow(), ct, previous);
         await SaveNewBookingAsync(db, actor, booking, ct);
         await tx.CommitAsync(ct);
+        await live.AppointmentAsync(booking.Id);
         return BookingAccess.View(booking);
     }
 
@@ -171,6 +178,7 @@ public sealed class BookingService(IClinovaDbContextFactory factory, TimeProvide
         if (!isNew) return;
         var userId = await db.RequireUserAsync(actor, ct);
         db.Audit(userId, "AppointmentBooked", nameof(Appointment), appointment.Id, clock.GetUtcNow());
+        await Notices.BookedAsync(db, appointment, clock.GetUtcNow(), ct);
         await db.SaveChangesAsync(ct);
     }
 
