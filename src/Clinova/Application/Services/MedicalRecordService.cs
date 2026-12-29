@@ -1,6 +1,7 @@
 using System.Data;
 using System.Security.Claims;
 using System.Text.Json;
+using Clinova.Application.Common;
 using Clinova.Application.Interfaces;
 using Clinova.Domain.Entities;
 using Clinova.Domain.Enums;
@@ -48,7 +49,7 @@ public sealed class MedicalRecordService(IClinovaDbContextFactory factory, TimeP
                 input.TreatmentPlan, input.FollowUpRecommendations, input.PatientSummary, now, null);
             db.MedicalRecords.Add(record);
             await db.SaveChangesAsync(ct);
-            db.Audit(userId, "MedicalRecordCreated", nameof(MedicalRecord), record.Id);
+            db.Audit(userId, "MedicalRecordCreated", nameof(MedicalRecord), record.Id, now);
         }
         else
         {
@@ -60,7 +61,7 @@ public sealed class MedicalRecordService(IClinovaDbContextFactory factory, TimeP
                 record.PatientSummary, userId, now));
             record.Update(input.Symptoms, input.Diagnosis, input.ClinicalNotes, input.TreatmentPlan,
                 input.FollowUpRecommendations, input.PatientSummary, now);
-            db.Audit(userId, "MedicalRecordUpdated", nameof(MedicalRecord), record.Id);
+            db.Audit(userId, "MedicalRecordUpdated", nameof(MedicalRecord), record.Id, now);
         }
         await db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
@@ -84,7 +85,7 @@ public sealed class MedicalRecordService(IClinovaDbContextFactory factory, TimeP
         db.Notifications.Add(new Notification(patientUser, appointment.Id, "Prescription available",
             "A prescription is available in your visit history.", NotificationType.PrescriptionAvailable, false,
             clock.GetUtcNow(), null, null, DeliveryStatus.NotRequired, 0, null, null));
-        db.Audit(userId, "PrescriptionCreated", nameof(Prescription), prescription.Id);
+        db.Audit(userId, "PrescriptionCreated", nameof(Prescription), prescription.Id, clock.GetUtcNow());
         await db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
         return prescription.Id;
@@ -110,7 +111,7 @@ public sealed class MedicalRecordService(IClinovaDbContextFactory factory, TimeP
         prescription.Update(input.GeneralInstructions);
         db.PrescriptionItems.RemoveRange(items);
         AddItems(db, prescriptionId, input.Items);
-        db.Audit(userId, "PrescriptionUpdated", nameof(Prescription), prescriptionId);
+        db.Audit(userId, "PrescriptionUpdated", nameof(Prescription), prescriptionId, clock.GetUtcNow());
         await db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
     }
@@ -119,7 +120,7 @@ public sealed class MedicalRecordService(IClinovaDbContextFactory factory, TimeP
     public async Task<IReadOnlyList<RecordView>> OwnRecordsAsync(ClaimsPrincipal actor, int page, CancellationToken ct)
     {
         await using var db = await factory.CreateAsync(ct);
-        var userId = await ClinicCatalogService.RequireRoleAsync(db, actor, "Patient", ct);
+        var userId = await db.RequireRoleAsync(actor, "Patient", ct);
         var patientId = await db.Patients.Where(p => p.UserId == userId).Select(p => p.Id).SingleAsync(ct);
         return await LoadAsync(db, patientId, null, page, ct);
     }
@@ -132,11 +133,11 @@ public sealed class MedicalRecordService(IClinovaDbContextFactory factory, TimeP
         var related = await (from a in db.Appointments
             join s in db.WorkingSessions on a.WorkingSessionId equals s.Id
             where a.PatientId == patientId && s.DoctorId == doctorId &&
-                  a.Status != AppointmentStatus.Cancelled && a.Status != AppointmentStatus.NoShow
+                  !Appointment.ReleasedStatuses.Contains(a.Status)
             select a.Id).AnyAsync(ct);
         if (!related) throw new UnauthorizedAccessException();
         var records = await LoadAsync(db, patientId, doctorId, page, ct);
-        db.Audit(userId, "PatientRecordsViewed", nameof(Patient), patientId);
+        db.Audit(userId, "PatientRecordsViewed", nameof(Patient), patientId, clock.GetUtcNow());
         await db.SaveChangesAsync(ct);
         return records;
     }
@@ -208,7 +209,7 @@ public sealed class MedicalRecordService(IClinovaDbContextFactory factory, TimeP
     private static async Task<(string UserId, int DoctorId)> DoctorAsync(IClinovaDbContext db,
         ClaimsPrincipal actor, CancellationToken ct)
     {
-        var userId = await ClinicCatalogService.RequireRoleAsync(db, actor, "Doctor", ct);
+        var userId = await db.RequireRoleAsync(actor, "Doctor", ct);
         var doctorId = await db.Doctors.Where(d => d.UserId == userId && d.VerificationStatus == DoctorVerificationStatus.Approved)
             .Select(d => (int?)d.Id).SingleOrDefaultAsync(ct) ?? throw new UnauthorizedAccessException();
         return (userId, doctorId);

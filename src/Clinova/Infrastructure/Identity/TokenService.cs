@@ -5,7 +5,7 @@ using Microsoft.IdentityModel.Tokens;
 
 namespace Clinova.Infrastructure.Identity;
 
-public sealed class TokenService(IConfiguration configuration)
+public sealed class TokenService(IConfiguration configuration, TimeProvider clock)
 {
     public string CreateToken(ApplicationUser user, IEnumerable<string> roles)
     {
@@ -24,7 +24,7 @@ public sealed class TokenService(IConfiguration configuration)
         };
         claims.AddRange(roles.Select(role => new Claim("role", role)));
         var token = new JwtSecurityToken(issuer, audience, claims,
-            expires: DateTime.UtcNow.AddMinutes(15),
+            expires: clock.GetUtcNow().UtcDateTime.AddMinutes(15),
             signingCredentials: new SigningCredentials(
                 new SymmetricSecurityKey(Encoding.UTF8.GetBytes(key)), SecurityAlgorithms.HmacSha256));
         return new JwtSecurityTokenHandler().WriteToken(token);

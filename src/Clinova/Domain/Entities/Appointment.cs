@@ -1,3 +1,4 @@
+using Clinova.Domain;
 using Clinova.Domain.Enums;
 
 namespace Clinova.Domain.Entities;
@@ -5,6 +6,13 @@ namespace Clinova.Domain.Entities;
 public sealed class Appointment
 {
     private Appointment() { }
+
+    // Statuses that free a fixed slot and no longer count as a relationship with the doctor.
+    public static readonly AppointmentStatus[] ReleasedStatuses = [AppointmentStatus.Cancelled, AppointmentStatus.NoShow];
+
+    // The visit itself, not only the booking, must fall inside the follow-up window.
+    public bool AllowsFollowUpOn(DateOnly visitDate, int validDays) =>
+        CompletedAt is not null && visitDate <= ClinicTime.DateOf(CompletedAt.Value).AddDays(validDays);
 
     public Appointment(
         int patientId,

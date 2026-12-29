@@ -399,3 +399,26 @@ Verification
 Deferred
 - Printing/PDF download belongs to the management pages (Phase 10) and mobile app
   (Phase 11).
+
+## 2026-12-30 — Code principles review and refactor
+
+No intended behavior change.
+- Split SchedulingService into ScheduleService, BookingService and VisitService, and
+  ClinicCatalogService into DoctorSearchService, DoctorProfileService and
+  ClinicAdministrationService.
+- Controllers use IAccountService and no longer reference Infrastructure or Identity.
+- One place each for actor checks, Egypt time, released appointment statuses and the
+  follow-up window. TimeProvider is injected where services read the time.
+- Typed responses replace anonymous objects for the admin catalog and own schedule.
+- ReserveAsync split into focused methods; two overlap queries merged into one.
+- ApiExceptionFilter moved to its own file; file store renamed IProtectedFileStore.
+
+Verification: build 0 warnings, 0 errors. verify-auth, verify-catalog and
+verify-scheduling passed, with added checks for overlapping queue and fixed bookings,
+the admin catalog and own schedule. The queue position endpoint has no check.
+
+Accepted tradeoffs
+- Application uses EF Core abstractions (DbSet, queries) behind IClinovaDbContext.
+- Account registration rules live in the Identity adapter.
+- Several entities are data holders; multi-entity rules live in application services.
+- No unit test project; checks are local end-to-end scripts outside Git.

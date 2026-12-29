@@ -1,6 +1,6 @@
 namespace Clinova.Application.Interfaces;
 
-public interface IVerificationDocumentStore
+public interface IProtectedFileStore
 {
     Task<string> SaveAsync(Stream content, string extension, CancellationToken cancellationToken);
     Task<Stream> OpenAsync(string reference, CancellationToken cancellationToken);

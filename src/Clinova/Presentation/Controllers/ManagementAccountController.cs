@@ -1,17 +1,14 @@
-using Clinova.Application.Services;
-using Clinova.Infrastructure.Identity;
+using System.ComponentModel.DataAnnotations;
+using Clinova.Application.Interfaces;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
-using System.ComponentModel.DataAnnotations;
 
 namespace Clinova.Presentation.Controllers;
 
 [Route("account")]
-[TypeFilter(typeof(CatalogExceptionFilter))]
-public sealed class ManagementAccountController(
-    AccountService accounts, SignInManager<ApplicationUser> signIn) : Controller
+[TypeFilter(typeof(ApiExceptionFilter))]
+public sealed class ManagementAccountController(IAccountService accounts) : Controller
 {
     [Authorize(Policy = "Management")]
     [HttpPost("profile")]
@@ -58,13 +55,10 @@ public sealed class ManagementAccountController(
     [HttpPost("change-password")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> ChangePassword(
-        [FromForm] string currentPassword, [FromForm] string newPassword,
-        [FromServices] UserManager<ApplicationUser> userManager)
+        [FromForm] string currentPassword, [FromForm] string newPassword)
     {
-        var user = await userManager.GetUserAsync(User);
-        if (user is null || !user.IsActive) return Unauthorized();
-        var result = await userManager.ChangePasswordAsync(user, currentPassword, newPassword);
-        return result.Succeeded ? NoContent() : BadRequest(result.Errors.Select(e => e.Description));
+        var result = await accounts.ChangePasswordAsync(User, currentPassword, newPassword);
+        return result.Succeeded ? NoContent() : BadRequest(result.Errors);
     }
 
     [AllowAnonymous]
@@ -75,9 +69,7 @@ public sealed class ManagementAccountController(
     {
         if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
             return Redirect("/account/login?failed=true");
-        var user = await accounts.ValidatePasswordAsync(email, password, ["Doctor", "Receptionist", "Admin"]);
-        if (user is null) return Redirect("/account/login?failed=true");
-        await signIn.SignInAsync(user, isPersistent: false);
+        if (!await accounts.SignInManagementAsync(email, password)) return Redirect("/account/login?failed=true");
         return LocalRedirect("/");
     }
 
@@ -86,7 +78,7 @@ public sealed class ManagementAccountController(
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Logout()
     {
-        await signIn.SignOutAsync();
+        await accounts.SignOutManagementAsync();
         return LocalRedirect("/account/login");
     }
 }

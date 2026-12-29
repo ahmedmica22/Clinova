@@ -2,11 +2,11 @@ using Clinova.Application.Interfaces;
 
 namespace Clinova.Infrastructure.Storage;
 
-public sealed class VerificationDocumentStore : IVerificationDocumentStore
+public sealed class ProtectedFileStore : IProtectedFileStore
 {
     private readonly string _directory;
 
-    public VerificationDocumentStore(IWebHostEnvironment environment, IConfiguration configuration)
+    public ProtectedFileStore(IWebHostEnvironment environment, IConfiguration configuration)
     {
         _directory = Path.GetFullPath(configuration["VerificationStorage:Directory"]
             ?? Path.Combine(environment.ContentRootPath, "App_Data", "verification"));

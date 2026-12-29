@@ -1,17 +1,17 @@
 using System.ComponentModel.DataAnnotations;
+using Clinova.Application.Common;
+using Clinova.Application.Interfaces;
 using Clinova.Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
-using Clinova.Infrastructure.Identity;
-using Microsoft.AspNetCore.Identity;
 
 namespace Clinova.Presentation.Controllers;
 
 [ApiController]
 [Route("api/patient/account")]
-[TypeFilter(typeof(CatalogExceptionFilter))]
-public sealed class PatientAccountController(AccountService accounts, TokenService tokens) : ControllerBase
+[TypeFilter(typeof(ApiExceptionFilter))]
+public sealed class PatientAccountController(IAccountService accounts) : ControllerBase
 {
     [EnableRateLimiting("AccountAttempts")]
     [HttpPost("register")]
@@ -26,35 +26,29 @@ public sealed class PatientAccountController(AccountService accounts, TokenServi
     [HttpPost("login")]
     public async Task<IActionResult> Login(LoginRequest request)
     {
-        var user = await accounts.ValidatePasswordAsync(request.Email, request.Password, ["Patient"]);
-        if (user is null) return Unauthorized();
-        var refreshToken = await accounts.IssueRefreshTokenAsync(user);
-        if (refreshToken is null) return Conflict();
-        var roles = await accounts.GetRolesAsync(user);
-        return Ok(new { accessToken = tokens.CreateToken(user, roles), refreshToken });
+        var session = await accounts.SignInPatientAsync(request.Email, request.Password);
+        return session is null ? Unauthorized() : Ok(session);
     }
 
     [EnableRateLimiting("AccountAttempts")]
     [HttpPost("refresh")]
     public async Task<IActionResult> Refresh(RefreshRequest request)
     {
-        var result = await accounts.RotateRefreshTokenAsync(request.RefreshToken);
-        if (result is null) return Unauthorized();
-        var roles = await accounts.GetRolesAsync(result.Value.User);
-        return Ok(new { accessToken = tokens.CreateToken(result.Value.User, roles), refreshToken = result.Value.RefreshToken });
+        var session = await accounts.RefreshPatientAsync(request.RefreshToken);
+        return session is null ? Unauthorized() : Ok(session);
     }
 
     [Authorize(Policy = "PatientApi")]
     [HttpPost("logout")]
     public async Task<IActionResult> Logout()
     {
-        await accounts.RevokeRefreshTokenAsync(User.FindFirst("sub")?.Value ?? "");
+        await accounts.SignOutPatientAsync(User);
         return NoContent();
     }
 
     [Authorize(Policy = "PatientApi")]
     [HttpGet("me")]
-    public IActionResult Me() => Ok(new { userId = User.FindFirst("sub")?.Value });
+    public IActionResult Me() => Ok(new { userId = User.UserId() });
 
     [Authorize(Policy = "PatientApi")]
     [HttpPost("profile")]
@@ -66,13 +60,10 @@ public sealed class PatientAccountController(AccountService accounts, TokenServi
 
     [Authorize(Policy = "PatientApi")]
     [HttpPost("change-password")]
-    public async Task<IActionResult> ChangePassword(
-        ChangePasswordRequest request, [FromServices] UserManager<ApplicationUser> users)
+    public async Task<IActionResult> ChangePassword(ChangePasswordRequest request)
     {
-        var user = await users.FindByIdAsync(User.FindFirst("sub")?.Value ?? "");
-        if (user is null || !user.IsActive) return Unauthorized();
-        var result = await users.ChangePasswordAsync(user, request.CurrentPassword, request.NewPassword);
-        return result.Succeeded ? NoContent() : BadRequest(result.Errors.Select(e => e.Description));
+        var result = await accounts.ChangePasswordAsync(User, request.CurrentPassword, request.NewPassword);
+        return result.Succeeded ? NoContent() : BadRequest(result.Errors);
     }
 }
 

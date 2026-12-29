@@ -7,7 +7,7 @@ namespace Clinova.Presentation.Controllers;
 [ApiController]
 [Route("api/management/records")]
 [Authorize(Roles = "Doctor")]
-[TypeFilter(typeof(CatalogExceptionFilter))]
+[TypeFilter(typeof(ApiExceptionFilter))]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public sealed class ManagementRecordsController(MedicalRecordService records) : ControllerBase
 {
@@ -45,7 +45,7 @@ public sealed class ManagementRecordsController(MedicalRecordService records) : 
 [ApiController]
 [Route("api/patient/records")]
 [Authorize(Policy = "PatientApi")]
-[TypeFilter(typeof(CatalogExceptionFilter))]
+[TypeFilter(typeof(ApiExceptionFilter))]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public sealed class PatientRecordsController(MedicalRecordService records) : ControllerBase
 {

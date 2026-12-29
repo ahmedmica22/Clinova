@@ -1,11 +1,11 @@
 using System.Data;
 using Clinova.Application.Interfaces;
 using Clinova.Domain.Entities;
-using Microsoft.EntityFrameworkCore.Storage;
 using Clinova.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 
 namespace Clinova.Infrastructure.Persistence;
 

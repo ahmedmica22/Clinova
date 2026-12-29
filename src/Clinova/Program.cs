@@ -1,18 +1,18 @@
-using Clinova.Components;
-using MudBlazor.Services;
-using Clinova.Infrastructure.Persistence;
-using Clinova.Infrastructure.Identity;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.IdentityModel.Tokens;
 using System.Text;
-using Microsoft.AspNetCore.Authentication;
-using Clinova.Presentation.Hubs;
 using System.Threading.RateLimiting;
-using Clinova.Infrastructure.Storage;
 using Clinova.Application.Interfaces;
 using Clinova.Application.Services;
+using Clinova.Components;
+using Clinova.Infrastructure.Identity;
+using Clinova.Infrastructure.Persistence;
+using Clinova.Infrastructure.Storage;
+using Clinova.Presentation.Hubs;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using MudBlazor.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -32,7 +32,6 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
     options.SignIn.RequireConfirmedPhoneNumber = false;
 })
     .AddEntityFrameworkStores<ApplicationDbContext>();
-builder.Services.ConfigureApplicationCookie(options => options.LoginPath = "/account/login");
 builder.Services.AddAuthentication().AddJwtBearer(options =>
 {
     var key = builder.Configuration["Jwt:Key"];
@@ -86,6 +85,7 @@ builder.Services.Configure<SecurityStampValidatorOptions>(options =>
     options.ValidationInterval = TimeSpan.Zero);
 builder.Services.ConfigureApplicationCookie(options =>
 {
+    options.LoginPath = "/account/login";
     var validate = options.Events.OnValidatePrincipal;
     options.Events.OnValidatePrincipal = async context =>
     {
@@ -103,11 +103,15 @@ builder.Services.ConfigureApplicationCookie(options =>
 builder.Services.AddCascadingAuthenticationState();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<IClinovaDbContextFactory, ClinovaDbContextFactory>();
-builder.Services.AddScoped<AccountService>();
+builder.Services.AddScoped<IAccountService, AccountService>();
 builder.Services.AddScoped<TokenService>();
-builder.Services.AddScoped<IVerificationDocumentStore, VerificationDocumentStore>();
-builder.Services.AddScoped<ClinicCatalogService>();
-builder.Services.AddScoped<SchedulingService>();
+builder.Services.AddScoped<IProtectedFileStore, ProtectedFileStore>();
+builder.Services.AddScoped<DoctorSearchService>();
+builder.Services.AddScoped<DoctorProfileService>();
+builder.Services.AddScoped<ClinicAdministrationService>();
+builder.Services.AddScoped<ScheduleService>();
+builder.Services.AddScoped<BookingService>();
+builder.Services.AddScoped<VisitService>();
 builder.Services.AddScoped<MedicalRecordService>();
 builder.Services.AddSignalR();
 builder.Services.AddRateLimiter(options =>

@@ -46,6 +46,8 @@ public sealed class WorkingSession
     public WorkingSessionStatus Status { get; private set; }
     public byte[] RowVersion { get; private set; } = [];
 
+    public bool IsOn(DateOnly date) => Date == date;
+
     public int NextQueueNumber()
     {
         if (BookingType != BookingType.Queue || Status != WorkingSessionStatus.Scheduled)
