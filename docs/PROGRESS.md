@@ -1,6 +1,6 @@
 # Clinova development progress
 
-Phases 01–06 are approved (04 and 06 on 2026-12-30). Phase 07 has not started. Earlier "awaiting review" and email delivery notes below are historical and superseded.
+Phases 01–06 are approved (04 and 06 on 2026-12-30). Phase 07 is awaiting review. Earlier "awaiting review" and email delivery notes below are historical and superseded.
 
 | Phase | Name | Status | Evidence / notes |
 |---|---|---|---|
@@ -10,7 +10,7 @@ Phases 01–06 are approved (04 and 06 on 2026-12-30). Phase 07 has not started.
 | 04 | Authentication & Authorization | Approved | MVP authentication checks passed on LocalDB. Email verification and recovery deferred. |
 | 05 | Clinics, Doctors & Search | Approved | LocalDB workflow and search checks passed. |
 | 06 | Scheduling & Appointment Booking | Approved | Booking, queue, follow-up, no-show and closure checks passed on LocalDB. Booking rules approved (IMPLEMENTATION_PLAN.md). |
-| 07 | Medical Records & Prescriptions | Not started | |
+| 07 | Medical Records & Prescriptions | Awaiting review | Records, prescriptions, revisions, completion and access checks passed on LocalDB. |
 | 08 | Payments & Reviews | Not started | |
 | 09 | SignalR & Notifications | Not started | |
 | 10 | MudBlazor Dashboards | Not started | |
@@ -367,3 +367,35 @@ Remaining
   both new rejections. Synthetic data was cleaned up. The staff path after check-in
   was not exercised.
 - Still awaiting approval: the other provisional rules in IMPLEMENTATION_PLAN.md.
+
+## 2026-12-30 — Phase 07: Medical records and prescriptions
+
+What changed
+- MedicalRecordService with management (/api/management/records) and patient
+  (/api/patient/records) endpoints; POST bookings/{id}/complete requires a record.
+- Prescriptions need at least one item. Edits keep previous versions and require the
+  version last read (expectedVersion, starting at 1).
+- A prescription adds an in-app notification without clinical content.
+- Audit entries for record and prescription writes, completion, and every doctor read
+  of a patient's records. No migration was needed.
+
+Rules chosen by the user
+- A doctor with a Confirmed, CheckedIn, InConsultation or Completed booking for the
+  patient reads all completed records. No consent step; MedicalAccessConsent is unused.
+- The patient sees every field once the visit is completed.
+- The treating doctor may edit at any time.
+
+Known risk
+- Doctors and receptionists can create a booking for any patient ID, so a doctor can
+  obtain record access without the patient acting. Reads are audited, not prevented.
+
+Verification
+- Build: 0 warnings, 0 errors. .local/verify-scheduling.ps1 passed, including
+  completion, draft hiding, stale edits, revision history, and access denial for
+  admin, patient token on management routes and unrelated doctors. Data cleaned up.
+- Not exercised: receptionist denial on record routes and paging. The patient route takes no
+  patient ID.
+
+Deferred
+- Printing/PDF download belongs to the management pages (Phase 10) and mobile app
+  (Phase 11).

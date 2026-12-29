@@ -95,4 +95,9 @@ public sealed class ManagementSchedulingController(SchedulingService scheduling)
     [Authorize(Roles = "Doctor")]
     [ValidateAntiForgeryToken]
     public Task<BookingView> Start(int id, CancellationToken ct) => scheduling.StartAsync(User, id, ct);
+
+    [HttpPost("bookings/{id:int}/complete")]
+    [Authorize(Roles = "Doctor")]
+    [ValidateAntiForgeryToken]
+    public Task<BookingView> Complete(int id, CancellationToken ct) => scheduling.CompleteAsync(User, id, ct);
 }

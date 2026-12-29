@@ -21,4 +21,6 @@ public sealed class Prescription
     public string? GeneralInstructions { get; private set; }
     public DateTimeOffset CreatedAt { get; private set; }
     public byte[] RowVersion { get; private set; } = [];
+
+    public void Update(string? generalInstructions) => GeneralInstructions = generalInstructions;
 }

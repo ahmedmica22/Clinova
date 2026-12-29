@@ -108,6 +108,7 @@ builder.Services.AddScoped<TokenService>();
 builder.Services.AddScoped<IVerificationDocumentStore, VerificationDocumentStore>();
 builder.Services.AddScoped<ClinicCatalogService>();
 builder.Services.AddScoped<SchedulingService>();
+builder.Services.AddScoped<MedicalRecordService>();
 builder.Services.AddSignalR();
 builder.Services.AddRateLimiter(options =>
 {

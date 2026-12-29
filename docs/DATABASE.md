@@ -254,7 +254,7 @@ Patient permission for access by another doctor.
 | ExpiresAt | DateTimeOffset? | Optional | Expiry |
 | RevokedAt | DateTimeOffset? | Optional | Revocation timestamp |
 
-Consent scope and expiry policy remain open; consent is not a substitute for resource authorization.
+Not used in the current version: the approved rule grants record access through the patient's booking with the doctor. The table is kept for a possible explicit consent step.
 
 ### Prescription
 Optional prescription linked to medical record.

@@ -106,12 +106,17 @@ Approved by the user for Phase 06:
 - A queue no-show consumes capacity; checked-in patients keep queue-number priority.
 - A session can be closed only after its end time, with no unresolved bookings.
 
+Approved by the user for Phase 07 (2026-12-30):
+- A doctor with a booking for the patient reads all of the patient's records; this replaces the separate consent step.
+- The patient sees the whole record, including clinical notes, once the visit is completed.
+- The treating doctor may edit records and prescriptions at any time; previous versions are kept.
+
 Still open:
 - Installed SDK and actual development SQL Server instance; never hard-code credentials.
 - Reopening a no-show appointment.
 - Handling future appointments and payments during clinic closure/transfer/schedule changes.
 - Partial payments/refunds not approved; schema supports multiple attempts, not a mandate to implement partial payment.
-- Record-sharing consent scope/expiry, record retention/deletion, sensitive field visibility, legal/provider suitability before production.
+- Record retention/deletion, sensitive field visibility, legal/provider suitability before production.
 - Booking horizon and timezone; initial local intervals in Egypt, no overnight sessions (provisional).
 - Exact string lengths and unspecified enum members; performance percentile, concurrency load, uptime/backup targets.
 - Test strategy: propose optional test project only if approved; it is not an additional production assembly.

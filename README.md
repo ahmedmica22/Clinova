@@ -1,6 +1,6 @@
 # Clinova — Codex implementation handoff V1.2
 
-Clinova is an original clinic booking and management system. This repository holds the specification and the implementation in progress: the backend for Phases 01–06 is in src/Clinova. See docs/PROGRESS.md for what is approved and what is still missing.
+Clinova is an original clinic booking and management system. This repository holds the specification and the implementation in progress: the backend for Phases 01–07 is in src/Clinova. See docs/PROGRESS.md for what is approved and what is still missing.
 
 ## Files and precedence
 

@@ -362,6 +362,21 @@ public sealed class SchedulingService(IClinovaDbContextFactory factory, TimeProv
         return View(appointment);
     }
 
+    public async Task<BookingView> CompleteAsync(ClaimsPrincipal actor, int id, CancellationToken ct)
+    {
+        await using var db = await factory.CreateAsync(ct);
+        await using var tx = await db.BeginTransactionAsync(IsolationLevel.Serializable, ct);
+        await LockAsync(db, ct);
+        var (appointment, _, _) = await LoadAuthorizedAsync(db, actor, id, true, true, ct);
+        var record = await db.MedicalRecords.SingleOrDefaultAsync(r => r.AppointmentId == id, ct)
+            ?? throw new InvalidOperationException("A medical record is required before completion.");
+        appointment.Complete(clock.GetUtcNow(), record);
+        db.Audit(await ActorIdAsync(db, actor, ct), "AppointmentCompleted", nameof(Appointment), appointment.Id);
+        await db.SaveChangesAsync(ct);
+        await tx.CommitAsync(ct);
+        return View(appointment);
+    }
+
     public async Task CloseSessionAsync(ClaimsPrincipal actor, int id, CancellationToken ct)
     {
         await using var db = await factory.CreateAsync(ct);
