@@ -1,0 +1,38 @@
+<MudTextField @bind-Value="_symptoms" Label="@L["Symptoms"]" Lines="2" Immediate="true" />
+<MudTextField @bind-Value="_diagnosis" Label="@L["Diagnosis"]" Lines="2" Immediate="true" />
+<MudTextField @bind-Value="_notes" Label="@L["Clinical notes"]" Lines="3" />
+<MudTextField @bind-Value="_plan" Label="@L["Treatment plan"]" Lines="2" />
+<MudTextField @bind-Value="_followUp" Label="@L["Follow up recommendations"]" Lines="2" />
+<MudTextField @bind-Value="_summary" Label="@L["Summary for the patient"]" Lines="2" />
+<MudButton Class="mt-3" Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveAsync"
+           Disabled="string.IsNullOrWhiteSpace(_symptoms) || string.IsNullOrWhiteSpace(_diagnosis)">
+    @L["Save record"]
+</MudButton>
+
+@code {
+    [Parameter] public RecordView? Record { get; set; }
+    [Parameter] public EventCallback<RecordInput> OnSave { get; set; }
+
+    private bool _filled;
+    private int? _version;
+    private string _symptoms = "";
+    private string _diagnosis = "";
+    private string? _notes;
+    private string? _plan;
+    private string? _followUp;
+    private string? _summary;
+
+    // Refills only when the stored record changes, so a refresh does not erase what is being typed.
+    protected override void OnParametersSet()
+    {
+        if (_filled && _version == Record?.Version) return;
+        _filled = true;
+        _version = Record?.Version;
+        if (Record is null) return;
+        (_symptoms, _diagnosis, _notes) = (Record.Symptoms, Record.Diagnosis, Record.ClinicalNotes);
+        (_plan, _followUp, _summary) = (Record.TreatmentPlan, Record.FollowUpRecommendations, Record.PatientSummary);
+    }
+
+    private Task SaveAsync() => OnSave.InvokeAsync(
+        new(_symptoms, _diagnosis, _notes, _plan, _followUp, _summary, _version));
+}

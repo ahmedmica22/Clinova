@@ -1,0 +1,37 @@
+@page "/patients/{PatientId:int}/records"
+@attribute [Authorize(Roles = "Doctor")]
+@inherits PageBase
+@inject RecordReadingService Records
+
+<PageHeading Title="Patient history" />
+
+<Loadable Loading="Loading" Error="@Error" Empty="_records.Count == 0" EmptyText="No completed visits yet.">
+    @foreach (var record in _records)
+    {
+        <RecordCard Record="record" />
+    }
+    @if (_records.Count == 50 || _page > 1)
+    {
+        <MudButton Disabled="_page == 1" OnClick="() => GoAsync(_page - 1)">@L["Previous"]</MudButton>
+        <MudButton Disabled="_records.Count < 50" OnClick="() => GoAsync(_page + 1)">@L["Next"]</MudButton>
+    }
+</Loadable>
+
+@code {
+    [Parameter] public int PatientId { get; set; }
+
+    private IReadOnlyList<RecordView> _records = [];
+    private int _page = 1;
+
+    // Every read of a history is audited, so it is read on request and not on each live update.
+    protected override bool RefreshesLive => false;
+
+    protected override async Task LoadAsync() =>
+        _records = await Records.PatientRecordsAsync(User, PatientId, _page, default);
+
+    private Task GoAsync(int page)
+    {
+        _page = page;
+        return ReloadAsync();
+    }
+}

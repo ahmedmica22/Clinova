@@ -1,0 +1,42 @@
+@inherits PageBase
+@inject DoctorSearchService Catalog
+@inject DoctorApprovalService Approval
+@inject IDialogService Dialog
+
+<MudTextField Value="_name" ValueChanged="(string value) => SearchAsync(value)" Label="@L["Search by name"]" />
+
+<Loadable Loading="Loading" Error="@Error" Empty="_doctors.Count == 0">
+    <MudTable Items="_doctors" Dense="true" Hover="true">
+        <RowTemplate>
+            <MudTd>@context.Name</MudTd>
+            <MudTd>@context.Specialty</MudTd>
+            <MudTd>@context.Clinic</MudTd>
+            <MudTd><MudButton Size="Size.Small" OnClick="() => TransferAsync(context.Id)">@L["Change clinic"]</MudButton></MudTd>
+        </RowTemplate>
+    </MudTable>
+</Loadable>
+
+@code {
+    private IReadOnlyList<DoctorResult> _doctors = [];
+    private string _name = "";
+
+    protected override async Task LoadAsync() => _doctors = (await Catalog.SearchAsync(
+        new(_name, null, null, null, null, null, null, PageSize: 100), default)).Items;
+
+    private Task SearchAsync(string name)
+    {
+        _name = name;
+        return ReloadAsync();
+    }
+
+    private async Task TransferAsync(int doctorId)
+    {
+        var clinic = await Dialog.AskAsync<ChoiceDialog, Choice>(L["Change clinic"], new DialogParameters<ChoiceDialog>
+        {
+            { d => d.Label, "Clinic" },
+            { d => d.Options, await Catalog.GetClinicsAsync(default) }
+        });
+        if (clinic is not null)
+            await ActAsync(() => Approval.AssignClinicAsync(User, doctorId, clinic.Id, default));
+    }
+}

@@ -1,0 +1,43 @@
+@* Offers only what makes sense for the visit's state; the services still enforce every rule. *@
+<MudMenu Icon="@Icons.Material.Filled.MoreVert" AriaLabel="@L["Actions"]" Dense="true">
+    @if (Row.Status == AppointmentStatus.Confirmed)
+    {
+        @Item(AppointmentAction.CheckIn, "Check in")
+        @Item(AppointmentAction.NoShow, "Mark absent")
+    }
+    @if (IsDoctor && Row.Status == AppointmentStatus.CheckedIn)
+    {
+        @Item(AppointmentAction.Start, "Start consultation")
+    }
+    @if (Row.Status is AppointmentStatus.Confirmed or AppointmentStatus.CheckedIn)
+    {
+        @Item(AppointmentAction.Reschedule, "Reschedule")
+        @Item(AppointmentAction.Cancel, "Cancel appointment")
+    }
+    @if (Row.Status == AppointmentStatus.Completed && Row.Type == AppointmentType.NewConsultation)
+    {
+        @Item(AppointmentAction.FollowUp, "Book follow up")
+    }
+    @if (!Row.Paid && Row.Fee > 0 && Row.Status is not (AppointmentStatus.Cancelled or AppointmentStatus.NoShow))
+    {
+        @Item(AppointmentAction.PayCash, "Record cash payment")
+        @Item(AppointmentAction.PayCard, "Record card payment")
+    }
+    @if (IsDoctor)
+    {
+        @if (Row.Status is AppointmentStatus.InConsultation or AppointmentStatus.Completed)
+        {
+            <MudMenuItem Href="@($"/visit/{Row.Id}")">@L["Medical record"]</MudMenuItem>
+        }
+        <MudMenuItem Href="@($"/patients/{Row.PatientId}/records")">@L["Patient history"]</MudMenuItem>
+    }
+</MudMenu>
+
+@code {
+    [Parameter, EditorRequired] public AppointmentRow Row { get; set; } = default!;
+    [Parameter] public bool IsDoctor { get; set; }
+    [Parameter] public EventCallback<(AppointmentAction, AppointmentRow)> OnAction { get; set; }
+
+    private RenderFragment Item(AppointmentAction action, string label) =>
+        @<MudMenuItem OnClick="() => OnAction.InvokeAsync((action, Row))">@L[label]</MudMenuItem>;
+}

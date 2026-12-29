@@ -1,0 +1,10 @@
+<FormDialog Result="() => new ChosenDate(_date)">
+    <DayPicker @bind-Value="_date" />
+</FormDialog>
+
+@code {
+    [Parameter] public DateOnly Initial { get; set; }
+    private DateOnly _date;
+
+    protected override void OnInitialized() => _date = Initial;
+}

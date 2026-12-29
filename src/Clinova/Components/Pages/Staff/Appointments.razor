@@ -1,0 +1,143 @@
+@page "/appointments"
+@attribute [Authorize(Roles = "Doctor,Receptionist")]
+@inherits PageBase
+@inject AppointmentBoardService Board
+@inject VisitService Visits
+@inject BookingService Bookings
+@inject SessionService Sessions
+@inject PaymentService Payments
+@inject IDialogService Dialog
+@inject TimeProvider Clock
+
+<PageHeading Title="Appointments">
+    <DayPicker Value="_date" ValueChanged="ChangeDateAsync" />
+    <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="BookAsync">@L["Book appointment"]</MudButton>
+</PageHeading>
+
+<Loadable Loading="Loading" Error="@Error">
+    <SessionStrip Sessions="_sessions" CanClose="IsDoctor" OnClose="CloseAsync" />
+    <Loadable Empty="_rows.Count == 0" EmptyText="No appointments on this day.">
+        <MudTable Items="_rows" Dense="true" Hover="true" Breakpoint="Breakpoint.Sm">
+            <HeaderContent>
+                <MudTh>@L["Time"]</MudTh>
+                <MudTh>@L["Patient"]</MudTh>
+                <MudTh>@L["Doctor"]</MudTh>
+                <MudTh>@L["Status"]</MudTh>
+                <MudTh>@L["Fee"]</MudTh>
+                <MudTh />
+            </HeaderContent>
+            <RowTemplate>
+                <MudTd DataLabel="@L["Time"]">
+                    @Labels.Time(context.Start)
+                    @if (context.QueueNumber is { } number)
+                    {
+                        <MudText Typo="Typo.caption" Class="d-block">@L["Queue number"] @number</MudText>
+                    }
+                </MudTd>
+                <MudTd DataLabel="@L["Patient"]">
+                    @context.Patient
+                    @if (context.Type == AppointmentType.FollowUp)
+                    {
+                        <MudText Typo="Typo.caption" Class="d-block">@L["Follow up"]</MudText>
+                    }
+                </MudTd>
+                <MudTd DataLabel="@L["Doctor"]">@context.Doctor</MudTd>
+                <MudTd DataLabel="@L["Status"]"><StatusChip Status="context.Status" /></MudTd>
+                <MudTd DataLabel="@L["Fee"]">
+                    @L.Money(context.Fee)
+                    <PaymentChip Paid="context.Paid" Simulated="context.Simulated" />
+                </MudTd>
+                <MudTd>
+                    <AppointmentActions Row="context" IsDoctor="IsDoctor" OnAction="HandleAsync" />
+                </MudTd>
+            </RowTemplate>
+        </MudTable>
+    </Loadable>
+</Loadable>
+
+@code {
+    private DateOnly _date;
+    private IReadOnlyList<AppointmentRow> _rows = [];
+    private IReadOnlyList<StaffSessionView> _sessions = [];
+
+    private bool IsDoctor => User.IsInRole("Doctor");
+
+    protected override Task OnInitializedAsync()
+    {
+        _date = ClinicTime.DateOf(Clock.GetUtcNow());
+        return base.OnInitializedAsync();
+    }
+
+    protected override async Task LoadAsync()
+    {
+        _rows = await Board.ForDayAsync(User, _date, default);
+        _sessions = await Board.SessionsAsync(User, _date, default);
+    }
+
+    private Task ChangeDateAsync(DateOnly date)
+    {
+        _date = date;
+        return ReloadAsync();
+    }
+
+    private Task CloseAsync(int sessionId) => ActAsync(() => Sessions.CloseSessionAsync(User, sessionId, default));
+
+    private async Task<SlotChoice?> ChooseSlotAsync(string title, AppointmentRow? source) =>
+        await Dialog.AskAsync<BookingDialog, SlotChoice>(L[title], new DialogParameters<BookingDialog>
+        {
+            { d => d.Source, source },
+            { d => d.InitialDate, _date }
+        });
+
+    private static BookingInput ToInput(SlotChoice choice) =>
+        new(choice.SessionId, choice.SlotId, choice.PatientId, Guid.NewGuid().ToString("N"));
+
+    private async Task BookAsync()
+    {
+        if (await ChooseSlotAsync("Book appointment", null) is { } choice)
+            await ActAsync(() => Bookings.BookAsync(User, ToInput(choice), default));
+    }
+
+    private Task HandleAsync((AppointmentAction Action, AppointmentRow Row) request)
+    {
+        var (action, row) = request;
+        return action switch
+        {
+            AppointmentAction.CheckIn => ActAsync(() => Visits.CheckInAsync(User, row.Id, default)),
+            AppointmentAction.Start => ActAsync(() => Visits.StartAsync(User, row.Id, default)),
+            AppointmentAction.NoShow => MarkNoShowAsync(row),
+            AppointmentAction.Cancel => CancelAsync(row),
+            AppointmentAction.Reschedule => MoveAsync(row, "Reschedule", Bookings.RescheduleAsync),
+            AppointmentAction.FollowUp => MoveAsync(row, "Book follow up", Bookings.BookFollowUpAsync),
+            AppointmentAction.PayCash => PayAsync(row, PaymentMethod.CashAtClinic),
+            AppointmentAction.PayCard => PayAsync(row, PaymentMethod.CardAtClinic),
+            _ => Task.CompletedTask
+        };
+    }
+
+    private async Task MarkNoShowAsync(AppointmentRow row)
+    {
+        if (await Dialog.ConfirmAsync(L, "Mark this patient as absent?"))
+            await ActAsync(() => Visits.MarkNoShowAsync(User, row.Id, default));
+    }
+
+    private async Task CancelAsync(AppointmentRow row)
+    {
+        if (await Dialog.AskAsync<ReasonDialog, string>(L["Cancel appointment"]) is { } reason)
+            await ActAsync(() => Bookings.CancelAsync(User, row.Id, reason, default));
+    }
+
+    private async Task MoveAsync(AppointmentRow row, string title,
+        Func<ClaimsPrincipal, int, BookingInput, CancellationToken, Task<BookingView>> move)
+    {
+        if (await ChooseSlotAsync(title, row) is { } choice)
+            await ActAsync(() => move(User, row.Id, ToInput(choice), default));
+    }
+
+    private async Task PayAsync(AppointmentRow row, PaymentMethod method)
+    {
+        if (await Dialog.ConfirmAsync(L, "Record that the full fee was received?"))
+            await ActAsync(() => Payments.RecordAtClinicAsync(User, row.Id,
+                new(method, Guid.NewGuid().ToString("N")), default), "Payment recorded.");
+    }
+}

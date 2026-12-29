@@ -1,0 +1,10 @@
+@inject NavigationManager Navigation
+
+<a class="language-switch" href="@Target" data-enhance-nav="false">@(Arabic ? "English" : "العربية")</a>
+
+@code {
+    private static bool Arabic => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar";
+
+    private string Target =>
+        $"/culture?culture={(Arabic ? "en" : "ar-EG")}&returnUrl={Uri.EscapeDataString("/" + Navigation.ToBaseRelativePath(Navigation.Uri))}";
+}

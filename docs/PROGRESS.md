@@ -14,7 +14,7 @@ continue through the remaining phases; finished ones are marked Awaiting review.
 | 07 | Medical Records & Prescriptions | Approved | Records, prescriptions, revisions, completion and access checks passed on LocalDB. |
 | 08 | Payments & Reviews | Awaiting review | Payment, revenue and review checks passed on a test database. |
 | 09 | SignalR & Notifications | Awaiting review | Live update, inbox, reminder and retry checks passed; push is simulated. |
-| 10 | MudBlazor Dashboards | Not started | |
+| 10 | MudBlazor Dashboards | Awaiting review | Admin, doctor and receptionist screens walked through in a browser in English and Arabic. |
 | 11 | React Native Patient Application | Not started | |
 | 12 | Gemini AI Clinic Assistant | Not started | |
 | 13 | Testing, Polish & Deployment Preparation | Not started | |
@@ -488,3 +488,31 @@ Not done: real FCM delivery. MockPushSender stands in until test credentials exi
 Verification: build 0 warnings, 0 errors. .local/run-regression.ps1 passed all six
 scripts (auth, catalog, scheduling, remaining, payments, notifications) on
 ClinovaDb_Test.
+
+## 2026-12-30 — Phase 10: Management web screens
+
+What changed
+- Screens for the three management roles: dashboard, appointments (booking, check-in,
+  consultation, payment, cancel, reschedule, session closing), medical record and
+  prescriptions, patient history, doctor schedule and profile, doctor verification,
+  clinics and specialties, users and staff, reviews, reports, notifications, account.
+- Arabic and English with right-to-left layout (Resources/SharedText.ar.resx), light and
+  dark theme, an access-denied page.
+- Components call application services directly; AppointmentBoardService and
+  StatisticsService were added for the screens. No migration was needed.
+
+Fixed during the browser walkthrough
+- The appointment list failed because the query filtered after projecting.
+- Error popups could show library messages; only application messages are shown now.
+
+Verification: build 0 warnings, 0 errors; no pending model changes;
+.local/run-regression.ps1 passed all six scripts. Browser walkthrough on ClinovaDb_Test
+with synthetic accounts: receptionist (check-in, cash payment, booking conflict message),
+doctor (consultation, record, prescription, completion, history, weekly time, profile,
+notifications), admin (dashboard, verification refusal without a document, clinics,
+staff, reviews, reports, account).
+
+Not exercised in the browser: rescheduling and cancellation dialogs, follow-up booking,
+file uploads, clinic/specialty/receptionist editing, review hiding with data, dark mode,
+phone-width layout, the doctor registration form. Dates print as yyyy-MM-dd and names,
+specialties and clinic names show as stored (not translated).

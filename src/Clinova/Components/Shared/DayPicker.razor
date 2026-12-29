@@ -1,0 +1,11 @@
+<MudDatePicker Label="@L[Label]" Date="Value.ToDateTime(TimeOnly.MinValue)" DateChanged="ChangedAsync"
+               DateFormat="yyyy-MM-dd" Margin="Margin.Dense" />
+
+@code {
+    [Parameter] public DateOnly Value { get; set; }
+    [Parameter] public EventCallback<DateOnly> ValueChanged { get; set; }
+    [Parameter] public string Label { get; set; } = "Date";
+
+    private Task ChangedAsync(DateTime? date) =>
+        date is { } chosen ? ValueChanged.InvokeAsync(DateOnly.FromDateTime(chosen)) : Task.CompletedTask;
+}

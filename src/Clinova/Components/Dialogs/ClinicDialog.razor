@@ -1,0 +1,35 @@
+<FormDialog CanSave="CanSave" Result="Build">
+    <MudTextField @bind-Value="_name" Label="@L["Name"]" Immediate="true" />
+    <MudTextField @bind-Value="_governorate" Label="@L["Governorate"]" Immediate="true" />
+    <MudTextField @bind-Value="_area" Label="@L["Area"]" Immediate="true" />
+    <MudTextField @bind-Value="_address" Label="@L["Address"]" Immediate="true" />
+    <MudTextField @bind-Value="_phone" Label="@L["Phone"]" Immediate="true" />
+    <MudTextField @bind-Value="_description" Label="@L["Description"]" Lines="2" />
+    <MudSwitch T="bool" @bind-Value="_active" Label="@L["Active"]" Color="Color.Primary" />
+</FormDialog>
+
+@code {
+    [Parameter] public AdminClinicView? Existing { get; set; }
+
+    private string _name = "";
+    private string _governorate = "";
+    private string _area = "";
+    private string _address = "";
+    private string _phone = "";
+    private string? _description;
+    private bool _active = true;
+
+    private bool CanSave => new[] { _name, _governorate, _area, _address, _phone }
+        .All(value => !string.IsNullOrWhiteSpace(value));
+
+    protected override void OnInitialized()
+    {
+        if (Existing is null) return;
+        (_name, _governorate, _area, _address) =
+            (Existing.Name, Existing.Governorate, Existing.Area, Existing.Address);
+        (_phone, _description, _active) = (Existing.PhoneNumber, Existing.Description, Existing.IsActive);
+    }
+
+    private object Build() =>
+        new ClinicDetails(_name, _description, _governorate, _area, _address, _phone, _active);
+}

@@ -1,0 +1,45 @@
+<FormDialog CanSave="_days.All(d => !d.Open || d.Closing > d.Opening)" Result="Build">
+    @foreach (var day in _days)
+    {
+        <MudStack Row="true" AlignItems="AlignItems.Center">
+            <MudCheckBox T="bool" @bind-Value="day.Open" Label="@L.Day(day.Day)" Style="min-width: 9rem" />
+            @if (day.Open)
+            {
+                <TimeField Label="Starts" @bind-Value="day.Opening" />
+                <TimeField Label="Ends" @bind-Value="day.Closing" />
+            }
+        </MudStack>
+    }
+</FormDialog>
+
+@code {
+    [Parameter] public IReadOnlyList<WorkingHoursView> Existing { get; set; } = [];
+
+    private readonly List<DayHours> _days = [];
+
+    protected override void OnInitialized()
+    {
+        foreach (var day in Enum.GetValues<DayOfWeek>())
+        {
+            var current = Existing.FirstOrDefault(h => h.DayOfWeek == day);
+            _days.Add(new()
+            {
+                Day = day,
+                Open = current is not null,
+                Opening = current?.OpeningTime ?? new TimeOnly(9, 0),
+                Closing = current?.ClosingTime ?? new TimeOnly(17, 0)
+            });
+        }
+    }
+
+    private object Build() => new HoursEntry(_days.Where(d => d.Open)
+        .Select(d => new WorkingHoursInput(d.Day, d.Opening, d.Closing)).ToList());
+
+    private sealed class DayHours
+    {
+        public DayOfWeek Day { get; set; }
+        public bool Open { get; set; }
+        public TimeOnly Opening { get; set; }
+        public TimeOnly Closing { get; set; }
+    }
+}

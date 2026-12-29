@@ -1,8 +1,11 @@
-﻿<Router AppAssembly="typeof(Program).Assembly" NotFoundPage="typeof(Pages.NotFound)">
+<Router AppAssembly="typeof(Program).Assembly" NotFoundPage="typeof(Pages.NotFound)">
     <Found Context="routeData">
         <AuthorizeRouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)">
             <NotAuthorized>
-                <p>Management sign in is required. <a href="/account/login">Sign in</a></p>
+                <MudAlert Severity="Severity.Warning">
+                    @L["You are not allowed to do this."]
+                    <MudLink Href="/account/login">@L["Sign in"]</MudLink>
+                </MudAlert>
             </NotAuthorized>
         </AuthorizeRouteView>
         <FocusOnNavigate RouteData="routeData" Selector="h1" />

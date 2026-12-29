@@ -1,0 +1,52 @@
+@page "/admin/verification"
+@attribute [Authorize(Roles = "Admin")]
+@inherits PageBase
+@inject DoctorApprovalService Approval
+@inject DoctorSearchService Catalog
+@inject IDialogService Dialog
+
+<PageHeading Title="Doctor verification" />
+
+<Loadable Loading="Loading" Error="@Error" Empty="_queue.Count == 0" EmptyText="No doctor is waiting.">
+    @foreach (var doctor in _queue)
+    {
+        <MudPaper Class="pa-4 mb-3">
+            <MudText Typo="Typo.h6">@doctor.Name</MudText>
+            <MudText>@doctor.Qualifications</MudText>
+            <MudText Typo="Typo.caption">@L.Of(doctor.Status) @doctor.Reason</MudText>
+            <ul>
+                @foreach (var document in doctor.Documents)
+                {
+                    <li><MudLink Href="@($"/api/catalog/documents/{document.Id}")" Target="_blank">@L.Of(document.Type)</MudLink></li>
+                }
+            </ul>
+            <MudButton Variant="Variant.Filled" Color="Color.Success" OnClick="() => ApproveAsync(doctor)">@L["Approve"]</MudButton>
+            <MudButton Color="Color.Error" OnClick="() => RejectAsync(doctor)">@L["Reject"]</MudButton>
+        </MudPaper>
+    }
+</Loadable>
+
+@code {
+    private IReadOnlyList<DoctorReviewItem> _queue = [];
+
+    protected override async Task LoadAsync() => _queue = await Approval.GetReviewQueueAsync(User, default);
+
+    private async Task ApproveAsync(DoctorReviewItem doctor)
+    {
+        var clinic = await Dialog.AskAsync<ChoiceDialog, Choice>(L["Approve"], new DialogParameters<ChoiceDialog>
+        {
+            { d => d.Label, "Clinic" },
+            { d => d.Options, await Catalog.GetClinicsAsync(default) }
+        });
+        if (clinic is not null)
+            await ActAsync(() => Approval.ReviewDoctorAsync(User, doctor.Id, true, clinic.Id, null, default));
+    }
+
+    private async Task RejectAsync(DoctorReviewItem doctor)
+    {
+        var reason = await Dialog.AskAsync<ReasonDialog, string>(L["Reject"],
+            new DialogParameters<ReasonDialog> { { d => d.Required, true } });
+        if (reason is not null)
+            await ActAsync(() => Approval.ReviewDoctorAsync(User, doctor.Id, false, doctor.ClinicId, reason, default));
+    }
+}

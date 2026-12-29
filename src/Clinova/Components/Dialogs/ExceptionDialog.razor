@@ -1,0 +1,25 @@
+<FormDialog CanSave="_wholeDay || _end > _start" Result="Build">
+    <DayPicker @bind-Value="_date" />
+    <MudCheckBox T="bool" @bind-Value="_wholeDay" Label="@L["Whole day"]" />
+    @if (!_wholeDay)
+    {
+        <TimeField Label="Starts" @bind-Value="_start" />
+        <TimeField Label="Ends" @bind-Value="_end" />
+    }
+    <MudTextField @bind-Value="_reason" Label="@L["Reason"]" MaxLength="500" />
+</FormDialog>
+
+@code {
+    [Parameter] public DateOnly Initial { get; set; }
+
+    private DateOnly _date;
+    private bool _wholeDay = true;
+    private TimeOnly _start = new(9, 0);
+    private TimeOnly _end = new(10, 0);
+    private string? _reason;
+
+    protected override void OnInitialized() => _date = Initial;
+
+    private object Build() => new ExceptionEntry(new(_date, _wholeDay ? null : _start, _wholeDay ? null : _end,
+        _wholeDay ? ScheduleExceptionType.Unavailable : ScheduleExceptionType.BlockedInterval, _reason));
+}

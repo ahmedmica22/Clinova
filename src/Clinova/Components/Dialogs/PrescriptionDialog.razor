@@ -1,0 +1,53 @@
+<FormDialog CanSave="CanSave" Result="Build">
+    <MudTextField @bind-Value="_general" Label="@L["General instructions"]" Lines="2" />
+    @foreach (var item in _items)
+    {
+        <MudPaper Class="pa-3" Outlined="true">
+            <MudTextField @bind-Value="item.Medication" Label="@L["Medication"]" Immediate="true" />
+            <MudTextField @bind-Value="item.Dosage" Label="@L["Dosage"]" Immediate="true" />
+            <MudTextField @bind-Value="item.Frequency" Label="@L["Frequency"]" Immediate="true" />
+            <MudTextField @bind-Value="item.Duration" Label="@L["Duration"]" Immediate="true" />
+            <MudTextField @bind-Value="item.Instructions" Label="@L["Instructions"]" />
+            @if (_items.Count > 1)
+            {
+                <MudButton Size="Size.Small" Color="Color.Error" OnClick="() => _items.Remove(item)">@L["Remove"]</MudButton>
+            }
+        </MudPaper>
+    }
+    <MudButton OnClick="() => _items.Add(new())">@L["Add medication"]</MudButton>
+</FormDialog>
+
+@code {
+    [Parameter] public PrescriptionView? Existing { get; set; }
+
+    private string? _general;
+    private readonly List<Line> _items = [];
+
+    private bool CanSave => _items.All(i => !string.IsNullOrWhiteSpace(i.Medication) &&
+        !string.IsNullOrWhiteSpace(i.Dosage) && !string.IsNullOrWhiteSpace(i.Frequency) &&
+        !string.IsNullOrWhiteSpace(i.Duration));
+
+    protected override void OnInitialized()
+    {
+        _general = Existing?.GeneralInstructions;
+        _items.AddRange(Existing?.Items.Select(Line.From) ?? [new Line()]);
+    }
+
+    private object Build() => new PrescriptionEntry(_general, _items.Select(i =>
+        new ItemInput(i.Medication, i.Dosage, i.Frequency, i.Duration, i.Instructions)).ToList());
+
+    private sealed class Line
+    {
+        public string Medication { get; set; } = "";
+        public string Dosage { get; set; } = "";
+        public string Frequency { get; set; } = "";
+        public string Duration { get; set; } = "";
+        public string? Instructions { get; set; }
+
+        public static Line From(ItemInput item) => new()
+        {
+            Medication = item.MedicationName, Dosage = item.Dosage, Frequency = item.Frequency,
+            Duration = item.Duration, Instructions = item.Instructions
+        };
+    }
+}

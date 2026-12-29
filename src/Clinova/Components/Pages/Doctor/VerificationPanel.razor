@@ -1,0 +1,84 @@
+@inject DoctorProfileService Profiles
+@inject DoctorFileService Files
+@inject UiActions Ui
+
+@* Clinic choice, documents and submission while not yet approved; the photo at any time. *@
+<MudPaper Class="pa-4 mb-4">
+    <MudText Typo="Typo.h6">@L["Verification documents"]</MudText>
+    <ul>
+        @foreach (var document in Profile.Documents)
+        {
+            <li><MudLink Href="@($"/api/catalog/documents/{document.Id}")" Target="_blank">@L.Of(document.Type)</MudLink></li>
+        }
+    </ul>
+    @if (Profile.Status != DoctorVerificationStatus.Approved)
+    {
+        <MudSelect T="int" Value="Profile.ClinicId ?? 0" ValueChanged="SelectClinicAsync" Label="@L["Clinic"]" ToStringFunc="ClinicName">
+            @foreach (var clinic in Clinics)
+            {
+                <MudSelectItem T="int" Value="clinic.Id">@clinic.Name</MudSelectItem>
+            }
+        </MudSelect>
+        <MudSelect T="VerificationDocumentType" @bind-Value="_type" Label="@L["Document type"]" ToStringFunc="t => L.Of(t)">
+            @foreach (var type in Enum.GetValues<VerificationDocumentType>())
+            {
+                <MudSelectItem T="VerificationDocumentType" Value="type">@L.Of(type)</MudSelectItem>
+            }
+        </MudSelect>
+        <label class="file-field">@L["Upload document (PDF, PNG or JPEG)"]
+            <InputFile OnChange="UploadDocumentAsync" accept=".pdf,.png,.jpg,.jpeg" />
+        </label>
+        <MudButton Class="mt-3" Variant="Variant.Filled" Color="Color.Primary" OnClick="SubmitAsync">@L["Submit for review"]</MudButton>
+    }
+    <label class="file-field mt-3">@L["Profile photo"]
+        <InputFile OnChange="UploadPhotoAsync" accept=".png,.jpg,.jpeg" />
+    </label>
+</MudPaper>
+
+@code {
+    private const long UploadLimit = 5 * 1024 * 1024;
+
+    [Parameter, EditorRequired] public OwnProfileView Profile { get; set; } = default!;
+    [Parameter, EditorRequired] public IReadOnlyList<ClinicOption> Clinics { get; set; } = [];
+    [Parameter] public EventCallback Changed { get; set; }
+
+    [CascadingParameter] private Task<AuthenticationState> Authentication { get; set; } = default!;
+
+    private VerificationDocumentType _type = VerificationDocumentType.MedicalLicense;
+
+    private string ClinicName(int id) => Clinics.FirstOrDefault(c => c.Id == id)?.Name ?? "";
+
+    private async Task RunAsync(Func<ClaimsPrincipal, Task> action)
+    {
+        var user = (await Authentication).User;
+        if (await Ui.RunAsync(() => action(user), "Saved.")) await Changed.InvokeAsync();
+    }
+
+    private Task SelectClinicAsync(int clinicId) =>
+        RunAsync(user => Profiles.SelectClinicAsync(user, clinicId, default));
+
+    private Task SubmitAsync() => RunAsync(user => Profiles.SubmitReviewAsync(user, default));
+
+    // The file is read fully first because the check needs to seek in it.
+    private static async Task<MemoryStream> ReadAsync(IBrowserFile file)
+    {
+        if (file.Size > UploadLimit) throw new ArgumentException("The file is larger than 5 MB.");
+        var buffer = new MemoryStream();
+        await using (var source = file.OpenReadStream(UploadLimit))
+            await source.CopyToAsync(buffer);
+        buffer.Position = 0;
+        return buffer;
+    }
+
+    private Task UploadDocumentAsync(InputFileChangeEventArgs change) => RunAsync(async user =>
+    {
+        await using var content = await ReadAsync(change.File);
+        await Files.UploadDocumentAsync(user, _type, content, default);
+    });
+
+    private Task UploadPhotoAsync(InputFileChangeEventArgs change) => RunAsync(async user =>
+    {
+        await using var content = await ReadAsync(change.File);
+        await Files.UploadPhotoAsync(user, content, default);
+    });
+}

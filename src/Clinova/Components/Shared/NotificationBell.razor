@@ -1,0 +1,14 @@
+@inherits PageBase
+@inject NotificationService Notifications
+
+<MudBadge Content="_unread" Visible="_unread > 0" Color="Color.Error" Overlap="true">
+    <MudIconButton Icon="@Icons.Material.Filled.Notifications" Color="Color.Inherit" Href="/notifications"
+                   aria-label="@L["Notifications"]" />
+</MudBadge>
+
+@code {
+    private int _unread;
+
+    protected override async Task LoadAsync() =>
+        _unread = (await Notifications.ListAsync(User, 1, default)).Unread;
+}

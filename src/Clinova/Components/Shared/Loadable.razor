@@ -1,0 +1,25 @@
+@* One look for loading, failed and empty sections. *@
+@if (Loading)
+{
+    <MudProgressLinear Indeterminate="true" Color="Color.Primary" />
+}
+else if (Error is not null)
+{
+    <MudAlert Severity="Severity.Error">@Error</MudAlert>
+}
+else if (Empty)
+{
+    <MudAlert Severity="Severity.Info">@L[EmptyText]</MudAlert>
+}
+else
+{
+    @ChildContent
+}
+
+@code {
+    [Parameter] public bool Loading { get; set; }
+    [Parameter] public string? Error { get; set; }
+    [Parameter] public bool Empty { get; set; }
+    [Parameter] public string EmptyText { get; set; } = "Nothing to show yet.";
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

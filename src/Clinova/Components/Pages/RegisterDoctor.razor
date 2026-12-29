@@ -1,16 +1,33 @@
 @page "/account/register-doctor"
+@layout PublicLayout
+@attribute [ExcludeFromInteractiveRouting]
+@inject DoctorSearchService Catalog
 
-<PageTitle>Doctor registration</PageTitle>
+<PageTitle>@L["Doctor registration"]</PageTitle>
 <MudPaper Class="pa-6">
-    <MudText Typo="Typo.h4">Doctor registration</MudText>
-    <form method="post" action="/account/doctor-registration" data-enhance="false">
+    <MudText Typo="Typo.h5" HtmlTag="h1" GutterBottom="true">@L["Doctor registration"]</MudText>
+    <form class="plain-form" method="post" action="/account/doctor-registration" data-enhance="false">
         <AntiforgeryToken />
-        <p><label>First name <input name="FirstName" required maxlength="200" /></label></p>
-        <p><label>Last name <input name="LastName" required maxlength="200" /></label></p>
-        <p><label>Email <input name="Email" type="email" required /></label></p>
-        <p><label>Password <input name="Password" type="password" autocomplete="new-password" required /></label></p>
-        <p><label>Specialty ID <input name="SpecialtyId" type="number" min="1" required /></label></p>
-        <p><label>Qualifications <textarea name="Qualifications" required></textarea></label></p>
-        <button type="submit">Register</button>
+        <label>@L["First name"] <input name="FirstName" required maxlength="200" /></label>
+        <label>@L["Last name"] <input name="LastName" required maxlength="200" /></label>
+        <label>@L["Email"] <input name="Email" type="email" required /></label>
+        <label>@L["Password"] <input name="Password" type="password" autocomplete="new-password" required /></label>
+        <label>@L["Specialty"]
+            <select name="SpecialtyId" required>
+                @foreach (var specialty in _specialties)
+                {
+                    <option value="@specialty.Id">@specialty.Name</option>
+                }
+            </select>
+        </label>
+        <label>@L["Qualifications"] <textarea name="Qualifications" required></textarea></label>
+        <button type="submit">@L["Register"]</button>
     </form>
+    <MudLink Href="/account/login">@L["Sign in"]</MudLink>
 </MudPaper>
+
+@code {
+    private IReadOnlyList<ClinicOption> _specialties = [];
+
+    protected override async Task OnInitializedAsync() => _specialties = await Catalog.GetSpecialtiesAsync(default);
+}

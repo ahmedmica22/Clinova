@@ -1,0 +1,19 @@
+<FormDialog CanSave="!string.IsNullOrWhiteSpace(_name)" Result="() => new SpecialtyEntry(_name, _description, _active)">
+    <MudTextField @bind-Value="_name" Label="@L["Name"]" Immediate="true" />
+    <MudTextField @bind-Value="_description" Label="@L["Description"]" Lines="2" />
+    <MudSwitch T="bool" @bind-Value="_active" Label="@L["Active"]" Color="Color.Primary" />
+</FormDialog>
+
+@code {
+    [Parameter] public AdminSpecialtyView? Existing { get; set; }
+
+    private string _name = "";
+    private string? _description;
+    private bool _active = true;
+
+    protected override void OnInitialized()
+    {
+        if (Existing is null) return;
+        (_name, _description, _active) = (Existing.Name, Existing.Description, Existing.IsActive);
+    }
+}

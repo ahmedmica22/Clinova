@@ -1,0 +1,54 @@
+<FormDialog CanSave="_end > _start" Result="Build">
+    @if (AskDate)
+    {
+        <DayPicker @bind-Value="_date" />
+    }
+    else
+    {
+        <MudSelect T="DayOfWeek" @bind-Value="_day" Label="@L["Day"]" ToStringFunc="d => L.Day(d)">
+            @foreach (var day in Enum.GetValues<DayOfWeek>())
+            {
+                <MudSelectItem T="DayOfWeek" Value="day">@L.Day(day)</MudSelectItem>
+            }
+        </MudSelect>
+    }
+    <TimeField Label="Starts" @bind-Value="_start" />
+    <TimeField Label="Ends" @bind-Value="_end" />
+    <MudSelect T="BookingType" @bind-Value="_type" Label="@L["Booking type"]" ToStringFunc="t => L.Of(t)">
+        @foreach (var type in Enum.GetValues<BookingType>())
+        {
+            <MudSelectItem T="BookingType" Value="type">@L.Of(type)</MudSelectItem>
+        }
+    </MudSelect>
+    @if (_type == BookingType.FixedTimeSlot)
+    {
+        <MudNumericField @bind-Value="_minutes" Label="@L["Minutes per appointment"]" Min="5" Max="240" />
+    }
+    else
+    {
+        <MudNumericField @bind-Value="_capacity" Label="@L["Queue capacity"]" Min="1" Max="500" />
+    }
+</FormDialog>
+
+@code {
+    // A one-off session asks for its date; a weekly template asks for a weekday.
+    [Parameter] public bool AskDate { get; set; }
+    [Parameter] public DateOnly Initial { get; set; }
+
+    private DateOnly _date;
+    private DayOfWeek _day = DayOfWeek.Sunday;
+    private TimeOnly _start = new(9, 0);
+    private TimeOnly _end = new(13, 0);
+    private BookingType _type = BookingType.FixedTimeSlot;
+    private int _minutes = 30;
+    private int _capacity = 20;
+
+    protected override void OnInitialized() => _date = Initial;
+
+    private object Build()
+    {
+        var isFixed = _type == BookingType.FixedTimeSlot;
+        return new ScheduleEntry(new(AskDate ? _date.DayOfWeek : _day, _start, _end, _type,
+            isFixed ? _minutes : null, isFixed ? null : _capacity), _date);
+    }
+}

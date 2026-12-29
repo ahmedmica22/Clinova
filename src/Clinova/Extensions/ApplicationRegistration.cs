@@ -28,6 +28,8 @@ public static class ApplicationRegistration
         services.AddScoped<NotificationService>();
         services.AddScoped<NotificationDelivery>();
         services.AddScoped<DeviceService>();
+        services.AddScoped<AppointmentBoardService>();
+        services.AddScoped<StatisticsService>();
         return services;
     }
 }

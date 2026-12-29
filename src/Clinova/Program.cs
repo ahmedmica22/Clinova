@@ -1,4 +1,5 @@
 using Clinova.Components;
+using Clinova.Components.Shared;
 using Clinova.Extensions;
 using Clinova.Infrastructure.Identity;
 using Clinova.Presentation.Hubs;
@@ -9,6 +10,8 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 builder.Services.AddCascadingAuthenticationState();
 builder.Services.AddMudServices();
+builder.Services.AddClinovaLocalization();
+builder.Services.AddScoped<UiActions>();
 builder.Services.AddControllersWithViews();
 builder.Services.AddProblemDetails();
 builder.Services.AddLiveUpdates();
@@ -35,6 +38,7 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 app.UseHttpsRedirection();
+app.UseClinovaLocalization();
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseRateLimiter();

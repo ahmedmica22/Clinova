@@ -1,13 +1,63 @@
 @page "/"
-@attribute [Microsoft.AspNetCore.Authorization.Authorize(Policy = "Management")]
-<PageTitle>Clinova Dashboard</PageTitle>
-<MudPaper Class="pa-8" Elevation="1">
-    <MudText Typo="Typo.h3" HtmlTag="h1" GutterBottom="true">Clinova</MudText>
-    <MudText Typo="Typo.h6" GutterBottom="true">Connected Care. Simplified.</MudText>
-    <MudText>Welcome to the Clinova management workspace for doctors, receptionists and administrators.</MudText>
-</MudPaper>
-<form method="post" action="/account/logout" data-enhance="false">
-    <AntiforgeryToken />
-    <button type="submit">Sign out</button>
-</form>
+@attribute [Authorize(Policy = "Management")]
+@inherits PageBase
+@inject AppointmentBoardService Board
+@inject StatisticsService Statistics
+@inject DoctorApprovalService Approval
+@inject DoctorProfileService Profile
+@inject TimeProvider Clock
 
+<PageHeading Title="Dashboard" />
+
+<Loadable Loading="Loading" Error="@Error">
+    @if (_doctorStatus is { } status && status != DoctorVerificationStatus.Approved)
+    {
+        <MudAlert Severity="Severity.Warning" Class="mb-4">
+            @L["Your account is not approved yet."] <MudLink Href="/doctor/profile">@L["My profile"]</MudLink>
+        </MudAlert>
+    }
+    @if (_totals is not null)
+    {
+        <MudStack Row="true" Wrap="Wrap.Wrap">
+            <StatCard Label="Doctors waiting for review" Value="@_waiting.ToString()" />
+            <StatCard Label="Patients" Value="@_totals.Patients.ToString()" />
+            <StatCard Label="Doctors" Value="@_totals.Doctors.ToString()" />
+            <StatCard Label="Clinics" Value="@_totals.Clinics.ToString()" />
+        </MudStack>
+    }
+    else
+    {
+        <MudText Typo="Typo.h6" Class="mb-2">@L["Today"] · @Labels.Date(Today)</MudText>
+        <MudStack Row="true" Wrap="Wrap.Wrap">
+            <StatCard Label="Appointments" Value="@_today.Count.ToString()" />
+            <StatCard Label="Checked in" Value="@Count(AppointmentStatus.CheckedIn)" />
+            <StatCard Label="In consultation" Value="@Count(AppointmentStatus.InConsultation)" />
+            <StatCard Label="Completed" Value="@Count(AppointmentStatus.Completed)" />
+        </MudStack>
+        <MudButton Class="mt-4" Variant="Variant.Filled" Color="Color.Primary" Href="/appointments">@L["Appointments"]</MudButton>
+    }
+</Loadable>
+
+@code {
+    private IReadOnlyList<AppointmentRow> _today = [];
+    private StatisticsView? _totals;
+    private DoctorVerificationStatus? _doctorStatus;
+    private int _waiting;
+
+    private DateOnly Today => ClinicTime.DateOf(Clock.GetUtcNow());
+
+    protected override async Task LoadAsync()
+    {
+        if (User.IsInRole("Admin"))
+        {
+            _totals = await Statistics.GetAsync(User, Today, Today, default);
+            _waiting = (await Approval.GetReviewQueueAsync(User, default))
+                .Count(d => d.Status == DoctorVerificationStatus.Pending);
+            return;
+        }
+        if (User.IsInRole("Doctor")) _doctorStatus = (await Profile.OwnProfileAsync(User, default)).Status;
+        _today = await Board.ForDayAsync(User, Today, default);
+    }
+
+    private string Count(AppointmentStatus status) => _today.Count(a => a.Status == status).ToString();
+}

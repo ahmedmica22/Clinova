@@ -1,19 +1,21 @@
 @page "/account/login"
+@layout PublicLayout
+@attribute [ExcludeFromInteractiveRouting]
 
-<PageTitle>Management sign in</PageTitle>
+<PageTitle>@L["Management sign in"]</PageTitle>
 <MudPaper Class="pa-6">
-    <MudText Typo="Typo.h4">Management sign in</MudText>
+    <MudText Typo="Typo.h5" HtmlTag="h1" GutterBottom="true">@L["Management sign in"]</MudText>
     @if (Failed)
     {
-        <p role="alert">Unable to sign in with those credentials.</p>
+        <MudAlert Severity="Severity.Error" Class="mb-3">@L["Unable to sign in with those credentials."]</MudAlert>
     }
-    <form method="post" action="/account/session" data-enhance="false">
+    <form class="plain-form" method="post" action="/account/session" data-enhance="false">
         <AntiforgeryToken />
-        <p><label>Email <input name="email" type="email" autocomplete="username" required /></label></p>
-        <p><label>Password <input name="password" type="password" autocomplete="current-password" required /></label></p>
-        <button type="submit">Sign in</button>
+        <label>@L["Email"] <input name="email" type="email" autocomplete="username" required /></label>
+        <label>@L["Password"] <input name="password" type="password" autocomplete="current-password" required /></label>
+        <button type="submit">@L["Sign in"]</button>
     </form>
-    <a href="/account/register-doctor">Register as a doctor</a>
+    <MudLink Href="/account/register-doctor">@L["Register as a doctor"]</MudLink>
 </MudPaper>
 
 @code {

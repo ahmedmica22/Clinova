@@ -1,0 +1,10 @@
+@* The cookie handler redirects here by default. *@
+@page "/Account/AccessDenied"
+@layout PublicLayout
+@attribute [ExcludeFromInteractiveRouting]
+
+<PageTitle>@L["You are not allowed to do this."]</PageTitle>
+<MudPaper Class="pa-6">
+    <MudText Typo="Typo.h5" HtmlTag="h1" GutterBottom="true">@L["You are not allowed to do this."]</MudText>
+    <MudLink Href="/">@L["Dashboard"]</MudLink>
+</MudPaper>

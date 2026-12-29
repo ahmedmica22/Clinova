@@ -1,0 +1,41 @@
+<MudPaper Class="pa-4">
+    <MudText Typo="Typo.h6">@L["Professional details"]</MudText>
+    <MudSelect T="int" @bind-Value="_specialty" Label="@L["Specialty"]" ToStringFunc="SpecialtyName">
+        @foreach (var specialty in Specialties)
+        {
+            <MudSelectItem T="int" Value="specialty.Id">@specialty.Name</MudSelectItem>
+        }
+    </MudSelect>
+    <MudTextField @bind-Value="_qualifications" Label="@L["Qualifications"]" Lines="2" />
+    <MudTextField @bind-Value="_biography" Label="@L["Biography"]" Lines="3" />
+    <MudNumericField @bind-Value="_years" Label="@L["Years of experience"]" Min="0" Max="80" />
+    <MudNumericField @bind-Value="_fee" Label="@L["Consultation fee"]" Min="0m" />
+    <MudNumericField @bind-Value="_followUpFee" Label="@L["Follow up fee"]" Min="0m" />
+    <MudNumericField @bind-Value="_followUpDays" Label="@L["Follow up valid for (days)"]" Min="0" Max="365" />
+    <MudButton Class="mt-3" Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveAsync">@L["Save"]</MudButton>
+</MudPaper>
+
+@code {
+    [Parameter, EditorRequired] public DoctorDetails Details { get; set; } = default!;
+    [Parameter, EditorRequired] public IReadOnlyList<ClinicOption> Specialties { get; set; } = [];
+    [Parameter] public EventCallback<DoctorDetails> OnSave { get; set; }
+
+    private int _specialty;
+    private string _qualifications = "";
+    private string? _biography;
+    private int _years;
+    private decimal _fee;
+    private decimal _followUpFee;
+    private int _followUpDays;
+
+    // Filled once, so a refresh of the page does not erase what is being typed.
+    protected override void OnInitialized() =>
+        (_specialty, _qualifications, _biography, _years, _fee, _followUpFee, _followUpDays) =
+        (Details.SpecialtyId, Details.Qualifications, Details.Biography, Details.YearsOfExperience,
+            Details.ConsultationFee, Details.FollowUpFee, Details.FollowUpValidDays);
+
+    private string SpecialtyName(int id) => Specialties.FirstOrDefault(s => s.Id == id)?.Name ?? "";
+
+    private Task SaveAsync() => OnSave.InvokeAsync(
+        new(_specialty, _biography, _qualifications, _years, _fee, _followUpFee, _followUpDays));
+}

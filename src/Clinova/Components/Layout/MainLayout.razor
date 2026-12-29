@@ -1,24 +1,44 @@
 @inherits LayoutComponentBase
+@inject NavigationManager Navigation
 
-<MudThemeProvider @bind-IsDarkMode="_isDarkMode" />
+<MudThemeProvider @bind-IsDarkMode="_dark" />
 <MudPopoverProvider />
 <MudDialogProvider />
 <MudSnackbarProvider />
-<MudLayout>
-    <MudAppBar Elevation="1">
-        <MudText Typo="Typo.h6">Clinova Dashboard</MudText>
-        <MudSpacer />
-        <MudIconButton Icon="@Icons.Material.Filled.Brightness6" aria-label="Toggle dark mode" OnClick="ToggleDarkMode" />
-    </MudAppBar>
-    <MudMainContent>
-        <MudContainer MaxWidth="MaxWidth.Large" Class="py-8">@Body</MudContainer>
-    </MudMainContent>
-</MudLayout>
+<MudRTLProvider RightToLeft="CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft">
+    <MudLayout>
+        <MudAppBar Elevation="1">
+            <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" Edge="Edge.Start"
+                           aria-label="@L["Menu"]" OnClick="() => _open = !_open" />
+            <MudText Typo="Typo.h6">Clinova</MudText>
+            <MudSpacer />
+            <AuthorizeView>
+                <NotificationBell />
+            </AuthorizeView>
+            <LanguageSwitch />
+            <MudIconButton Icon="@Icons.Material.Filled.Brightness6" Color="Color.Inherit"
+                           aria-label="@L["Toggle dark mode"]" OnClick="() => _dark = !_dark" />
+            <AuthorizeView>
+                <form method="post" action="/account/logout" data-enhance="false">
+                    <AntiforgeryToken />
+                    <MudIconButton ButtonType="ButtonType.Submit" Icon="@Icons.Material.Filled.Logout"
+                                   Color="Color.Inherit" aria-label="@L["Sign out"]" />
+                </form>
+            </AuthorizeView>
+        </MudAppBar>
+        <MudDrawer @bind-Open="_open" Elevation="1">
+            <NavMenu />
+        </MudDrawer>
+        <MudMainContent>
+            <MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="py-6">@Body</MudContainer>
+        </MudMainContent>
+    </MudLayout>
+</MudRTLProvider>
 <div id="blazor-error-ui" data-nosnippet>
-    An unexpected error occurred. <a href="." class="reload">Reload</a>
+    @L["Something went wrong. Please try again."] <a href="." class="reload">@L["Reload"]</a>
 </div>
 
 @code {
-    private bool _isDarkMode;
-    private void ToggleDarkMode() => _isDarkMode = !_isDarkMode;
+    private bool _dark;
+    private bool _open = true;
 }

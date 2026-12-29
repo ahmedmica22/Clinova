@@ -1,0 +1,43 @@
+@page "/notifications"
+@attribute [Authorize(Policy = "Management")]
+@inherits PageBase
+@inject NotificationService Service
+
+<PageHeading Title="Notifications">
+    <MudButton OnClick="() => ActAsync(() => Service.MarkAllReadAsync(User, default))">@L["Mark all as read"]</MudButton>
+</PageHeading>
+
+<Loadable Loading="Loading" Error="@Error" Empty="_page.Total == 0">
+    <MudList T="int">
+        @foreach (var item in _page.Items)
+        {
+            <MudListItem T="int" OnClick="() => ReadAsync(item)"
+                         Icon="@(item.IsRead ? Icons.Material.Filled.DoneAll : Icons.Material.Filled.FiberNew)">
+                <MudText Typo="@(item.IsRead ? Typo.body1 : Typo.subtitle1)">@L[item.Title]</MudText>
+                <MudText Typo="Typo.body2">@L[item.Message]</MudText>
+                <MudText Typo="Typo.caption">@ClinicTime.LocalDateTime(item.CreatedAt).ToString("yyyy-MM-dd HH:mm")</MudText>
+            </MudListItem>
+        }
+    </MudList>
+    <MudButton Disabled="_number == 1" OnClick="() => GoAsync(_number - 1)">@L["Previous"]</MudButton>
+    <MudButton Disabled="_number * _page.PageSize >= _page.Total" OnClick="() => GoAsync(_number + 1)">@L["Next"]</MudButton>
+</Loadable>
+
+@code {
+    private NotificationPage _page = new([], 0, 0, 1, 20);
+    private int _number = 1;
+
+    protected override async Task LoadAsync() => _page = await Service.ListAsync(User, _number, default);
+
+    private Task GoAsync(int number)
+    {
+        _number = number;
+        return ReloadAsync();
+    }
+
+    private async Task ReadAsync(NotificationView item)
+    {
+        if (item.IsRead) return;
+        if (await Ui.RunAsync(() => Service.MarkReadAsync(User, item.Id, default))) await ReloadAsync();
+    }
+}

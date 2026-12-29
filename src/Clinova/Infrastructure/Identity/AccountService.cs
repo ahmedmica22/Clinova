@@ -11,6 +11,12 @@ namespace Clinova.Infrastructure.Identity;
 public sealed class AccountService(
     UserManager<ApplicationUser> users, ApplicationDbContext db, TimeProvider clock) : IAccountService
 {
+    public async Task<AccountProfile> GetProfileAsync(ClaimsPrincipal actor)
+    {
+        var user = await users.RequireActiveUserAsync(actor);
+        return new(user.FirstName, user.LastName, user.Email);
+    }
+
     public async Task<AccountResult> UpdateProfileAsync(ClaimsPrincipal actor, string firstName, string lastName)
     {
         var user = await users.RequireActiveUserAsync(actor);

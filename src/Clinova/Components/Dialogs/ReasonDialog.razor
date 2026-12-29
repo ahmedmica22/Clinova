@@ -1,0 +1,8 @@
+<FormDialog CanSave="!Required || !string.IsNullOrWhiteSpace(_reason)" Result="() => _reason">
+    <MudTextField @bind-Value="_reason" Label="@L["Reason"]" Lines="3" MaxLength="500" Immediate="true" />
+</FormDialog>
+
+@code {
+    [Parameter] public bool Required { get; set; }
+    private string _reason = "";
+}

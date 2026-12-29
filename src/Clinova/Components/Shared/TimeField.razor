@@ -1,0 +1,10 @@
+<MudTimePicker Label="@L[Label]" Time="Value.ToTimeSpan()" TimeChanged="ChangedAsync" AmPm="false" />
+
+@code {
+    [Parameter] public TimeOnly Value { get; set; }
+    [Parameter] public EventCallback<TimeOnly> ValueChanged { get; set; }
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+
+    private Task ChangedAsync(TimeSpan? time) =>
+        time is { } chosen ? ValueChanged.InvokeAsync(TimeOnly.FromTimeSpan(chosen)) : Task.CompletedTask;
+}

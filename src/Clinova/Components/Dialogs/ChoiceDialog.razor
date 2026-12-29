@@ -1,0 +1,16 @@
+<FormDialog CanSave="_selected > 0" Result="() => new Choice(_selected)">
+    <MudSelect T="int" @bind-Value="_selected" Label="@L[Label]" ToStringFunc="Name">
+        @foreach (var option in Options)
+        {
+            <MudSelectItem T="int" Value="option.Id">@option.Name</MudSelectItem>
+        }
+    </MudSelect>
+</FormDialog>
+
+@code {
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter, EditorRequired] public IReadOnlyList<ClinicOption> Options { get; set; } = [];
+    private int _selected;
+
+    private string Name(int id) => Options.FirstOrDefault(o => o.Id == id)?.Name ?? "";
+}

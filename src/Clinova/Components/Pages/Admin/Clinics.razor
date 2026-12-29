@@ -1,0 +1,72 @@
+@page "/admin/clinics"
+@attribute [Authorize(Roles = "Admin")]
+@inherits PageBase
+@inject ClinicSetupService Setup
+@inject IDialogService Dialog
+
+<PageHeading Title="Clinics and specialties">
+    <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="() => EditClinicAsync(null)">@L["New clinic"]</MudButton>
+    <MudButton Variant="Variant.Outlined" OnClick="() => EditSpecialtyAsync(null)">@L["New specialty"]</MudButton>
+</PageHeading>
+
+<Loadable Loading="Loading" Error="@Error">
+    @if (_catalog is not null)
+    {
+        <MudTable Items="_catalog.Clinics" Dense="true" Hover="true">
+            <HeaderContent>
+                <MudTh>@L["Name"]</MudTh>
+                <MudTh>@L["Area"]</MudTh>
+                <MudTh>@L["Status"]</MudTh>
+                <MudTh />
+            </HeaderContent>
+            <RowTemplate>
+                <MudTd DataLabel="@L["Name"]">@context.Name</MudTd>
+                <MudTd DataLabel="@L["Area"]">@context.Governorate · @context.Area</MudTd>
+                <MudTd DataLabel="@L["Status"]">@L[context.IsActive ? "Active" : "Inactive"]</MudTd>
+                <MudTd>
+                    <MudButton Size="Size.Small" OnClick="() => EditClinicAsync(context)">@L["Edit"]</MudButton>
+                    <MudButton Size="Size.Small" OnClick="() => EditHoursAsync(context)">@L["Working hours"]</MudButton>
+                </MudTd>
+            </RowTemplate>
+        </MudTable>
+        <MudText Typo="Typo.h6" Class="mt-4">@L["Specialties"]</MudText>
+        <MudTable Items="_catalog.Specialties" Dense="true" Hover="true">
+            <RowTemplate>
+                <MudTd>@context.Name</MudTd>
+                <MudTd>@L[context.IsActive ? "Active" : "Inactive"]</MudTd>
+                <MudTd><MudButton Size="Size.Small" OnClick="() => EditSpecialtyAsync(context)">@L["Edit"]</MudButton></MudTd>
+            </RowTemplate>
+        </MudTable>
+    }
+</Loadable>
+
+@code {
+    private AdminCatalogView? _catalog;
+
+    protected override async Task LoadAsync() => _catalog = await Setup.GetAdminCatalogAsync(User, default);
+
+    private async Task EditClinicAsync(AdminClinicView? clinic)
+    {
+        var details = await Dialog.AskAsync<ClinicDialog, ClinicDetails>(L["Clinic"],
+            new DialogParameters<ClinicDialog> { { d => d.Existing, clinic } });
+        if (details is not null)
+            await ActAsync(() => Setup.SaveClinicAsync(User, clinic?.Id, details, default));
+    }
+
+    private async Task EditHoursAsync(AdminClinicView clinic)
+    {
+        var hours = await Dialog.AskAsync<HoursDialog, HoursEntry>(L["Working hours"],
+            new DialogParameters<HoursDialog> { { d => d.Existing, clinic.Hours } });
+        if (hours is not null)
+            await ActAsync(() => Setup.SetWorkingHoursAsync(User, clinic.Id, hours.Days, default));
+    }
+
+    private async Task EditSpecialtyAsync(AdminSpecialtyView? specialty)
+    {
+        var entry = await Dialog.AskAsync<SpecialtyDialog, SpecialtyEntry>(L["Specialty"],
+            new DialogParameters<SpecialtyDialog> { { d => d.Existing, specialty } });
+        if (entry is not null)
+            await ActAsync(() => Setup.SaveSpecialtyAsync(User, specialty?.Id, entry.Name, entry.Description,
+                entry.IsActive, default));
+    }
+}

@@ -1,0 +1,47 @@
+@inherits PageBase
+@inject ClinicSetupService Setup
+@inject StaffService StaffAdmin
+@inject IServiceScopeFactory Scopes
+@inject IDialogService Dialog
+
+<MudButton Variant="Variant.Filled" Color="Color.Primary" Class="mb-3" OnClick="CreateAsync">@L["New receptionist"]</MudButton>
+
+<Loadable Loading="Loading" Error="@Error" Empty="_catalog.Receptionists.Count == 0">
+    <MudTable Items="_catalog.Receptionists" Dense="true" Hover="true">
+        <RowTemplate>
+            <MudTd>@context.Name</MudTd>
+            <MudTd>@_catalog.Clinics.FirstOrDefault(c => c.Id == context.ClinicId)?.Name</MudTd>
+            <MudTd><MudButton Size="Size.Small" OnClick="() => MoveAsync(context.Id)">@L["Change clinic"]</MudButton></MudTd>
+        </RowTemplate>
+    </MudTable>
+</Loadable>
+
+@code {
+    private AdminCatalogView _catalog = new([], [], []);
+
+    private List<ClinicOption> ActiveClinics =>
+        _catalog.Clinics.Where(c => c.IsActive).Select(c => new ClinicOption(c.Id, c.Name)).ToList();
+
+    protected override async Task LoadAsync() => _catalog = await Setup.GetAdminCatalogAsync(User, default);
+
+    private async Task CreateAsync()
+    {
+        var entry = await Dialog.AskAsync<ReceptionistDialog, StaffEntry>(L["New receptionist"],
+            new DialogParameters<ReceptionistDialog> { { d => d.Clinics, ActiveClinics } });
+        if (entry is null) return;
+        await ActAsync(async () =>
+        {
+            var result = await Scopes.UseAsync<IRegistrationService, AccountResult>(s => s.CreateReceptionistAsync(
+                User, entry.Email, entry.Password, entry.FirstName, entry.LastName, entry.ClinicId, default));
+            if (!result.Succeeded) throw new InvalidOperationException(string.Join(" ", result.Errors));
+        });
+    }
+
+    private async Task MoveAsync(int receptionistId)
+    {
+        var clinic = await Dialog.AskAsync<ChoiceDialog, Choice>(L["Change clinic"],
+            new DialogParameters<ChoiceDialog> { { d => d.Label, "Clinic" }, { d => d.Options, ActiveClinics } });
+        if (clinic is not null)
+            await ActAsync(() => StaffAdmin.AssignReceptionistAsync(User, receptionistId, clinic.Id, default));
+    }
+}

@@ -1,0 +1,34 @@
+@page "/doctor/profile"
+@attribute [Authorize(Roles = "Doctor")]
+@inherits PageBase
+@inject DoctorProfileService Profiles
+@inject DoctorSearchService Catalog
+
+<PageHeading Title="My profile" />
+
+<Loadable Loading="Loading" Error="@Error">
+    @if (_profile is not null)
+    {
+        <MudAlert Class="mb-3" Severity="@(_profile.Status == DoctorVerificationStatus.Approved ? Severity.Success : Severity.Warning)">
+            @L["Verification status"]: @L.Of(_profile.Status) @_profile.Reason
+        </MudAlert>
+        <VerificationPanel Profile="_profile" Clinics="_clinics" Changed="ReloadAsync" />
+        <ProfileForm Details="_profile.Details" Specialties="_specialties" OnSave="SaveAsync" />
+    }
+</Loadable>
+
+@code {
+    private OwnProfileView? _profile;
+    private IReadOnlyList<ClinicOption> _clinics = [];
+    private IReadOnlyList<ClinicOption> _specialties = [];
+
+    protected override async Task LoadAsync()
+    {
+        _profile = await Profiles.OwnProfileAsync(User, default);
+        _clinics = await Catalog.GetClinicsAsync(default);
+        _specialties = await Catalog.GetSpecialtiesAsync(default);
+    }
+
+    private Task SaveAsync(DoctorDetails details) =>
+        ActAsync(() => Profiles.UpdateDoctorAsync(User, details, default));
+}

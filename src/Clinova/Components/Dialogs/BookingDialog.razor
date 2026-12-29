@@ -1,0 +1,100 @@
+@inject AppointmentBoardService Board
+@inject SessionService Sessions
+@inject UiActions Ui
+@inject TimeProvider Clock
+
+<FormDialog CanSave="CanSave" Result="Build">
+    @if (Source is null)
+    {
+        <MudStack Row="true" AlignItems="AlignItems.Center">
+            <MudTextField @bind-Value="_email" Label="@L["Patient email"]" InputType="InputType.Email" />
+            <MudButton OnClick="FindPatientAsync" Variant="Variant.Outlined">@L["Find"]</MudButton>
+        </MudStack>
+        @if (_patient is not null)
+        {
+            <MudAlert Severity="Severity.Success">@_patient.Name</MudAlert>
+        }
+    }
+    else
+    {
+        <MudText>@Source.Patient</MudText>
+    }
+    <DayPicker Value="_date" ValueChanged="ChangeDateAsync" />
+    <MudSelect T="int" Value="_sessionId" ValueChanged="ChangeSessionAsync" Label="@L["Session"]" ToStringFunc="Describe">
+        @foreach (var session in _sessions)
+        {
+            <MudSelectItem T="int" Value="session.Id">@Describe(session.Id)</MudSelectItem>
+        }
+    </MudSelect>
+    @if (Selected?.Type == BookingType.FixedTimeSlot)
+    {
+        <MudSelect T="int" @bind-Value="_slotId" Label="@L["Time"]" ToStringFunc="SlotTime">
+            @foreach (var slot in _slots)
+            {
+                <MudSelectItem T="int" Value="slot.Id">@Labels.Time(slot.Start)</MudSelectItem>
+            }
+        </MudSelect>
+    }
+</FormDialog>
+
+@code {
+    // Set when rescheduling or booking a follow-up: same patient and same doctor.
+    [Parameter] public AppointmentRow? Source { get; set; }
+    [Parameter] public DateOnly InitialDate { get; set; }
+
+    [CascadingParameter] private Task<AuthenticationState> Authentication { get; set; } = default!;
+
+    private ClaimsPrincipal _user = new();
+    private string _email = "";
+    private PatientMatch? _patient;
+    private DateOnly _date;
+    private IReadOnlyList<StaffSessionView> _sessions = [];
+    private IReadOnlyList<SlotView> _slots = [];
+    private int _sessionId;
+    private int _slotId;
+
+    private StaffSessionView? Selected => _sessions.FirstOrDefault(s => s.Id == _sessionId);
+
+    private bool CanSave => (Source is not null || _patient is not null) && Selected is not null &&
+        (Selected.Type == BookingType.Queue || _slotId > 0);
+
+    protected override async Task OnInitializedAsync()
+    {
+        _user = (await Authentication).User;
+        await ChangeDateAsync(InitialDate);
+    }
+
+    private Task FindPatientAsync() => Ui.RunAsync(async () =>
+        _patient = await Board.FindPatientAsync(_user, _email, default) ?? throw new KeyNotFoundException());
+
+    private Task ChangeDateAsync(DateOnly date)
+    {
+        _date = date;
+        _sessionId = _slotId = 0;
+        _slots = [];
+        return Ui.RunAsync(async () => _sessions = (await Board.SessionsAsync(_user, date, default))
+            .Where(s => s.Status == WorkingSessionStatus.Scheduled &&
+                (Source is null || s.DoctorId == Source.DoctorId))
+            .ToList());
+    }
+
+    private Task ChangeSessionAsync(int sessionId)
+    {
+        _sessionId = sessionId;
+        _slotId = 0;
+        _slots = [];
+        if (Selected?.Type != BookingType.FixedTimeSlot) return Task.CompletedTask;
+        return Ui.RunAsync(async () => _slots =
+            (await Sessions.AvailabilityAsync(Selected.DoctorId, _date, default))
+            .FirstOrDefault(s => s.Id == sessionId)?.Slots.Where(s => s.Available).ToList() ?? []);
+    }
+
+    private object Build() => new SlotChoice(_sessionId,
+        Selected!.Type == BookingType.FixedTimeSlot ? _slotId : null, Source?.PatientId ?? _patient!.Id);
+
+    private string Describe(int id) => _sessions.FirstOrDefault(s => s.Id == id) is { } s
+        ? $"{Labels.Time(s.Start)}-{Labels.Time(s.End)} · {s.Doctor} · {L.Of(s.Type)}" : "";
+
+    private string SlotTime(int id) =>
+        _slots.FirstOrDefault(s => s.Id == id) is { } slot ? Labels.Time(slot.Start) : "";
+}

@@ -1,0 +1,21 @@
+@* The day's sessions; a doctor closes one after it ends. *@
+<MudStack Row="true" Wrap="Wrap.Wrap" Class="mb-4">
+    @foreach (var session in Sessions)
+    {
+        <MudPaper Class="pa-3" Elevation="1">
+            <MudText Typo="Typo.subtitle2">@Labels.Time(session.Start)-@Labels.Time(session.End) · @L.Of(session.Type)</MudText>
+            <MudText Typo="Typo.body2">@session.Doctor</MudText>
+            <MudText Typo="Typo.caption">@L["Booked"]: @session.Booked · @L.Of(session.Status)</MudText>
+            @if (CanClose && session.Status == WorkingSessionStatus.Scheduled)
+            {
+                <MudButton Size="Size.Small" OnClick="() => OnClose.InvokeAsync(session.Id)">@L["Close session"]</MudButton>
+            }
+        </MudPaper>
+    }
+</MudStack>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<StaffSessionView> Sessions { get; set; } = [];
+    [Parameter] public bool CanClose { get; set; }
+    [Parameter] public EventCallback<int> OnClose { get; set; }
+}

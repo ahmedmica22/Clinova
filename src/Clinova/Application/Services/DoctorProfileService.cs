@@ -47,6 +47,18 @@ public sealed class DoctorProfileService(IClinovaDbContextFactory factory)
         await db.SaveChangesAsync(ct);
     }
 
+    public async Task<OwnProfileView> OwnProfileAsync(ClaimsPrincipal actor, CancellationToken ct)
+    {
+        await using var db = await factory.CreateAsync(ct);
+        var userId = await db.RequireRoleAsync(actor, "Doctor", ct);
+        var doctor = await db.Doctors.AsNoTracking().SingleAsync(d => d.UserId == userId, ct);
+        var documents = await db.DoctorVerificationDocuments.AsNoTracking().Where(d => d.DoctorId == doctor.Id)
+            .Select(d => new ReviewDocument(d.Id, d.DocumentType, d.UploadedAt)).ToListAsync(ct);
+        return new(doctor.VerificationStatus, doctor.RejectionReason, doctor.ClinicId,
+            new(doctor.SpecialtyId, doctor.Biography, doctor.Qualifications, doctor.YearsOfExperience,
+                doctor.ConsultationFee, doctor.FollowUpFee, doctor.FollowUpValidDays), documents);
+    }
+
     public async Task<DoctorReviewItem> GetOwnReviewAsync(ClaimsPrincipal actor, CancellationToken ct)
     {
         await using var db = await factory.CreateAsync(ct);

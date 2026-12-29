@@ -1,0 +1,10 @@
+@page "/admin/staff"
+@attribute [Authorize(Roles = "Admin")]
+
+<PageHeading Title="Users and staff" />
+
+<MudTabs Elevation="1" ApplyEffectsToContainer="true" TabPanelsClass="pa-4" KeepPanelsAlive="false">
+    <MudTabPanel Text="@L["Users"]"><UsersPanel /></MudTabPanel>
+    <MudTabPanel Text="@L["Receptionists"]"><ReceptionistsPanel /></MudTabPanel>
+    <MudTabPanel Text="@L["Doctors"]"><DoctorsPanel /></MudTabPanel>
+</MudTabs>

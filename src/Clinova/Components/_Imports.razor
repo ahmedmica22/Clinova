@@ -1,13 +1,24 @@
-﻿@using System.Net.Http
-@using System.Net.Http.Json
+@using System.Globalization
+@using System.Security.Claims
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
 @using Microsoft.AspNetCore.Components.Forms
 @using Microsoft.AspNetCore.Components.Routing
 @using Microsoft.AspNetCore.Components.Web
 @using static Microsoft.AspNetCore.Components.Web.RenderMode
-@using Microsoft.AspNetCore.Components.Web.Virtualization
+@using Microsoft.Extensions.Localization
 @using Microsoft.JSInterop
-@using Clinova
-@using Clinova.Components
-@using Clinova.Components.Layout
 @using MudBlazor
-@using Microsoft.AspNetCore.Components.Authorization
+@using Clinova
+@using Clinova.Application.DTOs
+@using Clinova.Application.Interfaces
+@using Clinova.Application.Services
+@using Clinova.Components
+@using Clinova.Components.Dialogs
+@using Clinova.Components.Layout
+@using Clinova.Components.Shared
+@using Clinova.Domain
+@using Clinova.Domain.Enums
+@inject IStringLocalizer<SharedText> L
+@using Clinova.Components.Records
+@using Clinova.Application.Common

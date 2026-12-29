@@ -1,0 +1,93 @@
+@page "/visit/{AppointmentId:int}"
+@attribute [Authorize(Roles = "Doctor")]
+@inherits PageBase
+@inject AppointmentBoardService Board
+@inject RecordReadingService Records
+@inject MedicalRecordService RecordWriting
+@inject PrescriptionService Prescriptions
+@inject VisitService Visits
+@inject IDialogService Dialog
+
+<PageHeading Title="Medical record">
+    <MudButton Href="/appointments">@L["Appointments"]</MudButton>
+</PageHeading>
+
+<Loadable Loading="Loading" Error="@Error">
+    @if (_visit is not null)
+    {
+        <MudText Typo="Typo.h6">@_visit.Patient · @Labels.Date(_visit.Date) @Labels.Time(_visit.Start)</MudText>
+        <StatusChip Status="_visit.Status" />
+
+        <MudPaper Class="pa-4 my-3">
+            <RecordForm @ref="_form" Record="_record" OnSave="SaveAsync" />
+        </MudPaper>
+
+        @if (_record is not null)
+        {
+            <MudText Typo="Typo.h6">@L["Prescriptions"]</MudText>
+            @foreach (var prescription in _record.Prescriptions)
+            {
+                <MudPaper Class="pa-3 mb-2" Outlined="true">
+                    <ul>
+                        @foreach (var item in prescription.Items)
+                        {
+                            <li>@item.MedicationName · @item.Dosage · @item.Frequency · @item.Duration</li>
+                        }
+                    </ul>
+                    <MudButton Size="Size.Small" OnClick="() => EditPrescriptionAsync(prescription)">@L["Edit"]</MudButton>
+                </MudPaper>
+            }
+            <MudStack Row="true" Class="mt-2" Wrap="Wrap.Wrap">
+                <MudButton Variant="Variant.Outlined" OnClick="() => EditPrescriptionAsync(null)">@L["New prescription"]</MudButton>
+                <MudButton Variant="Variant.Text" OnClick="ShowHistoryAsync">@L["Previous versions"]</MudButton>
+                @if (_visit.Status == AppointmentStatus.InConsultation)
+                {
+                    <MudButton Variant="Variant.Filled" Color="Color.Success" OnClick="CompleteAsync">@L["Complete visit"]</MudButton>
+                }
+            </MudStack>
+        }
+
+        @foreach (var revision in _history)
+        {
+            <MudPaper Class="pa-3 mt-2" Outlined="true">
+                <MudText Typo="Typo.caption">@L["Version"] @revision.Version · @revision.ChangedAt.ToString("yyyy-MM-dd HH:mm")</MudText>
+                <MudText>@revision.Symptoms</MudText>
+                <MudText>@revision.Diagnosis</MudText>
+            </MudPaper>
+        }
+    }
+</Loadable>
+
+@code {
+    [Parameter] public int AppointmentId { get; set; }
+
+    private AppointmentRow? _visit;
+    private RecordView? _record;
+    private IReadOnlyList<RecordRevisionView> _history = [];
+    private RecordForm? _form;
+
+    protected override async Task LoadAsync()
+    {
+        _visit = await Board.FindAsync(User, AppointmentId, default);
+        _record = await Records.ForVisitAsync(User, AppointmentId, default);
+    }
+
+    private Task SaveAsync(RecordInput input) =>
+        ActAsync(() => RecordWriting.SaveRecordAsync(User, AppointmentId, input, default));
+
+    private Task CompleteAsync() => ActAsync(() => Visits.CompleteAsync(User, AppointmentId, default));
+
+    private Task ShowHistoryAsync() => Ui.RunAsync(async () =>
+        _history = await RecordWriting.RecordHistoryAsync(User, AppointmentId, default));
+
+    private async Task EditPrescriptionAsync(PrescriptionView? existing)
+    {
+        var entry = await Dialog.AskAsync<PrescriptionDialog, PrescriptionEntry>(L["Prescription"],
+            new DialogParameters<PrescriptionDialog> { { d => d.Existing, existing } });
+        if (entry is null) return;
+        var input = new PrescriptionInput(entry.GeneralInstructions, entry.Items, existing?.Version);
+        await ActAsync(() => existing is null
+            ? Prescriptions.AddPrescriptionAsync(User, AppointmentId, input, default)
+            : Prescriptions.UpdatePrescriptionAsync(User, existing.Id, input, default));
+    }
+}

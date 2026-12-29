@@ -1,0 +1,63 @@
+@page "/reports"
+@attribute [Authorize(Policy = "Management")]
+@inherits PageBase
+@inject StatisticsService Statistics
+@inject RevenueReportService Revenue
+@inject TimeProvider Clock
+
+<PageHeading Title="Reports">
+    <DayPicker Value="_from" ValueChanged="d => ChangeAsync(d, _to)" Label="From" />
+    <DayPicker Value="_to" ValueChanged="d => ChangeAsync(_from, d)" Label="To" />
+</PageHeading>
+
+<Loadable Loading="Loading" Error="@Error">
+    @if (_statistics is not null && _revenue is not null)
+    {
+        <MudText Typo="Typo.h6" Class="mb-2">@L["Appointments"]</MudText>
+        <MudStack Row="true" Wrap="Wrap.Wrap" Class="mb-4">
+            @foreach (var status in Enum.GetValues<AppointmentStatus>())
+            {
+                <StatCard Label="@L.Of(status)" Value="@Count(status).ToString()" />
+            }
+        </MudStack>
+        <MudStack Row="true" Wrap="Wrap.Wrap" Class="mb-4">
+            <StatCard Label="Patients" Value="@_statistics.Patients.ToString()" />
+            <StatCard Label="Doctors" Value="@_statistics.Doctors.ToString()" />
+            <StatCard Label="Clinics" Value="@_statistics.Clinics.ToString()" />
+        </MudStack>
+        <MudText Typo="Typo.h6" Class="mb-2">@L["Payments"]</MudText>
+        <MudStack Row="true" Wrap="Wrap.Wrap">
+            <StatCard Label="Received at clinics" Value="@($"{L.Money(_revenue.ClinicRevenue)} ({_revenue.ClinicPayments})")" />
+            <StatCard Label="Simulated online (not real money)" Value="@($"{L.Money(_revenue.SimulatedTotal)} ({_revenue.SimulatedPayments})")" />
+        </MudStack>
+    }
+</Loadable>
+
+@code {
+    private DateOnly _from;
+    private DateOnly _to;
+    private StatisticsView? _statistics;
+    private RevenueView? _revenue;
+
+    protected override Task OnInitializedAsync()
+    {
+        var today = ClinicTime.DateOf(Clock.GetUtcNow());
+        (_from, _to) = (new DateOnly(today.Year, today.Month, 1), today.AddDays(30));
+        return base.OnInitializedAsync();
+    }
+
+    protected override async Task LoadAsync()
+    {
+        _statistics = await Statistics.GetAsync(User, _from, _to, default);
+        _revenue = await Revenue.GetAsync(User, _from, _to, default);
+    }
+
+    private Task ChangeAsync(DateOnly from, DateOnly to)
+    {
+        (_from, _to) = (from, to);
+        return ReloadAsync();
+    }
+
+    private int Count(AppointmentStatus status) =>
+        _statistics!.Appointments.FirstOrDefault(c => c.Status == status)?.Count ?? 0;
+}

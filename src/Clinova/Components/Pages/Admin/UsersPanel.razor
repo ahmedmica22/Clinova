@@ -1,0 +1,66 @@
+@inherits PageBase
+@inject StaffService StaffAdmin
+@inject IServiceScopeFactory Scopes
+@inject IDialogService Dialog
+
+<MudSelect T="string" Value="_role" ValueChanged="FilterAsync" Label="@L["Role"]" ToStringFunc="RoleName">
+    @foreach (var role in Roles)
+    {
+        <MudSelectItem T="string" Value="role">@RoleName(role)</MudSelectItem>
+    }
+</MudSelect>
+
+<Loadable Loading="Loading" Error="@Error" Empty="_users.Total == 0">
+    <MudTable Items="_users.Items" Dense="true" Hover="true">
+        <RowTemplate>
+            <MudTd>@context.Name</MudTd>
+            <MudTd>@context.Email</MudTd>
+            <MudTd>@RoleName(context.Role)</MudTd>
+            <MudTd>@L[context.IsActive ? "Active" : "Suspended"]</MudTd>
+            <MudTd>
+                @if (context.UserId != User.UserId())
+                {
+                    <MudButton Size="Size.Small" Color="@(context.IsActive ? Color.Error : Color.Success)"
+                               OnClick="() => ToggleAsync(context)">
+                        @L[context.IsActive ? "Suspend" : "Activate"]
+                    </MudButton>
+                }
+            </MudTd>
+        </RowTemplate>
+    </MudTable>
+    <MudButton Disabled="_page == 1" OnClick="() => GoAsync(_page - 1)">@L["Previous"]</MudButton>
+    <MudButton Disabled="_page * _users.PageSize >= _users.Total" OnClick="() => GoAsync(_page + 1)">@L["Next"]</MudButton>
+</Loadable>
+
+@code {
+    private static readonly string[] Roles = ["", "Patient", "Doctor", "Receptionist", "Admin"];
+
+    private PageResult<UserSummary> _users = new([], 0, 1, 20);
+    private string _role = "";
+    private int _page = 1;
+
+    protected override async Task LoadAsync() =>
+        _users = await StaffAdmin.ListUsersAsync(User, _role, _page, 20, default);
+
+    private string RoleName(string? role) => string.IsNullOrEmpty(role)
+        ? L["All"] : L[char.ToUpperInvariant(role[0]) + role[1..].ToLowerInvariant()];
+
+    private Task FilterAsync(string? role)
+    {
+        (_role, _page) = (role ?? "", 1);
+        return ReloadAsync();
+    }
+
+    private Task GoAsync(int page)
+    {
+        _page = page;
+        return ReloadAsync();
+    }
+
+    private async Task ToggleAsync(UserSummary account)
+    {
+        if (account.IsActive && !await Dialog.ConfirmAsync(L, "Suspend this account?")) return;
+        await ActAsync(() => Scopes.UseAsync<IAccountService, bool>(
+            s => s.SetAccountActiveAsync(User, account.UserId, !account.IsActive)));
+    }
+}

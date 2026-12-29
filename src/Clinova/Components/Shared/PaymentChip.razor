@@ -1,0 +1,15 @@
+@if (Simulated)
+{
+    <MudChip T="string" Size="Size.Small" Color="Color.Secondary" Variant="Variant.Outlined">@L["Paid (simulation)"]</MudChip>
+}
+else
+{
+    <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Color="@(Paid ? Color.Success : Color.Default)">
+        @L[Paid ? "Paid" : "Unpaid"]
+    </MudChip>
+}
+
+@code {
+    [Parameter] public bool Paid { get; set; }
+    [Parameter] public bool Simulated { get; set; }
+}

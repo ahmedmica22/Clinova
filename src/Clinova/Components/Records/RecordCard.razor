@@ -1,0 +1,38 @@
+@* One visit's record with its prescriptions, read only. *@
+<MudCard Class="mb-3">
+    <MudCardContent>
+        <MudText Typo="Typo.h6">@Labels.Date(Record.VisitDate) · @Record.Doctor</MudText>
+        @Field("Symptoms", Record.Symptoms)
+        @Field("Diagnosis", Record.Diagnosis)
+        @Field("Clinical notes", Record.ClinicalNotes)
+        @Field("Treatment plan", Record.TreatmentPlan)
+        @Field("Follow up recommendations", Record.FollowUpRecommendations)
+        @Field("Summary for the patient", Record.PatientSummary)
+        @foreach (var prescription in Record.Prescriptions)
+        {
+            <MudText Typo="Typo.subtitle2" Class="mt-3">@L["Prescription"]</MudText>
+            <ul>
+                @foreach (var item in prescription.Items)
+                {
+                    <li>@item.MedicationName · @item.Dosage · @item.Frequency · @item.Duration @item.Instructions</li>
+                }
+            </ul>
+            <MudText Typo="Typo.body2">@prescription.GeneralInstructions</MudText>
+        }
+    </MudCardContent>
+</MudCard>
+
+@code {
+    [Parameter, EditorRequired] public RecordView Record { get; set; } = default!;
+
+    private RenderFragment Field(string label, string? value) => builder =>
+    {
+        if (string.IsNullOrWhiteSpace(value)) return;
+        builder.OpenElement(0, "p");
+        builder.OpenElement(1, "strong");
+        builder.AddContent(2, $"{L[label]}: ");
+        builder.CloseElement();
+        builder.AddContent(3, value);
+        builder.CloseElement();
+    };
+}

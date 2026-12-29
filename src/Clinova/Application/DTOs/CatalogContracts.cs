@@ -28,3 +28,5 @@ public sealed record AdminSpecialtyView(int Id, string Name, string? Description
 public sealed record AdminReceptionistView(int Id, int ClinicId, string Name);
 public sealed record AdminCatalogView(IReadOnlyList<AdminClinicView> Clinics,
     IReadOnlyList<AdminSpecialtyView> Specialties, IReadOnlyList<AdminReceptionistView> Receptionists);
+public sealed record OwnProfileView(DoctorVerificationStatus Status, string? Reason, int? ClinicId,
+    DoctorDetails Details, IReadOnlyList<ReviewDocument> Documents);

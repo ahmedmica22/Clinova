@@ -1,0 +1,99 @@
+@page "/doctor/schedule"
+@attribute [Authorize(Roles = "Doctor")]
+@inherits PageBase
+@inject ScheduleService Schedules
+@inject SessionService Sessions
+@inject IDialogService Dialog
+@inject TimeProvider Clock
+
+<PageHeading Title="My schedule">
+    <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="AddTemplateAsync">@L["Add weekly time"]</MudButton>
+    <MudButton Variant="Variant.Outlined" OnClick="AddSessionAsync">@L["Open one session"]</MudButton>
+    <MudButton Variant="Variant.Text" OnClick="AddExceptionAsync">@L["Add time off"]</MudButton>
+</PageHeading>
+
+<Loadable Loading="Loading" Error="@Error">
+    <MudText Typo="Typo.h6">@L["Weekly times"]</MudText>
+    <Loadable Empty="_schedule.Templates.Count == 0">
+        <MudTable Items="_schedule.Templates.OrderBy(t => t.DayOfWeek).ThenBy(t => t.StartTime)" Dense="true">
+            <RowTemplate>
+                <MudTd>@L.Day(context.DayOfWeek)</MudTd>
+                <MudTd>@Labels.Time(context.StartTime)-@Labels.Time(context.EndTime)</MudTd>
+                <MudTd>@L.Of(context.BookingType)</MudTd>
+                <MudTd>
+                    @if (context.IsActive)
+                    {
+                        <MudButton Size="Size.Small" OnClick="() => OpenDateAsync(context)">@L["Open a date"]</MudButton>
+                        <MudButton Size="Size.Small" Color="Color.Error" OnClick="() => DeactivateAsync(context.Id)">@L["Stop"]</MudButton>
+                    }
+                    else
+                    {
+                        <MudText Typo="Typo.caption">@L["Stopped"]</MudText>
+                    }
+                </MudTd>
+            </RowTemplate>
+        </MudTable>
+    </Loadable>
+    <MudText Typo="Typo.h6" Class="mt-4">@L["Time off"]</MudText>
+    <Loadable Empty="_schedule.Exceptions.Count == 0">
+        <MudTable Items="_schedule.Exceptions.OrderByDescending(e => e.Date)" Dense="true">
+            <RowTemplate>
+                <MudTd>@Labels.Date(context.Date)</MudTd>
+                <MudTd>
+                    @(context.StartTime is { } start && context.EndTime is { } end
+                        ? $"{Labels.Time(start)}-{Labels.Time(end)}" : L["Whole day"].Value)
+                </MudTd>
+                <MudTd>@context.Reason</MudTd>
+            </RowTemplate>
+        </MudTable>
+    </Loadable>
+</Loadable>
+
+@code {
+    private OwnScheduleView _schedule = new([], []);
+
+    private DateOnly Today => ClinicTime.DateOf(Clock.GetUtcNow());
+
+    protected override async Task LoadAsync() => _schedule = await Schedules.OwnScheduleAsync(User, default);
+
+    private Task<ScheduleEntry?> AskScheduleAsync(string title, bool askDate) =>
+        Dialog.AskAsync<ScheduleDialog, ScheduleEntry>(L[title], new DialogParameters<ScheduleDialog>
+        {
+            { d => d.AskDate, askDate },
+            { d => d.Initial, Today.AddDays(1) }
+        });
+
+    private async Task AddTemplateAsync()
+    {
+        if (await AskScheduleAsync("Add weekly time", false) is { } entry)
+            await ActAsync(() => Schedules.AddScheduleAsync(User, entry.Schedule, default));
+    }
+
+    private async Task AddSessionAsync()
+    {
+        if (await AskScheduleAsync("Open one session", true) is { } entry)
+            await ActAsync(() => Sessions.CreateSessionAsync(User, new(entry.Date, entry.Schedule, null), default),
+                "Session opened for booking.");
+    }
+
+    private async Task OpenDateAsync(ScheduleTemplateView template)
+    {
+        var next = Today.AddDays(((int)template.DayOfWeek - (int)Today.DayOfWeek + 6) % 7 + 1);
+        var chosen = await Dialog.AskAsync<DateDialog, ChosenDate>(L["Open a date"],
+            new DialogParameters<DateDialog> { { d => d.Initial, next } });
+        if (chosen is null) return;
+        var schedule = new ScheduleInput(template.DayOfWeek, template.StartTime, template.EndTime,
+            template.BookingType, template.SlotDurationMinutes, template.MaxCapacity);
+        await ActAsync(() => Sessions.CreateSessionAsync(User, new(chosen.Date, schedule, template.Id), default),
+            "Session opened for booking.");
+    }
+
+    private Task DeactivateAsync(int id) => ActAsync(() => Schedules.DeactivateScheduleAsync(User, id, default));
+
+    private async Task AddExceptionAsync()
+    {
+        var entry = await Dialog.AskAsync<ExceptionDialog, ExceptionEntry>(L["Add time off"],
+            new DialogParameters<ExceptionDialog> { { d => d.Initial, Today.AddDays(1) } });
+        if (entry is not null) await ActAsync(() => Schedules.AddExceptionAsync(User, entry.Input, default));
+    }
+}
