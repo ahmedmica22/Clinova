@@ -1,0 +1,369 @@
+# Clinova development progress
+
+Phases 01–06 are approved (04 and 06 on 2026-12-30). Phase 07 has not started. Earlier "awaiting review" and email delivery notes below are historical and superseded.
+
+| Phase | Name | Status | Evidence / notes |
+|---|---|---|---|
+| 01 | Project Setup & Foundation | Approved | Build and browser/API smoke checks passed. |
+| 02 | Entities, Enums & EF Core Configurations | Approved | Build and SQL Server model generation passed. |
+| 03 | DbContext, Migrations & Seeding | Approved | Both migrations applied to LocalDB. |
+| 04 | Authentication & Authorization | Approved | MVP authentication checks passed on LocalDB. Email verification and recovery deferred. |
+| 05 | Clinics, Doctors & Search | Approved | LocalDB workflow and search checks passed. |
+| 06 | Scheduling & Appointment Booking | Approved | Booking, queue, follow-up, no-show and closure checks passed on LocalDB. Booking rules approved (IMPLEMENTATION_PLAN.md). |
+| 07 | Medical Records & Prescriptions | Not started | |
+| 08 | Payments & Reviews | Not started | |
+| 09 | SignalR & Notifications | Not started | |
+| 10 | MudBlazor Dashboards | Not started | |
+| 11 | React Native Patient Application | Not started | |
+| 12 | Gemini AI Clinic Assistant | Not started | |
+| 13 | Testing, Polish & Deployment Preparation | Not started | |
+
+Use status: Not started / In progress / Blocked / Awaiting review / Approved. After each phase add a dated record of files changed, build/test commands, actual results, assumptions and open questions. Await review before starting the next phase.
+
+
+## 2026-12-28 — Phase 01
+
+**What:** Created Clinova.sln and exactly one production project,
+src/Clinova/Clinova.csproj, targeting net11.0 with assembly/root namespace Clinova.
+Configured InteractiveServer globally, MudBlazor providers and shared theme layout,
+a branded home page, and GET /api/health through a REST controller.
+
+**Why / principles:** One host follows the approved architecture. Program.cs uses
+built-in DI/IoC. Thin presentation components and controller preserve SoC. The
+shared layout avoids duplicate provider setup (DRY). KISS/YAGNI: no speculative
+interfaces, repositories, entities, migrations, extra libraries, or empty layers.
+Domain encapsulation and replaceable provider abstractions (OOP/SOLID/OCP) will
+be implemented when the corresponding use cases exist.
+
+**Inputs inspected:** AGENTS.md, README.md, every docs/*.md specification, the
+DBML, and all pages extracted from both database PDFs. PDF logical design is
+not treated as tested SQL. Repository initially contained only these documents;
+git status reported that this directory is not a Git repository.
+
+**Versions:** Installed SDK 11.0.101; ASP.NET Core runtime 11.0.1; target net11.0;
+MudBlazor 9.17.0 (NuGet compatibility checked). global.json pins the SDK feature
+band with latestPatch roll-forward. No SDK upgrade was performed.
+
+**Changed files:** Clinova.sln, global.json, .editorconfig, .gitignore, README.md,
+docs/PROGRESS.md; src/Clinova/Clinova.csproj, Program.cs, appsettings.json,
+appsettings.Development.json, Properties/launchSettings.json;
+Components/{App,Routes,_Imports}.razor; Components/Pages/{Home,Error,NotFound}.razor;
+Components/Layout/MainLayout.razor and .razor.css;
+Components/Layout/ReconnectModal.razor, .razor.css and .razor.js;
+Presentation/Controllers/HealthController.cs; wwwroot/app.css.
+Generated bin/obj and workspace CLI state under .local are ignored.
+
+**Commands and actual evidence:**
+
+- dotnet --list-sdks and dotnet --info: inspected installed SDK/runtime.
+- dotnet new blazor -n Clinova -o src/Clinova --interactivity Server --all-interactive --empty --no-restore: succeeded.
+- dotnet new sln -n Clinova --format sln; dotnet sln Clinova.sln add src/Clinova/Clinova.csproj: succeeded.
+- dotnet add ... package MudBlazor --version 9.17.0: initial restore failed due to sandbox DNS; explicit PackageReference added.
+- dotnet restore Clinova.sln --disable-parallel: passed with elevated network access.
+- dotnet build Clinova.sln --no-restore --disable-build-servers: passed, 0 warnings, 0 errors after fixing MudText's HtmlTag parameter.
+- Ran compiled Clinova.dll with Development environment, content root src/Clinova and http://localhost:5145: started successfully outside sandbox key-store restriction.
+- Headless Edge / Playwright: title Clinova Dashboard; Clinova heading rendered;
+  theme button changed computed paper background from rgb(255, 255, 255) to
+  rgb(55, 55, 64); no page errors.
+- Same browser API request: HTTP 200, {"application":"Clinova","status":"Healthy"}.
+- rg --files filtered for csproj: only src/Clinova/Clinova.csproj.
+- No test project introduced; targeted runtime smoke checks cover this foundation.
+
+**Environment limitations:** Sandbox telemetry registry access required
+DOTNET_CLI_TELEMETRY_OPTOUT=1 and DOTNET_CLI_HOME=D:\Clinova\.local.
+Package restore, runtime user-profile data-protection keys, and Edge launch
+needed execution outside the sandbox. HTTPS trust was not browser-tested; runtime
+smoke checks used localhost HTTP. SQL Server, migrations, mobile and providers
+were not configured or tested in Phase 01. No credentials or patient data added.
+
+**Next:** Await explicit Phase 01 approval before Phase 02. All 13 phases remain
+in the approved plan; no later phase has started.
+
+
+## Phase 02 — Domain and mappings
+
+**What:** Added domain entities and enums, ApplicationUser, and individual EF
+Core configurations under src/Clinova/Domain and
+src/Clinova/Infrastructure/Persistence/Configurations. Updated Clinova.csproj
+with Microsoft.EntityFrameworkCore.SqlServer and
+Microsoft.AspNetCore.Identity.EntityFrameworkCore 11.0.1. Updated this tracker.
+
+**Why and how:** Domain types use private setters and constructors. Appointment
+encapsulates check-in, consultation start and completion checks. Infrastructure
+maps foreign keys, unique and filtered indexes, row versions, decimal precision,
+and check constraints. Identity remains separate from business profiles.
+This preserves separation of concerns and the single assembly design.
+The approved Gender, VerificationDocumentType and NotificationType values were
+implemented. Enum values start at 1. SQL string lengths are provisional physical
+mapping choices, including 200 characters for indexed location and audit fields.
+
+**Verification:** dotnet restore Clinova.sln --disable-parallel succeeded.
+dotnet build Clinova.sln --no-restore --disable-build-servers passed with
+0 warnings and 0 errors. A temporary IdentityDbContext using the SQL Server
+provider applied all configurations and generated a create script offline.
+EF reported 32 entity types including Identity infrastructure, 44 foreign keys
+and 53 indexes. Reviewed generated foreign keys, unique indexes, filtered
+indexes, checks, composite slot relationship and indexed string lengths.
+The temporary validation context and command were removed after verification.
+Final build passed again.
+
+**Limits:** No SQL Server connection or migration was used. Database execution,
+transaction concurrency and complete service authorization require later phases.
+The permanent context, factory registration, migrations and seeds remain Phase 03.
+No additional production project was created.
+
+**Next:** Await Phase 02 review before Phase 03.
+
+
+## Phase 03 — Persistence foundation
+
+**What:** Added ApplicationDbContext, runtime DbContext factory and Identity
+store registration, a design-time factory, deterministic role and synthetic
+clinic/specialty seeds, and the InitialCreate migration and snapshot.
+Added EF Design and local dotnet-ef 11.0.1 tooling. Updated run instructions.
+
+**Why and how:** Infrastructure owns EF and Identity. Built-in DI provides
+short-lived contexts for business operations. The design-time factory supports
+migration tooling independently of web startup. Seed IDs and timestamps are
+stable so model snapshots do not change on every build. No passwords are seeded.
+This follows SoC, DI, KISS and DRY. Provider abstractions remain focused on
+actual use cases as later phases require them.
+
+**Files:** Clinova.csproj, Program.cs, .config/dotnet-tools.json,
+Infrastructure/Persistence/ApplicationDbContext.cs,
+ApplicationDbContextFactory.cs, Seeding/FoundationSeed.cs,
+Migrations/20261228142754_InitialCreate.cs and its designer,
+Migrations/ApplicationDbContextModelSnapshot.cs, README.md and this tracker.
+
+**Verification:** dotnet restore and dotnet tool restore succeeded.
+dotnet ef migrations add InitialCreate succeeded. dotnet build Clinova.sln
+--no-restore --disable-build-servers passed with 0 warnings and 0 errors.
+dotnet ef migrations script generated SQL after rebuilding the migration.
+Reviewed filtered active slot and queue uniqueness, profile and clinical
+uniqueness, revision indexes, composite slot FK, checks, delete behavior and
+seed inserts. dotnet ef migrations has-pending-model-changes reported no changes.
+Host started and /api/health returned Clinova Healthy.
+
+**Blocker:** sqlcmd -S localhost -E -C -l 3 failed with a connection timeout.
+No accessible disposable SQL Server was identified. Migration application,
+table creation and runtime constraint behavior remain unverified. No database
+was modified. Configure an authorized disposable SQL Server before applying
+and testing the migration.
+
+**Next:** Review Phase 03 with the database verification limitation recorded.
+Phase 04 has not started.
+
+
+## Phase 04 — Authentication and authorization
+
+**What:** Added Identity cookie management sign-in, patient JWT issuance and
+validation, patient and doctor registration, account profile/password changes,
+admin account activation and receptionist creation, a patient SignalR endpoint,
+rate limiting and a development-only administrator bootstrap command.
+Password reset uses Identity token generation and validation with an unavailable
+delivery adapter until an approved provider is configured.
+
+**Why and how:** AccountService centralizes account operations and checks admin
+authorization against current stored roles. Identity handles password hashing,
+lockout and security stamps. JWT validation checks signature, issuer, audience,
+expiry, active account, security stamp and current roles. Cookie form posts
+require antiforgery tokens. Built-in DI wires the reset delivery abstraction.
+No signing key or bootstrap credentials are committed.
+
+**Dependencies:** Microsoft.AspNetCore.Authentication.JwtBearer 11.0.1 targets
+net11.0. Microsoft.Bcl.Cryptography was already transitive. Its direct version
+override to 11.0.1 resolves GHSA-jhxf-6qff-p2jg reported for 10.0.2.
+The patched version matches the target runtime.
+
+**Files:** Clinova.csproj, Program.cs, appsettings.json,
+Application/Interfaces/IPasswordResetDelivery.cs,
+Application/Services/{AccountService,TokenService}.cs,
+Infrastructure/Identity/{DevelopmentAdminBootstrap,UnavailablePasswordResetDelivery}.cs,
+Presentation/Controllers/{PatientAccountController,ManagementAccountController}.cs,
+Presentation/Hubs/PatientHub.cs, Components/Pages/{Login,RegisterDoctor,Home}.razor,
+Components/Routes.razor, Components/_Imports.razor, README.md and this tracker.
+
+**Verification passed:** Build with --no-restore --disable-build-servers returned
+0 warnings and 0 errors. NuGet list package --vulnerable --include-transitive
+--no-restore reported no vulnerable packages from configured sources.
+Production bootstrap execution rejected the command before database access.
+HTTP smoke checks returned 401 for missing and invalid patient tokens and
+unauthenticated SignalR negotiation, 400 for a missing login CSRF token,
+302 for anonymous receptionist creation, and 200 for the login page.
+A valid CSRF token with empty credentials redirected to login failure.
+Reset requests returned 503 with delivery unavailable.
+
+**Blocked:** sqlcmd to localhost still timed out. No real accounts were created.
+Successful registration, login, JWT issuance and validation against stored
+users, role/resource matrix, suspension, security stamp invalidation, password
+change/reset and bootstrap transaction tests require a disposable SQL Server.
+End-to-end password reset also requires an approved delivery provider.
+No database-backed tests are marked passed. Phase 04 remains blocked pending
+these checks and review. Phase 05 has not started.
+
+
+## LocalDB verification update
+
+Configured only appsettings.Development.json to use
+`(localdb)\MSSQLLocalDB` and database `ClinovaDb`. Updated the design-time
+factory to read the selected environment settings. Applied InitialCreate with
+`dotnet ef database update --project src/Clinova --no-build`.
+Migration history contains InitialCreate. Verified 4 roles, 1 synthetic clinic
+and 2 specialties. Production configuration was unchanged.
+
+A temporary local HTTP verification script exercised real Identity stores.
+Patient registration and duplicate rejection, doctor registration, doctor,
+receptionist and admin cookie login, admin receptionist creation, role denial
+for doctor and receptionist, cookie rejection by patient API, patient JWT
+access and SignalR negotiation all passed. Password change invalidated the old
+JWT. Suspension blocked both login and existing JWT access. Invalid reset token
+was rejected. A temporary development-only verification command also confirmed
+a valid Identity reset token works once and replay fails. Temporary command
+was removed. SQL query confirmed zero synthetic verification accounts remain.
+
+Runtime testing exposed record validation metadata and shared rate limit
+issues. Corrected the request annotations and partitioned account limits by
+endpoint and IP. Rebuilt with 0 warnings and 0 errors.
+
+Password reset delivery is still unconfigured and returns 503. Token generation
+and validation passed locally, but delivery and the full user reset journey
+remain blocked until an approved delivery provider is configured. No external
+messages were sent. Phase 05 has not started.
+
+
+## Phase 05 — Clinics, doctors and search
+
+Added ClinicCatalogService, the catalog controller, protected document storage
+and domain state methods for clinics, specialties, doctors and receptionists.
+Program.cs registers the service and storage port. Document files are stored
+outside wwwroot under App_Data/verification by default. Configure
+VerificationStorage:Directory for a protected deployment location.
+
+The service checks current roles and account activity, projects public search
+results, and uses transactions for transfers and clinic changes. Verification
+creates an in-app notification. File uploads have a 5 MB limit and PDF, PNG
+and JPEG signature checks. Deployment storage permissions and malware scanning
+need operational review before production use.
+
+Build passed with 0 warnings and errors. LocalDB HTTP checks passed for
+document upload and admin download, pending doctor hiding, rejection and
+resubmission, approval, search filters, clinic and specialty creation,
+working hour overlap rejection, transfer and hour change rejection with a
+future booking, and role restrictions. Temporary accounts, clinics,
+specialties, sessions and documents were cleaned up. Search SQL translation
+was corrected after an initial failed smoke check. No schema migration was
+needed. Scheduling and booking remain Phase 06.
+
+## 2026-12-29 — Phase 06
+
+**What:** Added weekly templates, dated sessions, exceptions, fixed slots,
+queue capacity, availability, booking, cancellation, fixed rescheduling,
+check-in, consultation start and scoped booking/queue queries. Added patient JWT
+and management cookie controllers. Updated domain behavior and registered
+SchedulingService.
+
+**Why:** Shared application rules keep web and mobile entry points consistent.
+Domain methods enforce state transitions; authorization checks current roles
+and ownership inside the service.
+
+**How:** Scheduling writes use short-lived EF contexts and SQL Server
+transactions with a transaction-scoped application lock. This serializes
+scheduling mutations across hosts sharing the database, including overlap and
+capacity checks. The coarse lock favors correctness and simplicity; production
+throughput has not been measured. Booking stores the fee and uses per-user
+idempotency keys. Queue numbers increase without reuse. Controllers delegate
+to the service; no new projects or packages were added. Completion remains
+unavailable until the medical record workflow in Phase 07.
+
+**Files:** src/Clinova/Application/Services/SchedulingService.cs,
+src/Clinova/Presentation/Controllers/PatientBookingController.cs,
+src/Clinova/Presentation/Controllers/ManagementSchedulingController.cs,
+src/Clinova/Domain/Entities/{Appointment,DoctorSchedule,WorkingSession}.cs,
+src/Clinova/Application/Services/ClinicCatalogService.cs, src/Clinova/Program.cs,
+and this file. A local ignored verification script was also used.
+
+**Verification:** dotnet build src/Clinova/Clinova.csproj --no-restore
+--disable-build-servers passed with 0 warnings and 0 errors. Local HTTP
+verification against ClinovaDb passed template overlap rejection, concurrent
+last fixed slot and last queue place (one success each), identical and changed
+booking retries, cancellation and slot reuse, fixed reschedule and retry,
+reserved key rejection, check-in and start, and invalid state rejection.
+SQL queries confirmed zero synthetic verification users and clinics remain.
+No migration was needed.
+
+**Remaining:** Manual no-show, queue rescheduling and follow-up booking require
+the open policy decisions in IMPLEMENTATION_PLAN.md. Queue/fixed overlap and
+session ending behavior also remain undecided. No completion endpoint or
+session ending bypass has been exposed. Authorization and policy tests remain
+for those workflows. Phase 07 has not started.
+## 2026-12-29 — Phase 04 and 06 follow-up
+
+What changed
+- Added an SMTP password reset delivery adapter using TLS. Configure PasswordReset:Smtp:Host and Sender through secure configuration. Port defaults to 587. Username and Password are optional for authenticated SMTP. Store secrets outside source control.
+- Added manual no-show, follow-up booking, queue rescheduling, overlap checks and explicit session closure. Follow-ups use current doctor settings and allow one active follow-up per completed new consultation. Queue no-shows consume capacity. Checked-in patients retain original queue priority. Session closure requires all bookings to be resolved.
+- Updated scheduling controllers, service, domain methods, account service and Program.cs.
+
+Why and how
+- Reset tokens use Identity validation and are delivered through the configured adapter. Delivery failures return a generic response to avoid revealing account existence.
+- Scheduling uses the existing transaction lock and role checks. Fee snapshots and idempotency remain in place.
+
+Verification
+- dotnet build src/Clinova/Clinova.csproj --no-restore --disable-build-servers passed with 0 warnings and 0 errors.
+- LocalDB HTTP checks passed concurrent booking, queue rescheduling, cancellation, fixed rescheduling, retry, future no-show rejection and incomplete follow-up rejection.
+- Actual SMTP delivery remains unverified because no SMTP service credentials or destination were supplied. Positive follow-up and no-show paths and session closure still need targeted verification. Medical record completion remains in Phase 07.
+## Phase 04 — MVP authentication scope update
+
+What changed
+- Removed SMTP, reset delivery abstraction, reset endpoints and Identity default token providers.
+- Explicitly disabled confirmation requirements. Authenticated password change remains available for patients and management.
+- Updated requirements, architecture, implementation plan and README.
+
+Why and how
+- Email recovery and verification are outside the MVP. Identity still hashes and validates passwords and manages authentication. No reset tokens are generated, returned or logged by the application recovery flow.
+
+Verification
+- dotnet build src/Clinova/Clinova.csproj --no-restore --disable-build-servers passed with 0 warnings and 0 errors.
+- LocalDB authentication checks passed patient and doctor registration, login, role restrictions, bearer access, SignalR negotiation, password change, rejection of an incorrect current password, old token invalidation and suspension.
+- Removed recovery POST routes returned 405 through the application fallback. No recovery controller actions remain.
+## 2026-12-29 — Review fixes for Phases 02–06
+
+What changed
+- Booking rules: check-in and start only on the session date; rescheduling keeps the
+  agreed fee with the same doctor; follow-up visit date must be inside the window.
+- Layering: use cases depend on IClinovaDbContext/IClinovaDbContextFactory instead
+  of Infrastructure. AccountService and TokenService moved to Infrastructure/Identity.
+- Audit entries for bookings, sessions, clinic/specialty changes, doctor review and
+  transfer, receptionist creation/assignment and account activation.
+- Admin user list (GET /api/catalog/admin/users), doctor photo upload and public photo,
+  qualifications and experience in doctor search.
+- Patient refresh tokens (rotation and logout) stored hashed in the Identity token table.
+- Database conflicts return 409 and lock/deadlock/connection failures 503.
+- Constructor guards on Clinic, Payment and Review. TimeProvider in SchedulingService.
+- Migration IncludeCompletedInActiveSlotIndex, applied to LocalDB ClinovaDb.
+
+Verification
+- dotnet build Clinova.sln: 0 warnings, 0 errors, including the new migration.
+- .local/verify-scheduling.ps1 passed, including same-day check-in/start, early
+  check-in rejection, fee preservation, follow-up window, no-show, session closure,
+  admin user list, photo, refresh rotation/logout and audit actions. Completed status
+  was set by SQL because completion arrives in Phase 07.
+- .local/verify-auth.ps1 and verify-catalog.ps1 passed. Two obsolete password-reset
+  checks were removed from the catalog script.
+- Synthetic users and appointments were cleaned up.
+- Not exercised: the 409/503 database error mapping, refresh rejection after password
+  change or suspension, concurrent refresh, and the new domain guards.
+
+Remaining
+- Approve the provisional Phase 06 rules.
+- No Git repository and no test project (a test project needs approval). The scripts
+  in .local/ are ignored by .gitignore.
+- Management pages for the new admin and photo endpoints belong to Phase 10.
+
+## Phase 06 — Approved reschedule rules
+
+- Rescheduling stays with the same doctor (patients and staff) and keeps the agreed fee.
+- A patient cannot reschedule a queue booking after check-in; staff still can.
+- Build passed with 0 warnings and 0 errors. verify-scheduling.ps1 passed, including
+  both new rejections. Synthetic data was cleaned up. The staff path after check-in
+  was not exercised.
+- Still awaiting approval: the other provisional rules in IMPLEMENTATION_PLAN.md.

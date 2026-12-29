@@ -1,0 +1,343 @@
+// Logical model. Identity infrastructure and SQL Server filtered indexes are described in the accompanying dictionary.
+Table ApplicationUser {
+  Id nvarchar(450) [pk, not null, note: 'PK; Identity account identifier']
+  FirstName nvarchar(450) [not null, note: 'Required; Given name']
+  LastName nvarchar(450) [not null, note: 'Required; Family name']
+  Email nvarchar(450) [note: 'Identity; Email / normalized email inherited']
+  PhoneNumber nvarchar(450) [note: 'Identity; Inherited phone number']
+  PasswordHash nvarchar(max) [note: 'Identity; Inherited hash; never plaintext']
+  ProfileImageUrl nvarchar(max) [note: 'Optional; Profile image reference']
+  IsActive bit [not null, note: 'Required; Account enabled']
+  CreatedAt datetimeoffset [not null, note: 'Required; Account creation timestamp']
+}
+
+Table Role {
+  Id nvarchar(450) [pk, not null, note: 'PK; Identity role identifier']
+  Name nvarchar(450) [note: 'Identity; Patient, Doctor, Receptionist or Admin']
+  NormalizedName nvarchar(450) [unique, note: 'Unique (non-null); Normalized role name']
+  ConcurrencyStamp nvarchar(450) [note: 'Identity; Identity concurrency value']
+}
+
+Table Patient {
+  Id int [pk, increment, not null, note: 'PK; Patient identifier']
+  UserId nvarchar(450) [not null, unique, note: 'FK, UQ; ApplicationUser.Id']
+  DateOfBirth date [not null, note: 'Required; Date of birth']
+  Gender int [not null, note: 'Required; Gender enum']
+}
+
+Table Doctor {
+  Id int [pk, increment, not null, note: 'PK; Doctor identifier']
+  UserId nvarchar(450) [not null, unique, note: 'FK, UQ; ApplicationUser.Id']
+  ClinicId int [note: 'FK; Clinic.Id; optional while pending']
+  SpecialtyId int [not null, note: 'FK; Specialty.Id']
+  Biography nvarchar(max) [note: 'Optional; Public biography']
+  Qualifications nvarchar(max) [not null, note: 'Required; Professional qualifications']
+  YearsOfExperience int [not null, note: 'Check >= 0; Years of experience']
+  ConsultationFee decimal(18,2) [not null, note: 'Check >= 0; Current consultation fee']
+  FollowUpFee decimal(18,2) [not null, note: 'Check >= 0; Current follow-up fee']
+  FollowUpValidDays int [not null, note: 'Check >= 0; Eligibility window']
+  VerificationStatus int [not null, note: 'Required; Pending, Approved, Rejected']
+  RejectionReason nvarchar(max) [note: 'Optional; Reason for rejection']
+  VerifiedAt datetimeoffset [note: 'Optional; Review timestamp']
+  VerifiedByUserId nvarchar(450) [note: 'FK; ApplicationUser.Id (admin)']
+}
+
+Table Receptionist {
+  Id int [pk, increment, not null, note: 'PK; Receptionist identifier']
+  UserId nvarchar(450) [not null, unique, note: 'FK, UQ; ApplicationUser.Id']
+  ClinicId int [not null, note: 'FK; Clinic.Id']
+}
+
+Table Clinic {
+  Id int [pk, increment, not null, note: 'PK; Clinic identifier']
+  Name nvarchar(450) [not null, note: 'Required; Clinic name']
+  Description nvarchar(max) [note: 'Optional; Public description']
+  Governorate nvarchar(450) [not null, note: 'Required; Location filter']
+  Area nvarchar(450) [not null, note: 'Required; Location filter']
+  Address nvarchar(450) [not null, note: 'Required; Street address']
+  PhoneNumber nvarchar(450) [not null, note: 'Required; Clinic contact']
+  IsActive bit [not null, note: 'Required; Booking eligibility']
+  CreatedAt datetimeoffset [not null, note: 'Required; Creation timestamp']
+}
+
+Table Specialty {
+  Id int [pk, increment, not null, note: 'PK; Specialty identifier']
+  Name nvarchar(450) [not null, unique, note: 'Required, UQ; Specialty name']
+  Description nvarchar(max) [note: 'Optional; Description']
+  IsActive bit [not null, note: 'Required; Availability in search']
+}
+
+Table DoctorVerificationDocument {
+  Id int [pk, increment, not null, note: 'PK; Document identifier']
+  DoctorId int [not null, note: 'FK; Doctor.Id']
+  DocumentType int [not null, note: 'Required; Document category']
+  FileUrl nvarchar(max) [not null, note: 'Required; Protected storage reference']
+  UploadedAt datetimeoffset [not null, note: 'Required; Upload timestamp']
+}
+
+Table ClinicWorkingHour {
+  Id int [pk, increment, not null, note: 'PK; Interval identifier']
+  ClinicId int [not null, note: 'FK; Clinic.Id']
+  DayOfWeek int [not null, note: 'Required; Day of week']
+  OpeningTime time [not null, note: 'Required; Local opening time']
+  ClosingTime time [not null, note: 'Check > OpeningTime; Local closing time']
+}
+
+Table DoctorSchedule {
+  Id int [pk, increment, not null, note: 'PK; Schedule identifier']
+  DoctorId int [not null, note: 'FK; Doctor.Id']
+  DayOfWeek int [not null, note: 'Required; Recurring local day']
+  StartTime time [not null, note: 'Required; Local start']
+  EndTime time [not null, note: 'Check > StartTime; Local end']
+  BookingType int [not null, note: 'Required; FixedTimeSlot or Queue']
+  SlotDurationMinutes int [note: 'Conditional; Positive for fixed slots only']
+  MaxCapacity int [note: 'Conditional; Positive for queue only']
+  IsActive bit [not null, note: 'Required; Template enabled']
+}
+
+Table ScheduleException {
+  Id int [pk, increment, not null, note: 'PK; Exception identifier']
+  DoctorId int [not null, note: 'FK; Doctor.Id']
+  Date date [not null, note: 'Required; Local exception date']
+  StartTime time [note: 'Conditional; Null for all-day exception']
+  EndTime time [note: 'Conditional; Null for all-day exception']
+  ExceptionType int [not null, note: 'Required; Unavailable or blocked interval']
+  Reason nvarchar(450) [note: 'Optional; Administrative reason']
+}
+
+Table WorkingSession {
+  Id int [pk, increment, not null, note: 'PK; Session identifier']
+  DoctorId int [not null, note: 'FK; Doctor.Id']
+  ClinicId int [not null, note: 'FK; Clinic.Id at session time']
+  DoctorScheduleId int [note: 'FK; Source schedule, if generated']
+  Date date [not null, note: 'Required; Local session date']
+  StartTime time [not null, note: 'Required; Local start']
+  EndTime time [not null, note: 'Check > StartTime; Local end']
+  BookingType int [not null, note: 'Required; One method per session']
+  SlotDurationMinutes int [note: 'Conditional; Fixed slot duration']
+  MaxCapacity int [note: 'Conditional; Queue capacity']
+  LastQueueNumber int [not null, note: 'Check >= 0; Monotonic queue sequence']
+  Status int [not null, note: 'Required; Scheduled, InProgress, Completed, Cancelled']
+  RowVersion rowversion [not null, note: 'Concurrency; SQL Server rowversion']
+}
+
+Table AppointmentSlot {
+  Id int [pk, increment, not null, note: 'PK; Slot identifier']
+  WorkingSessionId int [not null, note: 'FK; WorkingSession.Id']
+  StartTime time [not null, note: 'Required; Local slot start']
+  EndTime time [not null, note: 'Check > StartTime; Local slot end']
+  IsBlocked bit [not null, note: 'Required; Administrative block']
+}
+
+Table Appointment {
+  Id int [pk, increment, not null, note: 'PK; Booking identifier']
+  PatientId int [not null, note: 'FK; Patient.Id']
+  WorkingSessionId int [not null, note: 'FK; WorkingSession.Id']
+  AppointmentSlotId int [note: 'FK, conditional; Fixed slot only']
+  QueueNumber int [note: 'Conditional; Queue only; positive']
+  AppointmentType int [not null, note: 'Required; NewConsultation or FollowUp']
+  PreviousAppointmentId int [note: 'FK; Original completed consultation']
+  Status int [not null, note: 'Required; Booking lifecycle']
+  ConsultationFee decimal(18,2) [not null, note: 'Check >= 0; Historical fee snapshot']
+  BookedAt datetimeoffset [not null, note: 'Required; Booking timestamp']
+  CheckedInAt datetimeoffset [note: 'Optional; Arrival timestamp']
+  StartedAt datetimeoffset [note: 'Optional; Consultation start']
+  CompletedAt datetimeoffset [note: 'Optional; Consultation end']
+  CancelledAt datetimeoffset [note: 'Optional; Cancellation timestamp']
+  CancellationReason nvarchar(max) [note: 'Optional; Cancellation reason']
+  CreatedByUserId nvarchar(450) [not null, note: 'FK; Account creating the booking']
+  IdempotencyKey nvarchar(450) [note: 'UQ per creator; Retry protection']
+  RowVersion rowversion [not null, note: 'Concurrency; SQL Server rowversion']
+}
+
+Table MedicalRecord {
+  Id int [pk, increment, not null, note: 'PK; Record identifier']
+  AppointmentId int [not null, unique, note: 'FK, UQ; Appointment.Id']
+  Symptoms nvarchar(max) [not null, note: 'Required; Presenting symptoms']
+  Diagnosis nvarchar(max) [not null, note: 'Required; Doctor assessment']
+  ClinicalNotes nvarchar(max) [note: 'Optional; Private clinical notes']
+  TreatmentPlan nvarchar(max) [note: 'Optional; Treatment plan']
+  FollowUpRecommendations nvarchar(max) [note: 'Optional; Follow-up instructions']
+  PatientSummary nvarchar(max) [note: 'Optional; Patient-facing summary']
+  CreatedAt datetimeoffset [not null, note: 'Required; Creation timestamp']
+  UpdatedAt datetimeoffset [note: 'Optional; Last update']
+  RowVersion rowversion [not null, note: 'Concurrency; SQL Server rowversion']
+}
+
+Table MedicalAccessConsent {
+  Id int [pk, increment, not null, note: 'PK; Consent identifier']
+  PatientId int [not null, note: 'FK; Patient.Id']
+  DoctorId int [not null, note: 'FK; Doctor.Id']
+  GrantedAt datetimeoffset [not null, note: 'Required; Consent start']
+  ExpiresAt datetimeoffset [note: 'Optional; Expiry']
+  RevokedAt datetimeoffset [note: 'Optional; Revocation timestamp']
+}
+
+Table Prescription {
+  Id int [pk, increment, not null, note: 'PK; Prescription identifier']
+  MedicalRecordId int [not null, note: 'FK; MedicalRecord.Id']
+  GeneralInstructions nvarchar(max) [note: 'Optional; Overall instructions']
+  CreatedAt datetimeoffset [not null, note: 'Required; Creation timestamp']
+  RowVersion rowversion [not null, note: 'Concurrency; Concurrent edits protection']
+}
+
+Table PrescriptionItem {
+  Id int [pk, increment, not null, note: 'PK; Item identifier']
+  PrescriptionId int [not null, note: 'FK; Prescription.Id']
+  MedicationName nvarchar(450) [not null, note: 'Required; Medication name']
+  Dosage nvarchar(450) [not null, note: 'Required; Doctor-specified dosage']
+  Frequency nvarchar(450) [not null, note: 'Required; Doctor-specified frequency']
+  Duration nvarchar(450) [not null, note: 'Required; Doctor-specified duration']
+  Instructions nvarchar(max) [note: 'Optional; Item instructions']
+}
+
+Table MedicalRecordRevision {
+  Id int [pk, increment, not null, note: 'PK; Revision identifier']
+  MedicalRecordId int [not null, note: 'FK; MedicalRecord.Id']
+  VersionNumber int [not null, note: 'UQ per record; Revision sequence']
+  Symptoms nvarchar(max) [not null, note: 'Required; Prior symptoms']
+  Diagnosis nvarchar(max) [not null, note: 'Required; Prior diagnosis']
+  ClinicalNotes nvarchar(max) [note: 'Optional; Prior notes']
+  TreatmentPlan nvarchar(max) [note: 'Optional; Prior treatment plan']
+  FollowUpRecommendations nvarchar(max) [note: 'Optional; Prior recommendations']
+  PatientSummary nvarchar(max) [note: 'Optional; Prior patient summary']
+  ChangedByUserId nvarchar(450) [not null, note: 'FK; ApplicationUser.Id']
+  ChangedAt datetimeoffset [not null, note: 'Required; Revision timestamp']
+}
+
+Table PrescriptionRevision {
+  Id int [pk, increment, not null, note: 'PK; Revision identifier']
+  PrescriptionId int [not null, note: 'FK; Prescription.Id']
+  VersionNumber int [not null, note: 'UQ per prescription; Revision sequence']
+  GeneralInstructions nvarchar(max) [note: 'Optional; Prior general instructions']
+  PreviousItemsSnapshot nvarchar(max) [not null, note: 'Required, JSON; Prior medication lines']
+  ChangedByUserId nvarchar(450) [not null, note: 'FK; ApplicationUser.Id']
+  ChangedAt datetimeoffset [not null, note: 'Required; Revision timestamp']
+}
+
+Table Payment {
+  Id int [pk, increment, not null, note: 'PK; Payment identifier']
+  AppointmentId int [not null, note: 'FK; Appointment.Id']
+  Amount decimal(18,2) [not null, note: 'Check > 0; Attempt amount']
+  PaymentMethod int [not null, note: 'Required; Cash, card at clinic, mock online']
+  TransactionStatus int [not null, note: 'Required; Pending, Succeeded, Failed']
+  TransactionReference nvarchar(450) [note: 'Optional, UQ; Provider or mock reference']
+  IdempotencyKey nvarchar(450) [not null, note: 'UQ per appointment; Retry protection']
+  IsSimulated bit [not null, note: 'Required; True for mock online payments']
+  CreatedAt datetimeoffset [not null, note: 'Required; Attempt timestamp']
+  PaidAt datetimeoffset [note: 'Conditional; Success timestamp']
+  RecordedByUserId nvarchar(450) [not null, note: 'FK; Account initiating/recording payment']
+}
+
+Table Review {
+  Id int [pk, increment, not null, note: 'PK; Review identifier']
+  AppointmentId int [not null, unique, note: 'FK, UQ; Appointment.Id']
+  Rating int [not null, note: 'Check 1-5; Rating']
+  Comment nvarchar(max) [note: 'Optional; Review text']
+  IsVisible bit [not null, note: 'Required; Moderation visibility']
+  CreatedAt datetimeoffset [not null, note: 'Required; Creation timestamp']
+  UpdatedAt datetimeoffset [note: 'Optional; Last change']
+}
+
+Table Notification {
+  Id int [pk, increment, not null, note: 'PK; Notification identifier']
+  UserId nvarchar(450) [not null, note: 'FK; ApplicationUser.Id']
+  AppointmentId int [note: 'FK; Appointment.Id, when relevant']
+  Title nvarchar(450) [not null, note: 'Required; Non-sensitive title']
+  Message nvarchar(max) [not null, note: 'Required; Non-sensitive content']
+  NotificationType int [not null, note: 'Required; Event category']
+  IsRead bit [not null, note: 'Required; Read status']
+  CreatedAt datetimeoffset [not null, note: 'Required; Creation timestamp']
+  ReadAt datetimeoffset [note: 'Optional; Read timestamp']
+  ScheduledAt datetimeoffset [note: 'Optional; Reminder due time']
+  DeliveryStatus int [not null, note: 'Required; NotRequired, Pending, Sent, Failed']
+  AttemptCount int [not null, note: 'Check >= 0; Delivery attempts']
+  NextAttemptAt datetimeoffset [note: 'Optional; Retry schedule']
+  SentAt datetimeoffset [note: 'Optional; Accepted by push provider']
+}
+
+Table DeviceToken {
+  Id int [pk, increment, not null, note: 'PK; Token identifier']
+  UserId nvarchar(450) [not null, note: 'FK; ApplicationUser.Id']
+  Token nvarchar(max) [not null, note: 'Required; FCM registration token']
+  TokenHash nvarchar(450) [not null, unique, note: 'Required, UQ; SHA-256 digest for uniqueness']
+  Platform int [not null, note: 'Required; Android or iOS']
+  IsActive bit [not null, note: 'Required; Active registration']
+  UpdatedAt datetimeoffset [not null, note: 'Required; Last token refresh']
+}
+
+Table Conversation {
+  Id int [pk, increment, not null, note: 'PK; Conversation identifier']
+  PatientId int [not null, note: 'FK; Patient.Id']
+  Title nvarchar(450) [not null, note: 'Required; Conversation title']
+  CreatedAt datetimeoffset [not null, note: 'Required; Creation timestamp']
+  UpdatedAt datetimeoffset [not null, note: 'Required; Latest activity']
+}
+
+Table ChatMessage {
+  Id int [pk, increment, not null, note: 'PK; Message identifier']
+  ConversationId int [not null, note: 'FK; Conversation.Id']
+  SenderType int [not null, note: 'Required; Patient or Assistant']
+  Content nvarchar(max) [not null, note: 'Required; Permitted stored message']
+  CreatedAt datetimeoffset [not null, note: 'Required; Message timestamp']
+}
+
+Table AuditLog {
+  Id bigint [pk, not null, note: 'PK; Audit identifier']
+  UserId nvarchar(450) [note: 'FK; Actor, null for system']
+  Action nvarchar(450) [not null, note: 'Required; Performed operation']
+  EntityName nvarchar(450) [not null, note: 'Required; Logical entity name']
+  EntityId nvarchar(450) [not null, note: 'Required; Target identifier, not a physical FK']
+  Description nvarchar(max) [note: 'Optional; Non-sensitive event details']
+  CreatedAt datetimeoffset [not null, note: 'Required; Event timestamp']
+}
+
+Table UserRole {
+  UserId nvarchar(450) [not null]
+  RoleId nvarchar(450) [not null]
+  indexes {
+    (UserId, RoleId) [pk]
+  }
+}
+
+Ref: Patient.UserId - ApplicationUser.Id
+Ref: Doctor.UserId - ApplicationUser.Id
+Ref: Receptionist.UserId - ApplicationUser.Id
+Ref: UserRole.UserId > ApplicationUser.Id
+Ref: UserRole.RoleId > Role.Id
+Ref: Doctor.ClinicId > Clinic.Id
+Ref: Receptionist.ClinicId > Clinic.Id
+Ref: ClinicWorkingHour.ClinicId > Clinic.Id
+Ref: Doctor.SpecialtyId > Specialty.Id
+Ref: DoctorVerificationDocument.DoctorId > Doctor.Id
+Ref: Doctor.VerifiedByUserId > ApplicationUser.Id
+Ref: DoctorSchedule.DoctorId > Doctor.Id
+Ref: ScheduleException.DoctorId > Doctor.Id
+Ref: WorkingSession.DoctorId > Doctor.Id
+Ref: WorkingSession.ClinicId > Clinic.Id
+Ref: WorkingSession.DoctorScheduleId > DoctorSchedule.Id
+Ref: AppointmentSlot.WorkingSessionId > WorkingSession.Id
+Ref: Appointment.WorkingSessionId > WorkingSession.Id
+Ref: Appointment.AppointmentSlotId > AppointmentSlot.Id
+Ref: Appointment.PatientId > Patient.Id
+Ref: Appointment.PreviousAppointmentId > Appointment.Id
+Ref: Appointment.CreatedByUserId > ApplicationUser.Id
+Ref: MedicalRecord.AppointmentId - Appointment.Id
+Ref: MedicalRecordRevision.MedicalRecordId > MedicalRecord.Id
+Ref: Prescription.MedicalRecordId > MedicalRecord.Id
+Ref: PrescriptionItem.PrescriptionId > Prescription.Id
+Ref: PrescriptionRevision.PrescriptionId > Prescription.Id
+Ref: MedicalAccessConsent.PatientId > Patient.Id
+Ref: MedicalAccessConsent.DoctorId > Doctor.Id
+Ref: MedicalRecordRevision.ChangedByUserId > ApplicationUser.Id
+Ref: PrescriptionRevision.ChangedByUserId > ApplicationUser.Id
+Ref: Payment.AppointmentId > Appointment.Id
+Ref: Payment.RecordedByUserId > ApplicationUser.Id
+Ref: Review.AppointmentId - Appointment.Id
+Ref: Notification.UserId > ApplicationUser.Id
+Ref: Notification.AppointmentId > Appointment.Id
+Ref: DeviceToken.UserId > ApplicationUser.Id
+Ref: Conversation.PatientId > Patient.Id
+Ref: ChatMessage.ConversationId > Conversation.Id
+Ref: AuditLog.UserId > ApplicationUser.Id
+// Composite slot/session FK, filtered unique indexes and transactional invariants: see Data Dictionary.

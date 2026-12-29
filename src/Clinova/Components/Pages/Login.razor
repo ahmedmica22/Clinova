@@ -1,0 +1,22 @@
+@page "/account/login"
+
+<PageTitle>Management sign in</PageTitle>
+<MudPaper Class="pa-6">
+    <MudText Typo="Typo.h4">Management sign in</MudText>
+    @if (Failed)
+    {
+        <p role="alert">Unable to sign in with those credentials.</p>
+    }
+    <form method="post" action="/account/session" data-enhance="false">
+        <AntiforgeryToken />
+        <p><label>Email <input name="email" type="email" autocomplete="username" required /></label></p>
+        <p><label>Password <input name="password" type="password" autocomplete="current-password" required /></label></p>
+        <button type="submit">Sign in</button>
+    </form>
+    <a href="/account/register-doctor">Register as a doctor</a>
+</MudPaper>
+
+@code {
+    [SupplyParameterFromQuery]
+    public bool Failed { get; set; }
+}

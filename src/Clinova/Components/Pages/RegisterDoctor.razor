@@ -1,0 +1,16 @@
+@page "/account/register-doctor"
+
+<PageTitle>Doctor registration</PageTitle>
+<MudPaper Class="pa-6">
+    <MudText Typo="Typo.h4">Doctor registration</MudText>
+    <form method="post" action="/account/doctor-registration" data-enhance="false">
+        <AntiforgeryToken />
+        <p><label>First name <input name="FirstName" required maxlength="200" /></label></p>
+        <p><label>Last name <input name="LastName" required maxlength="200" /></label></p>
+        <p><label>Email <input name="Email" type="email" required /></label></p>
+        <p><label>Password <input name="Password" type="password" autocomplete="new-password" required /></label></p>
+        <p><label>Specialty ID <input name="SpecialtyId" type="number" min="1" required /></label></p>
+        <p><label>Qualifications <textarea name="Qualifications" required></textarea></label></p>
+        <button type="submit">Register</button>
+    </form>
+</MudPaper>
