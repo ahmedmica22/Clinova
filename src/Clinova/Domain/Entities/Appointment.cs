@@ -8,7 +8,8 @@ public sealed class Appointment
     private Appointment() { }
 
     // Statuses that free a fixed slot and no longer count as a relationship with the doctor.
-    public static readonly AppointmentStatus[] ReleasedStatuses = [AppointmentStatus.Cancelled, AppointmentStatus.NoShow];
+    public static readonly AppointmentStatus[] ReleasedStatuses =
+        [AppointmentStatus.Cancelled, AppointmentStatus.NoShow];
 
     // The visit itself, not only the booking, must fall inside the follow-up window.
     public bool AllowsFollowUpOn(DateOnly visitDate, int validDays) =>
@@ -100,7 +101,8 @@ public sealed class Appointment
     {
         ArgumentNullException.ThrowIfNull(record);
         if (Status != AppointmentStatus.InConsultation || Id == 0 || record.AppointmentId != Id)
-            throw new InvalidOperationException("Completion requires an in-progress consultation and its medical record.");
+            throw new InvalidOperationException(
+                "Completion requires an in-progress consultation and its medical record.");
         Status = AppointmentStatus.Completed;
         CompletedAt = at;
     }

@@ -1,7 +1,7 @@
 using Clinova.Application.Interfaces;
 using Clinova.Domain.Entities;
 
-namespace Clinova.Application.Services;
+namespace Clinova.Application.Common;
 
 internal static class Auditing
 {

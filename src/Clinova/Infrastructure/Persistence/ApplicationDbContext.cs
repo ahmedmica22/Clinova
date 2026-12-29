@@ -23,7 +23,8 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
         join role in Roles on membership.RoleId equals role.Id
         select new UserRoleName { UserId = membership.UserId, NormalizedName = role.NormalizedName! };
 
-    public Task<IDbContextTransaction> BeginTransactionAsync(IsolationLevel isolation, CancellationToken cancellationToken) =>
+    public Task<IDbContextTransaction> BeginTransactionAsync(IsolationLevel isolation,
+        CancellationToken cancellationToken) =>
         Database.BeginTransactionAsync(isolation, cancellationToken);
 
     public Task AcquireSchedulingLockAsync(CancellationToken cancellationToken) =>
@@ -34,7 +35,8 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
             IF @result < 0 THROW 51000, 'Scheduling lock unavailable.', 1;
             """, cancellationToken);
 
-    public async Task<string?> SetProfileImageAsync(string userId, string reference, CancellationToken cancellationToken)
+    public async Task<string?> SetProfileImageAsync(string userId, string reference,
+        CancellationToken cancellationToken)
     {
         var user = await Users.SingleAsync(u => u.Id == userId, cancellationToken);
         var previous = user.ProfileImageUrl;

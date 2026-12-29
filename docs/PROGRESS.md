@@ -422,3 +422,23 @@ Accepted tradeoffs
 - Account registration rules live in the Identity adapter.
 - Several entities are data holders; multi-entity rules live in application services.
 - No unit test project; checks are local end-to-end scripts outside Git.
+
+## 2026-12-30 — Project-wide cleanup
+
+No intended behavior change. All 67 controller endpoints keep the same method, route,
+effective roles, antiforgery, rate limit, size limit and cache settings (compared before
+and after).
+- Controllers split by audience and responsibility, one per file.
+- Services split: sessions apart from schedules; prescriptions and record reading apart
+  from records; clinic setup, doctor approval and staff apart from each other; doctor
+  files apart from the profile.
+- Account contract split into IRegistrationService, ISignInService and IAccountService;
+  refresh tokens have their own store.
+- Contracts moved to Application/DTOs, shared rules to Application/Common, and dependency
+  registration to Extensions. Program.cs only composes the application.
+
+Verification: build 0 warnings, 0 errors; no pending model changes. verify-auth,
+verify-catalog, verify-scheduling and the new verify-remaining passed on LocalDB.
+verify-remaining covers the 17 endpoints no earlier script called, including the queue
+position, receptionist denial on records and record paging. Every endpoint returned a
+successful status at least once. Synthetic data was cleaned up.

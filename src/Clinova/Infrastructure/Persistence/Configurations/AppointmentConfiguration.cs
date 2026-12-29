@@ -25,8 +25,11 @@ public sealed class AppointmentConfiguration : IEntityTypeConfiguration<Appointm
         builder.HasOne<ApplicationUser>().WithMany().HasForeignKey(x => x.CreatedByUserId).OnDelete(DeleteBehavior.NoAction);
         builder.HasIndex(x => new { x.PatientId, x.Status });
         builder.HasIndex(x => new { x.WorkingSessionId, x.Status });
-        builder.HasOne<AppointmentSlot>().WithMany().HasForeignKey(x => new { x.WorkingSessionId, x.AppointmentSlotId }).HasPrincipalKey(x => new { x.WorkingSessionId, x.Id }).OnDelete(DeleteBehavior.NoAction);
-        builder.HasIndex(x => x.AppointmentSlotId).IsUnique().HasFilter("[AppointmentSlotId] IS NOT NULL AND [Status] IN (1, 2, 3, 4)");
+        builder.HasOne<AppointmentSlot>().WithMany().HasForeignKey(x => new { x.WorkingSessionId, x.AppointmentSlotId })
+            .HasPrincipalKey(x => new { x.WorkingSessionId, x.Id })
+            .OnDelete(DeleteBehavior.NoAction);
+        builder.HasIndex(x => x.AppointmentSlotId).IsUnique()
+            .HasFilter("[AppointmentSlotId] IS NOT NULL AND [Status] IN (1, 2, 3, 4)");
         builder.HasIndex(x => new { x.WorkingSessionId, x.QueueNumber }).IsUnique().HasFilter("[QueueNumber] IS NOT NULL");
         builder.HasIndex(x => new { x.CreatedByUserId, x.IdempotencyKey }).IsUnique().HasFilter("[IdempotencyKey] IS NOT NULL");
     }

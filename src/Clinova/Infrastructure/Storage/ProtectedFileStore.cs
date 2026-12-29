@@ -20,7 +20,8 @@ public sealed class ProtectedFileStore : IProtectedFileStore
     {
         Directory.CreateDirectory(_directory);
         var reference = Guid.NewGuid().ToString("N") + extension;
-        await using var output = new FileStream(Resolve(reference), FileMode.CreateNew, FileAccess.Write, FileShare.None);
+        await using var output = new FileStream(
+            Resolve(reference), FileMode.CreateNew, FileAccess.Write, FileShare.None);
         await content.CopyToAsync(output, cancellationToken);
         return reference;
     }

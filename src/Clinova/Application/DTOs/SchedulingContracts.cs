@@ -1,6 +1,6 @@
 using Clinova.Domain.Enums;
 
-namespace Clinova.Application.Services;
+namespace Clinova.Application.DTOs;
 
 public sealed record ScheduleInput(DayOfWeek Day, TimeOnly Start, TimeOnly End, BookingType Type,
     int? SlotMinutes, int? Capacity);

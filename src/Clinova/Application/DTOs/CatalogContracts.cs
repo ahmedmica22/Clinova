@@ -1,6 +1,6 @@
 using Clinova.Domain.Enums;
 
-namespace Clinova.Application.Services;
+namespace Clinova.Application.DTOs;
 
 public sealed record ClinicDetails(string Name, string? Description, string Governorate, string Area,
     string Address, string PhoneNumber, bool IsActive);

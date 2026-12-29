@@ -45,6 +45,7 @@ public sealed class ApiExceptionFilter : IExceptionFilter
             // Unique index and foreign key conflicts.
             if (e is SqlException { Number: 2601 or 2627 or 547 }) return 409;
         }
-        return exception is DbUpdateConcurrencyException ? 409 : exception is DbException or DbUpdateException ? 503 : null;
+        if (exception is DbUpdateConcurrencyException) return 409;
+        return exception is DbException or DbUpdateException ? 503 : null;
     }
 }

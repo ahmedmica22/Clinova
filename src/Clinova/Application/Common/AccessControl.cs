@@ -12,7 +12,8 @@ public static class AccessControl
             ? actor.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? actor.FindFirst("sub")?.Value
             : null;
 
-    public static async Task<string> RequireUserAsync(this IClinovaDbContext db, ClaimsPrincipal actor, CancellationToken ct)
+    public static async Task<string> RequireUserAsync(this IClinovaDbContext db, ClaimsPrincipal actor,
+        CancellationToken ct)
     {
         var id = actor.UserId();
         if (id is null || !await db.UserAccounts.AnyAsync(u => u.Id == id && u.IsActive, ct))
@@ -24,9 +25,13 @@ public static class AccessControl
         string role, CancellationToken ct)
     {
         var id = await db.RequireUserAsync(actor, ct);
-        var normalized = role.ToUpperInvariant();
-        if (!await db.UserRoleNames.AnyAsync(r => r.UserId == id && r.NormalizedName == normalized, ct))
-            throw new UnauthorizedAccessException();
+        if (!await db.HasRoleAsync(id, role, ct)) throw new UnauthorizedAccessException();
         return id;
+    }
+
+    public static Task<bool> HasRoleAsync(this IClinovaDbContext db, string userId, string role, CancellationToken ct)
+    {
+        var normalized = role.ToUpperInvariant();
+        return db.UserRoleNames.AnyAsync(r => r.UserId == userId && r.NormalizedName == normalized, ct);
     }
 }

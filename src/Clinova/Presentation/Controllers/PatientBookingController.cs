@@ -1,3 +1,4 @@
+using Clinova.Application.DTOs;
 using Clinova.Application.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -30,13 +31,3 @@ public sealed class PatientBookingController(BookingService bookings) : Controll
 }
 
 public sealed record CancelInput(string? Reason);
-
-[ApiController]
-[Route("api/availability")]
-[TypeFilter(typeof(ApiExceptionFilter))]
-public sealed class AvailabilityController(ScheduleService schedules) : ControllerBase
-{
-    [HttpGet("{doctorId:int}")]
-    public Task<IReadOnlyList<SessionView>> Get(int doctorId, [FromQuery] DateOnly date, CancellationToken ct) =>
-        schedules.AvailabilityAsync(doctorId, date, ct);
-}
