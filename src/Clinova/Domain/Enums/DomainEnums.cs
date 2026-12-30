@@ -78,12 +78,6 @@ public enum DevicePlatform
     IOS = 2
 }
 
-public enum SenderType
-{
-    Patient = 1,
-    Assistant = 2
-}
-
 public enum Gender
 {
     Female = 1,
@@ -95,7 +89,8 @@ public enum VerificationDocumentType
 {
     MedicalLicense = 1,
     QualificationCertificate = 2,
-    Other = 3
+    Other = 3,
+    MedicalSyndicateCard = 4
 }
 
 public enum NotificationType

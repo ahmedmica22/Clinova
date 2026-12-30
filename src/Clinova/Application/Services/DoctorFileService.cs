@@ -11,20 +11,15 @@ namespace Clinova.Application.Services;
 public sealed class DoctorFileService(
     IClinovaDbContextFactory factory, IProtectedFileStore files, TimeProvider clock)
 {
-    private const int Megabyte = 1024 * 1024;
-
     public async Task UploadDocumentAsync(ClaimsPrincipal actor, VerificationDocumentType type,
         Stream content, CancellationToken ct)
     {
         await using var db = await factory.CreateAsync(ct);
-        var userId = await db.RequireRoleAsync(actor, "Doctor", ct);
-        var doctor = await db.Doctors.SingleAsync(d => d.UserId == userId, ct);
+        var doctor = await db.RequireDoctorProfileAsync(actor, ct);
         if (doctor.VerificationStatus == DoctorVerificationStatus.Approved || !Enum.IsDefined(type))
             throw new InvalidOperationException("Document submission is unavailable.");
-        using var buffer = await ImageAndDocumentFiles.ReadLimitedAsync(content, 5 * Megabyte, ct);
-        var extension = ImageAndDocumentFiles.IsPdf(buffer) ? ".pdf" :
-            ImageAndDocumentFiles.ImageExtension(buffer)
-            ?? throw new ArgumentException("Only PDF, PNG and JPEG documents are accepted.");
+        using var buffer = await ImageAndDocumentFiles.ReadLimitedAsync(content, UploadLimits.Document, ct);
+        var extension = ImageAndDocumentFiles.DocumentExtension(buffer);
         var reference = await files.SaveAsync(buffer, extension, ct);
         try
         {
@@ -45,35 +40,13 @@ public sealed class DoctorFileService(
     {
         await using var db = await factory.CreateAsync(ct);
         var userId = await db.RequireUserAsync(actor, ct);
-        var admin = await db.HasRoleAsync(userId, "Admin", ct);
-        if (!admin) await db.RequireRoleAsync(actor, "Doctor", ct);
+        var admin = await db.HasRoleAsync(userId, Roles.Admin, ct);
+        if (!admin) await db.RequireRoleAsync(actor, Roles.Doctor, ct);
         var reference = await (from doc in db.DoctorVerificationDocuments
             join doctor in db.Doctors on doc.DoctorId equals doctor.Id
             where doc.Id == documentId && (admin || doctor.UserId == userId)
             select doc.FileUrl).SingleOrDefaultAsync(ct) ?? throw new KeyNotFoundException();
         return (await files.OpenAsync(reference, ct), ImageAndDocumentFiles.ContentType(reference));
-    }
-
-    public async Task UploadPhotoAsync(ClaimsPrincipal actor, Stream content, CancellationToken ct)
-    {
-        await using var db = await factory.CreateAsync(ct);
-        var userId = await db.RequireRoleAsync(actor, "Doctor", ct);
-        using var buffer = await ImageAndDocumentFiles.ReadLimitedAsync(content, 2 * Megabyte, ct);
-        var extension = ImageAndDocumentFiles.ImageExtension(buffer)
-            ?? throw new ArgumentException("Only PNG and JPEG photos are accepted.");
-        var reference = await files.SaveAsync(buffer, extension, ct);
-        string? previous;
-        try
-        {
-            previous = await db.SetProfileImageAsync(userId, reference, ct);
-            await db.SaveChangesAsync(ct);
-        }
-        catch
-        {
-            await files.DeleteAsync(reference);
-            throw;
-        }
-        if (previous is not null) await files.DeleteAsync(previous);
     }
 
     // Only approved, active doctors have a public photo.

@@ -1,10 +1,10 @@
 <FormDialog CanSave="CanSave" Result="Build">
-    <MudTextField @bind-Value="_name" Label="@L["Name"]" Immediate="true" />
-    <MudTextField @bind-Value="_governorate" Label="@L["Governorate"]" Immediate="true" />
-    <MudTextField @bind-Value="_area" Label="@L["Area"]" Immediate="true" />
-    <MudTextField @bind-Value="_address" Label="@L["Address"]" Immediate="true" />
-    <MudTextField @bind-Value="_phone" Label="@L["Phone"]" Immediate="true" />
-    <MudTextField @bind-Value="_description" Label="@L["Description"]" Lines="2" />
+    <MudTextField Variant="Variant.Outlined" Margin="Margin.Dense" @bind-Value="_name" Label="@L["Name"]" Immediate="true" />
+    <MudTextField Variant="Variant.Outlined" Margin="Margin.Dense" @bind-Value="_governorate" Label="@L["Governorate"]" Immediate="true" />
+    <MudTextField Variant="Variant.Outlined" Margin="Margin.Dense" @bind-Value="_area" Label="@L["Area"]" Immediate="true" />
+    <MudTextField Variant="Variant.Outlined" Margin="Margin.Dense" @bind-Value="_address" Label="@L["Address"]" Immediate="true" />
+    <MudTextField Variant="Variant.Outlined" Margin="Margin.Dense" @bind-Value="_phone" Label="@L["Phone"]" Immediate="true" />
+    <MudTextField Variant="Variant.Outlined" Margin="Margin.Dense" @bind-Value="_description" Label="@L["Description"]" Lines="2" />
     <MudSwitch T="bool" @bind-Value="_active" Label="@L["Active"]" Color="Color.Primary" />
 </FormDialog>
 

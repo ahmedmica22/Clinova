@@ -1,14 +1,14 @@
 <PageTitle>@L[Title] - Clinova</PageTitle>
-<MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Class="mb-4" Wrap="Wrap.Wrap">
+<header class="page-heading">
     <div>
         <MudText Typo="Typo.h4" HtmlTag="h1">@(Heading ?? L[Title])</MudText>
         @if (Subtitle is not null)
         {
-            <div class="muted">@Subtitle</div>
+            <p class="page-subtitle">@Subtitle</p>
         }
     </div>
-    <MudStack Row="true" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap">@ChildContent</MudStack>
-</MudStack>
+    <div class="page-actions">@ChildContent</div>
+</header>
 
 @code {
     [Parameter, EditorRequired] public string Title { get; set; } = "";

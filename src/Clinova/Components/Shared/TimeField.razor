@@ -1,4 +1,4 @@
-<MudTimePicker Label="@L[Label]" Time="Value.ToTimeSpan()" TimeChanged="ChangedAsync" AmPm="false" />
+<MudTimePicker Variant="Variant.Outlined" Margin="Margin.Dense" Label="@L[Label]" Time="Value.ToTimeSpan()" TimeChanged="ChangedAsync" AmPm="true" />
 
 @code {
     [Parameter] public TimeOnly Value { get; set; }

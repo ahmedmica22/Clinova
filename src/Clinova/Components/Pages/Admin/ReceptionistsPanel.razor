@@ -4,14 +4,29 @@
 @inject IServiceScopeFactory Scopes
 @inject IDialogService Dialog
 
-<MudButton Variant="Variant.Filled" Color="Color.Primary" Class="mb-3" OnClick="CreateAsync">@L["New receptionist"]</MudButton>
+<div class="toolbar">
+    <div class="muted">@L["Total"]: @_catalog.Receptionists.Count</div>
+    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.PersonAdd"
+               OnClick="CreateAsync">@L["New receptionist"]</MudButton>
+</div>
 
-<Loadable Loading="Loading" Error="@Error" Empty="_catalog.Receptionists.Count == 0">
-    <MudTable Items="_catalog.Receptionists" Dense="true" Hover="true">
+<Loadable Loading="Loading" Error="@Error" Empty="_catalog.Receptionists.Count == 0"
+          EmptyIcon="@Icons.Material.Outlined.SupportAgent">
+    <MudTable Items="_catalog.Receptionists" Hover="true" Elevation="0" Breakpoint="Breakpoint.Sm">
+        <HeaderContent>
+            <MudTh>@L["Name"]</MudTh>
+            <MudTh>@L["Clinic"]</MudTh>
+            <MudTh />
+        </HeaderContent>
         <RowTemplate>
-            <MudTd>@context.Name</MudTd>
-            <MudTd>@_catalog.Clinics.FirstOrDefault(c => c.Id == context.ClinicId)?.Name</MudTd>
-            <MudTd><MudButton Size="Size.Small" OnClick="() => MoveAsync(context.Id)">@L["Change clinic"]</MudButton></MudTd>
+            <MudTd DataLabel="@L["Name"]"><PersonCell Name="@context.Name" Photo="@Photos.User(context.UserId)" /></MudTd>
+            <MudTd DataLabel="@L["Clinic"]">@_catalog.Clinics.FirstOrDefault(c => c.Id == context.ClinicId)?.Name</MudTd>
+            <MudTd>
+                <div class="row-actions">
+                    <MudButton Size="Size.Small" Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.SwapHoriz"
+                               OnClick="() => MoveAsync(context.Id)">@L["Change clinic"]</MudButton>
+                </div>
+            </MudTd>
         </RowTemplate>
     </MudTable>
 </Loadable>
@@ -33,7 +48,7 @@
         {
             var result = await Scopes.UseAsync<IRegistrationService, AccountResult>(s => s.CreateReceptionistAsync(
                 User, entry.Email, entry.Password, entry.FirstName, entry.LastName, entry.ClinicId, default));
-            if (!result.Succeeded) throw new InvalidOperationException(string.Join(" ", result.Errors));
+            result.EnsureSucceeded();
         });
     }
 

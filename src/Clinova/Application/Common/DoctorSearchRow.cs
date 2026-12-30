@@ -10,6 +10,7 @@ internal sealed class DoctorSearchRow
     public int ClinicId { get; init; }
     public string Clinic { get; init; } = "";
     public string Governorate { get; init; } = "";
+    public string Address { get; init; } = "";
     public string Area { get; init; } = "";
     public string? Biography { get; init; }
     public string Qualifications { get; init; } = "";
@@ -18,6 +19,7 @@ internal sealed class DoctorSearchRow
     public decimal ConsultationFee { get; init; }
     public decimal FollowUpFee { get; init; }
     public int FollowUpValidDays { get; init; }
+    public int ReviewCount { get; init; }
     public double? Rating { get; init; }
     public bool Available { get; init; }
     public DateOnly? NextAvailableDate { get; init; }

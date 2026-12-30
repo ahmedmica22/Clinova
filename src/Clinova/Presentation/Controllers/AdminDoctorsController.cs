@@ -1,3 +1,4 @@
+using Clinova.Application.Common;
 using Clinova.Application.DTOs;
 using Clinova.Application.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -7,7 +8,7 @@ namespace Clinova.Presentation.Controllers;
 
 [ApiController]
 [Route("api/catalog/doctors")]
-[Authorize(Roles = "Admin")]
+[Authorize(Roles = Roles.Admin)]
 [AutoValidateAntiforgeryToken]
 [TypeFilter(typeof(ApiExceptionFilter))]
 public sealed class AdminDoctorsController(DoctorApprovalService approvals) : ControllerBase

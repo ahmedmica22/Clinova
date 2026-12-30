@@ -1,0 +1,55 @@
+@* The day at the clinic, for a doctor or a receptionist. *@
+@inherits PageBase
+@inject AppointmentBoardService Board
+@inject StatisticsService Statistics
+@inject DoctorProfileService Profile
+@inject TimeProvider Clock
+
+<Loadable Loading="Loading" Error="@Error">
+    @if (_doctorStatus is { } status && status != DoctorVerificationStatus.Approved)
+    {
+        <MudAlert Severity="Severity.Warning" Class="mb-4">
+            @L["Your account is not approved yet."] <MudLink Href="/doctor/profile">@L["My profile"]</MudLink>
+        </MudAlert>
+    }
+    <div class="stat-grid stagger mb-4">
+        <StatCard Label="Appointments" Value="@_appointmentTotal.ToString()" Caption="All bookings across all days"
+                  Icon="@Icons.Material.Outlined.EventNote" Href="/appointments?all=true" />
+        <StatCard Label="Checked in" Value="@Count(AppointmentStatus.CheckedIn)" Caption="Arrived at the clinic"
+                  Icon="@Icons.Material.Outlined.HowToReg" Tone="PillTone.Warning" />
+        <StatCard Label="In consultation" Value="@Count(AppointmentStatus.InConsultation)" Caption="With the doctor now"
+                  Icon="@Icons.Material.Outlined.MedicalServices" Tone="PillTone.Info" />
+        <StatCard Label="Completed" Value="@Count(AppointmentStatus.Completed)" Caption="Consultations completed"
+                  Icon="@Icons.Material.Outlined.CheckCircle" Tone="PillTone.Success" />
+    </div>
+    <MudGrid Class="stagger">
+        <MudItem xs="12" md="8"><TodayAppointments Rows="_today" /></MudItem>
+        <MudItem xs="12" md="4"><LiveQueue Rows="_today" /></MudItem>
+        <MudItem xs="12" md="8"><ActivityChart Days="_activity" /></MudItem>
+        <MudItem xs="12" md="4"><UpcomingSession Session="NextSession" /></MudItem>
+    </MudGrid>
+</Loadable>
+
+@code {
+    private IReadOnlyList<AppointmentRow> _today = [];
+    private int _appointmentTotal;
+    private IReadOnlyList<StaffSessionView> _sessions = [];
+    private IReadOnlyList<DayCount> _activity = [];
+    private DoctorVerificationStatus? _doctorStatus;
+
+    private StaffSessionView? NextSession => _sessions.FirstOrDefault(s =>
+        s.Status == WorkingSessionStatus.Scheduled &&
+        s.End > TimeOnly.FromDateTime(ClinicTime.LocalDateTime(Clock.GetUtcNow())));
+
+    protected override async Task LoadAsync()
+    {
+        var today = ClinicTime.DateOf(Clock.GetUtcNow());
+        if (User.IsInRole(Roles.Doctor)) _doctorStatus = (await Profile.OwnProfileAsync(User, default)).Status;
+        _activity = await Statistics.DailyAsync(User, today.AddDays(-6), today, default);
+        _today = await Board.ForDayAsync(User, today, default);
+        _appointmentTotal = await Board.CountAllAsync(User, default);
+        _sessions = await Board.SessionsAsync(User, today, default);
+    }
+
+    private string Count(AppointmentStatus status) => _today.Count(a => a.Status == status).ToString();
+}

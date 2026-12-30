@@ -1,0 +1,20 @@
+<nav class="pager">
+    <span class="muted">@Summary</span>
+    <MudIconButton Icon="@Icons.Material.Filled.ChevronLeft" Class="flip-rtl" Size="Size.Small"
+                   aria-label="@L["Previous"]" Disabled="Page == 1" OnClick="() => OnPage.InvokeAsync(Page - 1)" />
+    <MudIconButton Icon="@Icons.Material.Filled.ChevronRight" Class="flip-rtl" Size="Size.Small"
+                   aria-label="@L["Next"]" Disabled="!HasNext" OnClick="() => OnPage.InvokeAsync(Page + 1)" />
+</nav>
+
+@code {
+    [Parameter, EditorRequired] public int Page { get; set; }
+    [Parameter, EditorRequired] public bool HasNext { get; set; }
+    [Parameter] public EventCallback<int> OnPage { get; set; }
+
+    // Left out when the list does not know how many rows exist.
+    [Parameter] public int? Total { get; set; }
+
+    private string Summary => Total is { } total
+        ? $"{L["Page"]} {Page} · {L["Total"]}: {total}"
+        : $"{L["Page"]} {Page}";
+}

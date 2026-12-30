@@ -1,0 +1,46 @@
+@* The appointments as a table. The page decides what an action does. *@
+<MudTable Items="Rows" Hover="true" Elevation="0" Breakpoint="Breakpoint.Sm">
+    <HeaderContent>
+        <MudTh>@L["Time"]</MudTh>
+        <MudTh>@L["Patient"]</MudTh>
+        <MudTh>@L["Doctor"]</MudTh>
+        <MudTh>@L["Status"]</MudTh>
+        <MudTh>@L["Fee"]</MudTh>
+        <MudTh />
+    </HeaderContent>
+    <RowTemplate>
+        <MudTd DataLabel="@L["Time"]">
+            <div class="strong">@Labels.Time(context.Start)</div>
+            @if (ShowDate)
+            {
+                <div class="muted">@context.Date.ToString("d MMM yyyy", CultureInfo.CurrentUICulture)</div>
+            }
+            @if (context.QueueNumber is { } number)
+            {
+                <div class="muted nowrap">@L["Queue number"] @number</div>
+            }
+        </MudTd>
+        <MudTd DataLabel="@L["Patient"]">
+            <PersonCell Name="@context.Patient"
+                        Detail="@(context.Type == AppointmentType.FollowUp ? L["Follow up"].Value : null)" />
+        </MudTd>
+        <MudTd DataLabel="@L["Doctor"]">@context.Doctor</MudTd>
+        <MudTd DataLabel="@L["Status"]"><StatusChip Status="context.Status" /></MudTd>
+        <MudTd DataLabel="@L["Fee"]">
+            <div class="strong nowrap">@L.Money(context.Fee)</div>
+            <PaymentChip Paid="context.Paid" Simulated="context.Simulated" />
+        </MudTd>
+        <MudTd>
+            <div class="row-actions">
+                <AppointmentActions Row="context" IsDoctor="IsDoctor" OnAction="OnAction" />
+            </div>
+        </MudTd>
+    </RowTemplate>
+</MudTable>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<AppointmentRow> Rows { get; set; } = [];
+    [Parameter] public bool ShowDate { get; set; }
+    [Parameter] public bool IsDoctor { get; set; }
+    [Parameter] public EventCallback<(AppointmentAction, AppointmentRow)> OnAction { get; set; }
+}

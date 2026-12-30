@@ -1,3 +1,4 @@
+using Clinova.Application.Common;
 using Clinova.Application.DTOs;
 using Clinova.Application.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -7,7 +8,7 @@ namespace Clinova.Presentation.Controllers;
 
 [ApiController]
 [Route("api/management/records")]
-[Authorize(Roles = "Doctor")]
+[Authorize(Roles = Roles.Doctor)]
 [AutoValidateAntiforgeryToken]
 [TypeFilter(typeof(ApiExceptionFilter))]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]

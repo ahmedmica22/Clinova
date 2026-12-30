@@ -14,7 +14,7 @@ public sealed class ClinicSetupService(IClinovaDbContextFactory factory, TimePro
     public async Task<AdminCatalogView> GetAdminCatalogAsync(ClaimsPrincipal actor, CancellationToken ct)
     {
         await using var db = await factory.CreateAsync(ct);
-        await db.RequireRoleAsync(actor, "Admin", ct);
+        await db.RequireRoleAsync(actor, Roles.Admin, ct);
         var clinics = await db.Clinics.AsNoTracking().OrderBy(c => c.Name).Select(c => new AdminClinicView(
             c.Id, c.Name, c.Description, c.Governorate, c.Area, c.Address, c.PhoneNumber, c.IsActive,
             db.ClinicWorkingHours.Where(h => h.ClinicId == c.Id)
@@ -24,7 +24,7 @@ public sealed class ClinicSetupService(IClinovaDbContextFactory factory, TimePro
             .Select(s => new AdminSpecialtyView(s.Id, s.Name, s.Description, s.IsActive)).ToListAsync(ct);
         var receptionists = await (from r in db.Receptionists.AsNoTracking()
             join u in db.UserAccounts on r.UserId equals u.Id
-            select new AdminReceptionistView(r.Id, r.ClinicId, u.FirstName + " " + u.LastName)).ToListAsync(ct);
+            select new AdminReceptionistView(r.Id, r.ClinicId, u.Name, u.Id)).ToListAsync(ct);
         return new(clinics, specialties, receptionists);
     }
 
@@ -32,7 +32,7 @@ public sealed class ClinicSetupService(IClinovaDbContextFactory factory, TimePro
     public async Task<int> SaveClinicAsync(ClaimsPrincipal actor, int? id, ClinicDetails details, CancellationToken ct)
     {
         await using var db = await factory.CreateAsync(ct);
-        var adminId = await db.RequireRoleAsync(actor, "Admin", ct);
+        var adminId = await db.RequireRoleAsync(actor, Roles.Admin, ct);
         Validate(details);
         await using var transaction = await db.BeginTransactionAsync(IsolationLevel.Serializable, ct);
         var clinic = id is null ? Add(db, details) : await UpdateAsync(db, id.Value, details, ct);
@@ -48,7 +48,7 @@ public sealed class ClinicSetupService(IClinovaDbContextFactory factory, TimePro
         string? description, bool active, CancellationToken ct)
     {
         await using var db = await factory.CreateAsync(ct);
-        var adminId = await db.RequireRoleAsync(actor, "Admin", ct);
+        var adminId = await db.RequireRoleAsync(actor, Roles.Admin, ct);
         if (string.IsNullOrWhiteSpace(name) || name.Length > TextRules.ShortText)
             throw new ArgumentException("Invalid specialty name.");
         var specialty = id is null ? new Specialty(name, description, active) :
@@ -70,7 +70,7 @@ public sealed class ClinicSetupService(IClinovaDbContextFactory factory, TimePro
         IReadOnlyList<WorkingHoursInput> hours, CancellationToken ct)
     {
         await using var db = await factory.CreateAsync(ct);
-        var adminId = await db.RequireRoleAsync(actor, "Admin", ct);
+        var adminId = await db.RequireRoleAsync(actor, Roles.Admin, ct);
         Validate(hours);
         await using var transaction = await db.BeginTransactionAsync(IsolationLevel.Serializable, ct);
         if (!await db.Clinics.AnyAsync(c => c.Id == clinicId, ct)) throw new KeyNotFoundException();

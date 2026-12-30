@@ -1,35 +1,58 @@
 @page "/admin/verification"
-@attribute [Authorize(Roles = "Admin")]
+@attribute [Authorize(Roles = Roles.Admin)]
 @inherits PageBase
 @inject DoctorApprovalService Approval
 @inject DoctorSearchService Catalog
 @inject IDialogService Dialog
 
-<PageHeading Title="Doctor verification" />
+<PageHeading Title="Doctor verification" Subtitle="@L["Check each doctor's documents before patients can book."]" />
 
-<Loadable Loading="Loading" Error="@Error" Empty="_queue.Count == 0" EmptyText="No doctor is waiting.">
-    @foreach (var doctor in _queue)
-    {
-        <MudPaper Class="pa-4 mb-3">
-            <MudText Typo="Typo.h6">@doctor.Name</MudText>
-            <MudText>@doctor.Qualifications</MudText>
-            <MudText Typo="Typo.caption">@L.Of(doctor.Status) @doctor.Reason</MudText>
-            <ul>
-                @foreach (var document in doctor.Documents)
+<Loadable Loading="Loading" Error="@Error" Empty="_queue.Count == 0" EmptyText="No doctor is waiting."
+          EmptyIcon="@Icons.Material.Outlined.VerifiedUser">
+    <div class="tile-grid wide stagger">
+        @foreach (var doctor in _queue)
+        {
+            var pending = doctor.Status == DoctorVerificationStatus.Pending;
+            <article class="tile tile-button" @key="doctor.Id" role="button" tabindex="0"
+                     @onclick="() => OpenAsync(doctor.Id)" @onkeydown="key => OnKeyAsync(key, doctor.Id)">
+                <div class="tile-head">
+                    <PersonCell Name="@doctor.Name" Detail="@doctor.Qualifications" Photo="@Photos.DoctorForAdmin(doctor.Id)" />
+                    <Pill Text="@L.Of(doctor.Status)" Tone="@(pending ? PillTone.Warning : PillTone.Danger)" />
+                </div>
+                @if (!string.IsNullOrWhiteSpace(doctor.Reason))
                 {
-                    <li><MudLink Href="@($"/api/catalog/documents/{document.Id}")" Target="_blank">@L.Of(document.Type)</MudLink></li>
+                    <div class="muted">@L["Reason"]: @doctor.Reason</div>
                 }
-            </ul>
-            <MudButton Variant="Variant.Filled" Color="Color.Success" OnClick="() => ApproveAsync(doctor)">@L["Approve"]</MudButton>
-            <MudButton Color="Color.Error" OnClick="() => RejectAsync(doctor)">@L["Reject"]</MudButton>
-        </MudPaper>
-    }
+                <div class="tile-foot tile-more">
+                    <span class="muted">@L["Documents"]: @doctor.Documents.Count</span>
+                    <span>@L["View details"]</span>
+                </div>
+            </article>
+        }
+    </div>
 </Loadable>
 
 @code {
     private IReadOnlyList<DoctorReviewItem> _queue = [];
 
     protected override async Task LoadAsync() => _queue = await Approval.GetReviewQueueAsync(User, default);
+
+    private Task OnKeyAsync(KeyboardEventArgs key, int doctorId) =>
+        key.Key is "Enter" or " " ? OpenAsync(doctorId) : Task.CompletedTask;
+
+    // The whole application first; the decision is taken from inside it.
+    private async Task OpenAsync(int doctorId)
+    {
+        DoctorApplication? application = null;
+        if (!await Ui.RunAsync(async () => application = await Approval.GetApplicationAsync(User, doctorId, default)))
+            return;
+        var dialog = await Dialog.ShowAsync<DoctorReviewDialog>(application!.Review.Name,
+            new DialogParameters<DoctorReviewDialog> { { d => d.Application, application } },
+            new DialogOptions { MaxWidth = MaxWidth.Medium, FullWidth = true, CloseButton = true });
+        var result = await dialog.Result;
+        if (result is { Canceled: false, Data: bool approved })
+            await (approved ? ApproveAsync(application.Review) : RejectAsync(application.Review));
+    }
 
     private async Task ApproveAsync(DoctorReviewItem doctor)
     {

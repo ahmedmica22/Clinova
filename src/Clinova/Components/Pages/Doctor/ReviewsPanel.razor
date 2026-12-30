@@ -1,19 +1,17 @@
-@using System.Globalization
-<MudPaper Class="pa-4 mt-3">
-    <MudText Typo="Typo.h6" HtmlTag="h2">@L["Reviews"] (@Reviews.Total)</MudText>
-    @if (Reviews.Total == 0)
-    {
-        <MudText>@L["No reviews yet."]</MudText>
-    }
-    @foreach (var review in Reviews.Items)
-    {
-        <div class="py-2">
-            <MudRating SelectedValue="review.Rating" ReadOnly="true" Size="Size.Small" />
-            <MudText>@review.Comment</MudText>
-            <MudText Typo="Typo.caption">@review.CreatedAt.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)</MudText>
+<DataCard Title="Reviews" Subtitle="@($"{L["Total"]}: {Reviews.Total}")">
+    <Loadable Empty="Reviews.Total == 0" EmptyText="No reviews yet." EmptyIcon="@Icons.Material.Outlined.StarOutline">
+        <div class="card-body tile-grid wide">
+            @foreach (var review in Reviews.Items)
+            {
+                <div class="tile">
+                    <MudRating SelectedValue="review.Rating" ReadOnly="true" Size="Size.Small" />
+                    <div class="field-value">@review.Comment</div>
+                    <div class="muted">@Labels.Date(ClinicTime.DateOf(review.CreatedAt))</div>
+                </div>
+            }
         </div>
-    }
-</MudPaper>
+    </Loadable>
+</DataCard>
 
 @code {
     [Parameter, EditorRequired]

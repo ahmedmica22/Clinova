@@ -18,7 +18,7 @@ public sealed class PaymentService(IClinovaDbContextFactory factory, IPaymentGat
         RequireKey(input.IdempotencyKey);
         await using var db = await factory.CreateAsync(ct);
         await using var tx = await db.BeginSchedulingAsync(ct);
-        var (appointment, _, _) = await BookingAccess.LoadAuthorizedAsync(db, actor, appointmentId, true, false, ct);
+        var (appointment, _, _) = await BookingAccess.LoadAuthorizedAsync(db, actor, appointmentId, AppointmentAccess.Staff, ct);
         var retry = await FindRetryAsync(db, appointmentId, input.IdempotencyKey, input.Method, ct);
         if (retry is not null) return View(retry);
         await EnsureUnpaidAsync(db, appointment, ct);
@@ -37,7 +37,7 @@ public sealed class PaymentService(IClinovaDbContextFactory factory, IPaymentGat
         await using var db = await factory.CreateAsync(ct);
         await using var tx = await db.BeginSchedulingAsync(ct);
         var (appointment, _, patient) =
-            await BookingAccess.LoadAuthorizedAsync(db, actor, appointmentId, false, false, ct);
+            await BookingAccess.LoadAuthorizedAsync(db, actor, appointmentId, AppointmentAccess.PatientOrStaff, ct);
         if (!patient) throw new UnauthorizedAccessException();
         var retry = await FindRetryAsync(db, appointmentId, input.IdempotencyKey, PaymentMethod.OnlineCard, ct);
         if (retry is not null) return View(retry);
@@ -59,7 +59,7 @@ public sealed class PaymentService(IClinovaDbContextFactory factory, IPaymentGat
     {
         await using var db = await factory.CreateAsync(ct);
         var (appointment, _, _) =
-            await BookingAccess.LoadAuthorizedAsync(db, actor, appointmentId, false, false, ct);
+            await BookingAccess.LoadAuthorizedAsync(db, actor, appointmentId, AppointmentAccess.PatientOrStaff, ct);
         var attempts = await db.Payments.AsNoTracking().Where(p => p.AppointmentId == appointmentId)
             .OrderBy(p => p.Id).ToListAsync(ct);
         return new(appointmentId, appointment.ConsultationFee,
@@ -71,7 +71,7 @@ public sealed class PaymentService(IClinovaDbContextFactory factory, IPaymentGat
     public async Task<IReadOnlyList<PaymentView>> OwnHistoryAsync(ClaimsPrincipal actor, CancellationToken ct)
     {
         await using var db = await factory.CreateAsync(ct);
-        var userId = await db.RequireRoleAsync(actor, "Patient", ct);
+        var userId = await db.RequireRoleAsync(actor, Roles.Patient, ct);
         var payments = await (from payment in db.Payments.AsNoTracking()
             join a in db.Appointments on payment.AppointmentId equals a.Id
             join p in db.Patients on a.PatientId equals p.Id

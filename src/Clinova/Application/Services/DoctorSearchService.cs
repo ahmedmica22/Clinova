@@ -57,6 +57,11 @@ public sealed class DoctorSearchService(IClinovaDbContextFactory factory, TimePr
     private IQueryable<DoctorSearchRow> EligibleDoctors(IClinovaDbContext db)
     {
         var openSessions = OpenSessions(db);
+        var reviews = from review in db.Reviews
+            join appointment in db.Appointments on review.AppointmentId equals appointment.Id
+            join session in db.WorkingSessions on appointment.WorkingSessionId equals session.Id
+            where review.IsVisible
+            select new { session.DoctorId, review.Rating };
         return from doctor in db.Doctors.AsNoTracking()
             join user in db.UserAccounts on doctor.UserId equals user.Id
             join clinic in db.Clinics on doctor.ClinicId equals clinic.Id
@@ -65,18 +70,16 @@ public sealed class DoctorSearchService(IClinovaDbContextFactory factory, TimePr
                   user.IsActive && clinic.IsActive && specialty.IsActive
             select new DoctorSearchRow
             {
-                Id = doctor.Id, Name = user.FirstName + " " + user.LastName, SpecialtyId = specialty.Id,
+                Id = doctor.Id, Name = user.Name, SpecialtyId = specialty.Id,
                 Specialty = specialty.Name, ClinicId = clinic.Id, Clinic = clinic.Name,
-                Governorate = clinic.Governorate, Area = clinic.Area, Biography = doctor.Biography,
+                Governorate = clinic.Governorate, Area = clinic.Area, Address = clinic.Address,
+                Biography = doctor.Biography,
                 Qualifications = doctor.Qualifications, YearsOfExperience = doctor.YearsOfExperience,
                 HasPhoto = user.ProfileImageReference != null,
                 ConsultationFee = doctor.ConsultationFee, FollowUpFee = doctor.FollowUpFee,
                 FollowUpValidDays = doctor.FollowUpValidDays,
-                Rating = (from review in db.Reviews
-                    join appointment in db.Appointments on review.AppointmentId equals appointment.Id
-                    join session in db.WorkingSessions on appointment.WorkingSessionId equals session.Id
-                    where session.DoctorId == doctor.Id && review.IsVisible
-                    select (double?)review.Rating).Average(),
+                Rating = reviews.Where(r => r.DoctorId == doctor.Id).Average(r => (double?)r.Rating),
+                ReviewCount = reviews.Count(r => r.DoctorId == doctor.Id),
                 Available = openSessions.Any(s => s.DoctorId == doctor.Id && s.ClinicId == clinic.Id),
                 NextAvailableDate = openSessions.Where(s => s.DoctorId == doctor.Id && s.ClinicId == clinic.Id)
                     .Select(s => (DateOnly?)s.Date).Min()
@@ -117,5 +120,5 @@ public sealed class DoctorSearchService(IClinovaDbContextFactory factory, TimePr
     private static DoctorResult ToResult(DoctorSearchRow d) =>
         new(d.Id, d.Name, d.SpecialtyId, d.Specialty, d.ClinicId, d.Clinic, d.Governorate, d.Area, d.Biography,
             d.Qualifications, d.YearsOfExperience, d.HasPhoto, d.ConsultationFee, d.FollowUpFee,
-            d.FollowUpValidDays, d.Rating, d.Available, d.NextAvailableDate);
+            d.FollowUpValidDays, d.Rating, d.Available, d.NextAvailableDate, d.Address, d.ReviewCount);
 }

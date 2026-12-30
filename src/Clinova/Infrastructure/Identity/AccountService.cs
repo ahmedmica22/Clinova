@@ -14,7 +14,7 @@ public sealed class AccountService(
     public async Task<AccountProfile> GetProfileAsync(ClaimsPrincipal actor)
     {
         var user = await users.RequireActiveUserAsync(actor);
-        return new(user.FirstName, user.LastName, user.Email);
+        return new(user.FirstName, user.LastName, user.Email, user.ProfileImageUrl is not null);
     }
 
     public async Task<AccountResult> UpdateProfileAsync(ClaimsPrincipal actor, string firstName, string lastName)

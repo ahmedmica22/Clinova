@@ -15,7 +15,7 @@
             </HeaderContent>
             <RowTemplate>
                 <MudTd DataLabel="@L["Time"]">@Labels.Time(context.Start)</MudTd>
-                <MudTd DataLabel="@L["Patient"]">@context.Patient</MudTd>
+                <MudTd DataLabel="@L["Patient"]"><PersonCell Name="@context.Patient" /></MudTd>
                 <MudTd DataLabel="@L["Booking"]">
                     @(context.QueueNumber is { } number ? $"{L["Queue number"]} {number}" : L.Of(context.Mode))
                 </MudTd>

@@ -13,7 +13,7 @@ public sealed class PatientAppointmentService(IClinovaDbContextFactory factory)
     public async Task<IReadOnlyList<PatientAppointmentView>> ListAsync(ClaimsPrincipal actor, CancellationToken ct)
     {
         await using var db = await factory.CreateAsync(ct);
-        var userId = await db.RequireRoleAsync(actor, "Patient", ct);
+        var userId = await db.RequireRoleAsync(actor, Roles.Patient, ct);
         return await (
             from a in db.Appointments.AsNoTracking()
             join p in db.Patients on a.PatientId equals p.Id
@@ -23,7 +23,7 @@ public sealed class PatientAppointmentService(IClinovaDbContextFactory factory)
             join c in db.Clinics on s.ClinicId equals c.Id
             where p.UserId == userId
             orderby s.Date descending, a.Id descending
-            select new PatientAppointmentView(a.Id, d.Id, u.FirstName + " " + u.LastName, c.Name, s.Date,
+            select new PatientAppointmentView(a.Id, d.Id, u.Name, c.Name, s.Date,
                 db.AppointmentSlots.Where(slot => slot.Id == a.AppointmentSlotId)
                     .Select(slot => (TimeOnly?)slot.StartTime).SingleOrDefault() ?? s.StartTime,
                 s.BookingType, a.AppointmentType, a.QueueNumber, a.Status, a.ConsultationFee,

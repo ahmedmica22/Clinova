@@ -1,6 +1,6 @@
 using Clinova.Application.Interfaces;
 using Clinova.Domain;
-using Clinova.Domain.Enums;
+using Clinova.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace Clinova.Application.Common;
@@ -16,8 +16,7 @@ internal static class FutureBookings
                 join s in db.WorkingSessions on a.WorkingSessionId equals s.Id
                 where s.Date >= today && (doctorId == null || s.DoctorId == doctorId) &&
                       (clinicId == null || s.ClinicId == clinicId) &&
-                      (a.Status == AppointmentStatus.Confirmed || a.Status == AppointmentStatus.CheckedIn ||
-                       a.Status == AppointmentStatus.InConsultation)
+                      Appointment.ActiveStatuses.Contains(a.Status)
                 select a.Id).AnyAsync(ct);
     }
 }

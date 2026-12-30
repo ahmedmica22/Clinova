@@ -1,0 +1,10 @@
+@* A label above a piece of read-only text. *@
+<div>
+    <div class="field-label">@Label</div>
+    <div class="field-value">@Value</div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter, EditorRequired] public string? Value { get; set; }
+}

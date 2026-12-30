@@ -9,7 +9,8 @@ using Microsoft.Extensions.Localization;
 namespace Clinova.Presentation.Controllers;
 
 // Maps application and database failures to ProblemDetails for every API controller.
-public sealed class ApiExceptionFilter(IStringLocalizer<SharedText> text) : IExceptionFilter
+public sealed class ApiExceptionFilter(
+    IStringLocalizer<SharedText> text, ILogger<ApiExceptionFilter> logger) : IExceptionFilter
 {
     public void OnException(ExceptionContext context)
     {
@@ -23,8 +24,7 @@ public sealed class ApiExceptionFilter(IStringLocalizer<SharedText> text) : IExc
         };
         if (status == 0) return;
         if (status >= 409)
-            context.HttpContext.RequestServices.GetRequiredService<ILogger<ApiExceptionFilter>>()
-                .LogWarning(context.Exception, "Request failed with status {Status}.", status);
+            logger.LogWarning(context.Exception, "Request failed with status {Status}.", status);
         context.Result = new ObjectResult(new ProblemDetails
         {
             Status = status,

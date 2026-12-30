@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using Clinova.Application.Interfaces;
+using Clinova.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace Clinova.Application.Common;
@@ -27,6 +28,15 @@ public static class AccessControl
         var id = await db.RequireUserAsync(actor, ct);
         if (!await db.HasRoleAsync(id, role, ct)) throw new UnauthorizedAccessException();
         return id;
+    }
+
+    // The signed-in doctor's own profile.
+    public static async Task<Doctor> RequireDoctorProfileAsync(this IClinovaDbContext db, ClaimsPrincipal actor,
+        CancellationToken ct)
+    {
+        var userId = await db.RequireRoleAsync(actor, Roles.Doctor, ct);
+        return await db.Doctors.SingleOrDefaultAsync(d => d.UserId == userId, ct)
+            ?? throw new UnauthorizedAccessException();
     }
 
     public static Task<bool> HasRoleAsync(this IClinovaDbContext db, string userId, string role, CancellationToken ct)

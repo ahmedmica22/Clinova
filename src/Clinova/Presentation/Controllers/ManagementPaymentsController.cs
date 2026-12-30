@@ -1,3 +1,4 @@
+using Clinova.Application.Common;
 using Clinova.Application.DTOs;
 using Clinova.Application.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -7,7 +8,7 @@ namespace Clinova.Presentation.Controllers;
 
 [ApiController]
 [Route("api/management/payments")]
-[Authorize(Roles = "Doctor,Receptionist")]
+[Authorize(Roles = Roles.Staff)]
 [AutoValidateAntiforgeryToken]
 [TypeFilter(typeof(ApiExceptionFilter))]
 public sealed class ManagementPaymentsController(PaymentService payments) : ControllerBase

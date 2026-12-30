@@ -5,7 +5,7 @@
     }
     else
     {
-        <MudSelect T="DayOfWeek" @bind-Value="_day" Label="@L["Day"]" ToStringFunc="d => L.Day(d)">
+        <MudSelect Variant="Variant.Outlined" Margin="Margin.Dense" T="DayOfWeek" @bind-Value="_day" Label="@L["Day"]" ToStringFunc="d => L.Day(d)">
             @foreach (var day in Enum.GetValues<DayOfWeek>())
             {
                 <MudSelectItem T="DayOfWeek" Value="day">@L.Day(day)</MudSelectItem>
@@ -14,7 +14,7 @@
     }
     <TimeField Label="Starts" @bind-Value="_start" />
     <TimeField Label="Ends" @bind-Value="_end" />
-    <MudSelect T="BookingType" @bind-Value="_type" Label="@L["Booking type"]" ToStringFunc="t => L.Of(t)">
+    <MudSelect Variant="Variant.Outlined" Margin="Margin.Dense" T="BookingType" @bind-Value="_type" Label="@L["Booking type"]" ToStringFunc="t => L.Of(t)">
         @foreach (var type in Enum.GetValues<BookingType>())
         {
             <MudSelectItem T="BookingType" Value="type">@L.Of(type)</MudSelectItem>
@@ -22,11 +22,11 @@
     </MudSelect>
     @if (_type == BookingType.FixedTimeSlot)
     {
-        <MudNumericField @bind-Value="_minutes" Label="@L["Minutes per appointment"]" Min="5" Max="240" />
+        <MudNumericField Variant="Variant.Outlined" Margin="Margin.Dense" @bind-Value="_minutes" Label="@L["Minutes per appointment"]" Min="5" Max="240" />
     }
     else
     {
-        <MudNumericField @bind-Value="_capacity" Label="@L["Queue capacity"]" Min="1" Max="500" />
+        <MudNumericField Variant="Variant.Outlined" Margin="Margin.Dense" @bind-Value="_capacity" Label="@L["Queue capacity"]" Min="1" Max="500" />
     }
 </FormDialog>
 

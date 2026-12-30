@@ -6,7 +6,7 @@
         <TimeField Label="Starts" @bind-Value="_start" />
         <TimeField Label="Ends" @bind-Value="_end" />
     }
-    <MudTextField @bind-Value="_reason" Label="@L["Reason"]" MaxLength="500" />
+    <MudTextField Variant="Variant.Outlined" Margin="Margin.Dense" @bind-Value="_reason" Label="@L["Reason"]" MaxLength="500" />
 </FormDialog>
 
 @code {

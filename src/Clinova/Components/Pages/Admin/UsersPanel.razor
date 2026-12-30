@@ -3,37 +3,49 @@
 @inject IServiceScopeFactory Scopes
 @inject IDialogService Dialog
 
-<MudSelect T="string" Value="_role" ValueChanged="FilterAsync" Label="@L["Role"]" ToStringFunc="RoleName">
-    @foreach (var role in Roles)
-    {
-        <MudSelectItem T="string" Value="role">@RoleName(role)</MudSelectItem>
-    }
-</MudSelect>
+<div class="toolbar">
+    <MudSelect Variant="Variant.Outlined" Margin="Margin.Dense" T="string" Value="_role" ValueChanged="FilterAsync" Label="@L["Role"]" ToStringFunc="RoleName">
+        @foreach (var role in RoleFilters)
+        {
+            <MudSelectItem T="string" Value="role">@RoleName(role)</MudSelectItem>
+        }
+    </MudSelect>
+</div>
 
-<Loadable Loading="Loading" Error="@Error" Empty="_users.Total == 0">
-    <MudTable Items="_users.Items" Dense="true" Hover="true">
+<Loadable Loading="Loading" Error="@Error" Empty="_users.Total == 0" EmptyIcon="@Icons.Material.Outlined.People">
+    <MudTable Items="_users.Items" Hover="true" Elevation="0" Breakpoint="Breakpoint.Sm">
+        <HeaderContent>
+            <MudTh>@L["Name"]</MudTh>
+            <MudTh>@L["Role"]</MudTh>
+            <MudTh>@L["Status"]</MudTh>
+            <MudTh />
+        </HeaderContent>
         <RowTemplate>
-            <MudTd>@context.Name</MudTd>
-            <MudTd>@context.Email</MudTd>
-            <MudTd>@RoleName(context.Role)</MudTd>
-            <MudTd>@L[context.IsActive ? "Active" : "Suspended"]</MudTd>
+            <MudTd DataLabel="@L["Name"]"><PersonCell Name="@context.Name" Detail="@context.Email" Photo="@Photos.User(context.UserId)" /></MudTd>
+            <MudTd DataLabel="@L["Role"]"><Pill Text="@RoleName(context.Role)" Tone="PillTone.Primary" /></MudTd>
+            <MudTd DataLabel="@L["Status"]">
+                <Pill Text="@L[context.IsActive ? "Active" : "Suspended"]"
+                      Tone="@(context.IsActive ? PillTone.Success : PillTone.Danger)" />
+            </MudTd>
             <MudTd>
-                @if (context.UserId != User.UserId())
-                {
-                    <MudButton Size="Size.Small" Color="@(context.IsActive ? Color.Error : Color.Success)"
-                               OnClick="() => ToggleAsync(context)">
-                        @L[context.IsActive ? "Suspend" : "Activate"]
-                    </MudButton>
-                }
+                <div class="row-actions">
+                    @if (context.UserId != User.UserId())
+                    {
+                        <MudButton Size="Size.Small" Variant="Variant.Outlined"
+                                   Color="@(context.IsActive ? Color.Error : Color.Success)"
+                                   OnClick="() => ToggleAsync(context)">
+                            @L[context.IsActive ? "Suspend" : "Activate"]
+                        </MudButton>
+                    }
+                </div>
             </MudTd>
         </RowTemplate>
     </MudTable>
-    <MudButton Disabled="_page == 1" OnClick="() => GoAsync(_page - 1)">@L["Previous"]</MudButton>
-    <MudButton Disabled="_page * _users.PageSize >= _users.Total" OnClick="() => GoAsync(_page + 1)">@L["Next"]</MudButton>
+    <Pager Page="_page" HasNext="_page * _users.PageSize < _users.Total" Total="_users.Total" OnPage="GoAsync" />
 </Loadable>
 
 @code {
-    private static readonly string[] Roles = ["", "Patient", "Doctor", "Receptionist", "Admin"];
+    private static readonly string[] RoleFilters = ["", Roles.Patient, Roles.Doctor, Roles.Receptionist, Roles.Admin];
 
     private PageResult<UserSummary> _users = new([], 0, 1, 20);
     private string _role = "";

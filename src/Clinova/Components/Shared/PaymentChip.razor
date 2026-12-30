@@ -1,12 +1,10 @@
 @if (Simulated)
 {
-    <MudChip T="string" Size="Size.Small" Color="Color.Secondary" Variant="Variant.Text">@L["Paid (simulation)"]</MudChip>
+    <Pill Text="@L["Paid (simulation)"]" Tone="PillTone.Info" />
 }
 else
 {
-    <MudChip T="string" Size="Size.Small" Variant="Variant.Text" Color="@(Paid ? Color.Success : Color.Default)">
-        @L[Paid ? "Paid" : "Unpaid"]
-    </MudChip>
+    <Pill Text="@L[Paid ? "Paid" : "Unpaid"]" Tone="@(Paid ? PillTone.Success : PillTone.Neutral)" />
 }
 
 @code {

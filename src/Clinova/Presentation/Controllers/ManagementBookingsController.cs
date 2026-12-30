@@ -1,3 +1,4 @@
+using Clinova.Application.Common;
 using Clinova.Application.DTOs;
 using Clinova.Application.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -8,7 +9,7 @@ namespace Clinova.Presentation.Controllers;
 // Staff booking on behalf of patients.
 [ApiController]
 [Route("api/management/scheduling/bookings")]
-[Authorize(Roles = "Doctor,Receptionist")]
+[Authorize(Roles = Roles.Staff)]
 [AutoValidateAntiforgeryToken]
 [TypeFilter(typeof(ApiExceptionFilter))]
 public sealed class ManagementBookingsController(BookingService bookings) : ControllerBase

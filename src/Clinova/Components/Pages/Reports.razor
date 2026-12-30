@@ -5,7 +5,7 @@
 @inject RevenueReportService Revenue
 @inject TimeProvider Clock
 
-<PageHeading Title="Reports">
+<PageHeading Title="Reports" Subtitle="@L["Bookings and money for the chosen period."]">
     <DayPicker Value="_from" ValueChanged="d => ChangeAsync(d, _to)" Label="From" />
     <DayPicker Value="_to" ValueChanged="d => ChangeAsync(_from, d)" Label="To" />
 </PageHeading>
@@ -13,23 +13,34 @@
 <Loadable Loading="Loading" Error="@Error">
     @if (_statistics is not null && _revenue is not null)
     {
-        <MudText Typo="Typo.h6" Class="mb-2">@L["Appointments"]</MudText>
-        <div class="stat-grid stagger mb-4">
-            @foreach (var status in Enum.GetValues<AppointmentStatus>())
-            {
-                <StatCard Label="@L.Of(status)" Value="@Count(status).ToString()" />
-            }
-        </div>
-        <div class="stat-grid stagger mb-4">
-            <StatCard Label="Patients" Value="@_statistics.Patients.ToString()" />
-            <StatCard Label="Doctors" Value="@_statistics.Doctors.ToString()" />
-            <StatCard Label="Clinics" Value="@_statistics.Clinics.ToString()" />
-        </div>
-        <MudText Typo="Typo.h6" Class="mb-2">@L["Payments"]</MudText>
-        <div class="stat-grid stagger">
-            <StatCard Label="Received at clinics" Value="@($"{L.Money(_revenue.ClinicRevenue)} ({_revenue.ClinicPayments})")" />
-            <StatCard Label="Simulated online (not real money)" Value="@($"{L.Money(_revenue.SimulatedTotal)} ({_revenue.SimulatedPayments})")" />
-        </div>
+        <DataCard Title="Appointments">
+            <div class="card-body stat-grid stagger">
+                @foreach (var status in Enum.GetValues<AppointmentStatus>())
+                {
+                    <StatCard Label="@L.Of(status)" Value="@Count(status).ToString()" Tone="Labels.ToneOf(status)"
+                              Icon="@Icons.Material.Outlined.EventNote" />
+                }
+            </div>
+        </DataCard>
+        <DataCard Title="Directory">
+            <div class="card-body stat-grid stagger">
+                <StatCard Label="Patients" Value="@_statistics.Patients.ToString()" Tone="PillTone.Info"
+                          Icon="@Icons.Material.Outlined.People" />
+                <StatCard Label="Doctors" Value="@_statistics.Doctors.ToString()"
+                          Icon="@Icons.Material.Outlined.MedicalServices" />
+                <StatCard Label="Clinics" Value="@_statistics.Clinics.ToString()" Tone="PillTone.Success"
+                          Icon="@Icons.Material.Outlined.LocalHospital" />
+            </div>
+        </DataCard>
+        <DataCard Title="Payments">
+            <div class="card-body stat-grid stagger">
+                <StatCard Label="Received at clinics" Tone="PillTone.Success" Icon="@Icons.Material.Outlined.Payments"
+                          Value="@($"{L.Money(_revenue.ClinicRevenue)} ({_revenue.ClinicPayments})")" />
+                <StatCard Label="Simulated online (not real money)" Tone="PillTone.Neutral"
+                          Icon="@Icons.Material.Outlined.CreditCard"
+                          Value="@($"{L.Money(_revenue.SimulatedTotal)} ({_revenue.SimulatedPayments})")" />
+            </div>
+        </DataCard>
     }
 </Loadable>
 

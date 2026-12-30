@@ -1,0 +1,34 @@
+@page "/doctor/verification-status"
+@attribute [Authorize(Roles = Roles.Doctor)]
+@inherits PageBase
+@inject DoctorProfileService Profiles
+
+<PageHeading Title="Verification status" Subtitle="@L["Your doctor account"]" />
+<Loadable Loading="Loading" Error="@Error">
+    @if (_status is { } status)
+    {
+        <DataCard Title="Verification status">
+            <div class="card-body">
+                <MudAlert Severity="@(status == DoctorVerificationStatus.Approved ? Severity.Success : Severity.Info)">
+                    @if (status == DoctorVerificationStatus.Pending)
+                    {
+                        @L["Your documents are waiting for administrator approval."]
+                    }
+                    else
+                    {
+                        @L.Of(status)
+                    }
+                </MudAlert>
+                <div class="form-actions">
+                    <MudButton Variant="Variant.Outlined" Color="Color.Primary" Href="/doctor/profile">@L["My profile"]</MudButton>
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" Href="/">@L["Overview"]</MudButton>
+                </div>
+            </div>
+        </DataCard>
+    }
+</Loadable>
+
+@code {
+    private DoctorVerificationStatus? _status;
+    protected override async Task LoadAsync() => _status = (await Profiles.OwnProfileAsync(User, default)).Status;
+}

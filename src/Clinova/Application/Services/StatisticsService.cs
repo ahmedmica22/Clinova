@@ -19,10 +19,8 @@ public sealed class StatisticsService(IClinovaDbContextFactory factory)
         await using var db = await factory.CreateAsync(ct);
         var scope = await StaffScope.ResolveAsync(db, actor, ct);
         var counts = await (from a in db.Appointments
-            join s in db.WorkingSessions on a.WorkingSessionId equals s.Id
-            where s.Date >= @from && s.Date <= to && a.Status != AppointmentStatus.Cancelled &&
-                  (scope.DoctorId == null || s.DoctorId == scope.DoctorId) &&
-                  (scope.ClinicId == null || s.ClinicId == scope.ClinicId)
+            join s in scope.Sessions(db) on a.WorkingSessionId equals s.Id
+            where s.Date >= @from && s.Date <= to && a.Status != AppointmentStatus.Cancelled
             group a by s.Date into day
             select new DayCount(day.Key, day.Count())).ToListAsync(ct);
         var byDay = counts.ToDictionary(c => c.Date, c => c.Count);
@@ -39,10 +37,8 @@ public sealed class StatisticsService(IClinovaDbContextFactory factory)
         await using var db = await factory.CreateAsync(ct);
         var scope = await StaffScope.ResolveAsync(db, actor, ct);
         var visits = from a in db.Appointments
-            join s in db.WorkingSessions on a.WorkingSessionId equals s.Id
-            where s.Date >= @from && s.Date <= to &&
-                  (scope.DoctorId == null || s.DoctorId == scope.DoctorId) &&
-                  (scope.ClinicId == null || s.ClinicId == scope.ClinicId)
+            join s in scope.Sessions(db) on a.WorkingSessionId equals s.Id
+            where s.Date >= @from && s.Date <= to
             select new { a.Status, a.PatientId, s.DoctorId, s.ClinicId };
         var counts = await visits.GroupBy(v => v.Status)
             .Select(g => new StatusCount(g.Key, g.Count())).ToListAsync(ct);

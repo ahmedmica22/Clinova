@@ -11,6 +11,7 @@ public sealed class UserAccount
     public string Id { get; init; } = "";
     public string FirstName { get; init; } = "";
     public string LastName { get; init; } = "";
+    public string Name { get; init; } = ""; // first and last name together
     public string? Email { get; init; }
     public bool IsActive { get; init; }
     public string? ProfileImageReference { get; init; }
@@ -46,8 +47,6 @@ public interface IClinovaDbContext : IAsyncDisposable
     DbSet<Review> Reviews { get; }
     DbSet<Notification> Notifications { get; }
     DbSet<AuditLog> AuditLogs { get; }
-    DbSet<Conversation> Conversations { get; }
-    DbSet<ChatMessage> ChatMessages { get; }
     IQueryable<UserAccount> UserAccounts { get; }
     IQueryable<UserRoleName> UserRoleNames { get; }
 

@@ -1,0 +1,30 @@
+@* A titled surface for a table, a list or a form. *@
+<MudPaper Class="@($"data-card {Class}")" Elevation="0">
+    @if (Title is not null || Actions is not null)
+    {
+        <header class="data-card-head">
+            <div>
+                @if (Title is not null)
+                {
+                    <h2 class="panel-title">@L[Title]</h2>
+                }
+                @if (Subtitle is not null)
+                {
+                    <div class="muted">@Subtitle</div>
+                }
+            </div>
+            <div class="data-card-actions">@Actions</div>
+        </header>
+    }
+    @ChildContent
+</MudPaper>
+
+@code {
+    [Parameter] public string? Title { get; set; }
+
+    // Already translated.
+    [Parameter] public string? Subtitle { get; set; }
+    [Parameter] public RenderFragment? Actions { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public string? Class { get; set; }
+}

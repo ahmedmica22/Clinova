@@ -13,8 +13,7 @@ public sealed class DoctorProfileService(IClinovaDbContextFactory factory)
     public async Task SelectClinicAsync(ClaimsPrincipal actor, int clinicId, CancellationToken ct)
     {
         await using var db = await factory.CreateAsync(ct);
-        var id = await db.RequireRoleAsync(actor, "Doctor", ct);
-        var doctor = await db.Doctors.SingleAsync(d => d.UserId == id, ct);
+        var doctor = await db.RequireDoctorProfileAsync(actor, ct);
         if (doctor.VerificationStatus == DoctorVerificationStatus.Approved)
             throw new InvalidOperationException("An administrator must transfer approved doctors.");
         if (!await db.Clinics.AnyAsync(c => c.Id == clinicId && c.IsActive, ct)) throw new KeyNotFoundException();
@@ -25,8 +24,7 @@ public sealed class DoctorProfileService(IClinovaDbContextFactory factory)
     public async Task UpdateDoctorAsync(ClaimsPrincipal actor, DoctorDetails details, CancellationToken ct)
     {
         await using var db = await factory.CreateAsync(ct);
-        var userId = await db.RequireRoleAsync(actor, "Doctor", ct);
-        var doctor = await db.Doctors.SingleAsync(d => d.UserId == userId, ct);
+        var doctor = await db.RequireDoctorProfileAsync(actor, ct);
         if (!await db.Specialties.AnyAsync(s => s.Id == details.SpecialtyId && s.IsActive, ct))
             throw new ArgumentException("Specialty is unavailable.");
         doctor.UpdateProfessionalDetails(details.SpecialtyId, details.Biography, details.Qualifications,
@@ -37,8 +35,7 @@ public sealed class DoctorProfileService(IClinovaDbContextFactory factory)
     public async Task SubmitReviewAsync(ClaimsPrincipal actor, CancellationToken ct)
     {
         await using var db = await factory.CreateAsync(ct);
-        var userId = await db.RequireRoleAsync(actor, "Doctor", ct);
-        var doctor = await db.Doctors.SingleAsync(d => d.UserId == userId, ct);
+        var doctor = await db.RequireDoctorProfileAsync(actor, ct);
         if (doctor.VerificationStatus == DoctorVerificationStatus.Approved)
             throw new InvalidOperationException("Approved doctors do not need to resubmit.");
         if (!await db.DoctorVerificationDocuments.AnyAsync(d => d.DoctorId == doctor.Id, ct))
@@ -50,10 +47,8 @@ public sealed class DoctorProfileService(IClinovaDbContextFactory factory)
     public async Task<OwnProfileView> OwnProfileAsync(ClaimsPrincipal actor, CancellationToken ct)
     {
         await using var db = await factory.CreateAsync(ct);
-        var userId = await db.RequireRoleAsync(actor, "Doctor", ct);
-        var doctor = await db.Doctors.AsNoTracking().SingleAsync(d => d.UserId == userId, ct);
-        var documents = await db.DoctorVerificationDocuments.AsNoTracking().Where(d => d.DoctorId == doctor.Id)
-            .Select(d => new ReviewDocument(d.Id, d.DocumentType, d.UploadedAt)).ToListAsync(ct);
+        var doctor = await db.RequireDoctorProfileAsync(actor, ct);
+        var documents = await DocumentsAsync(db, doctor.Id, ct);
         return new(doctor.VerificationStatus, doctor.RejectionReason, doctor.ClinicId,
             new(doctor.SpecialtyId, doctor.Biography, doctor.Qualifications, doctor.YearsOfExperience,
                 doctor.ConsultationFee, doctor.FollowUpFee, doctor.FollowUpValidDays), documents);
@@ -62,11 +57,13 @@ public sealed class DoctorProfileService(IClinovaDbContextFactory factory)
     public async Task<DoctorReviewItem> GetOwnReviewAsync(ClaimsPrincipal actor, CancellationToken ct)
     {
         await using var db = await factory.CreateAsync(ct);
-        var userId = await db.RequireRoleAsync(actor, "Doctor", ct);
-        var doctor = await db.Doctors.AsNoTracking().SingleAsync(d => d.UserId == userId, ct);
-        var docs = await db.DoctorVerificationDocuments.AsNoTracking().Where(d => d.DoctorId == doctor.Id)
-            .Select(d => new ReviewDocument(d.Id, d.DocumentType, d.UploadedAt)).ToListAsync(ct);
+        var doctor = await db.RequireDoctorProfileAsync(actor, ct);
         return new(doctor.Id, "", doctor.VerificationStatus, doctor.ClinicId, doctor.Qualifications,
-            doctor.RejectionReason, docs);
+            doctor.RejectionReason, await DocumentsAsync(db, doctor.Id, ct));
     }
+
+    private static Task<List<ReviewDocument>> DocumentsAsync(IClinovaDbContext db, int doctorId,
+        CancellationToken ct) =>
+        db.DoctorVerificationDocuments.AsNoTracking().Where(d => d.DoctorId == doctorId)
+            .Select(d => ImageAndDocumentFiles.ToReviewDocument(d)).ToListAsync(ct);
 }

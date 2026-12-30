@@ -1,3 +1,4 @@
+using Clinova.Application.Common;
 using System.ComponentModel.DataAnnotations;
 using Clinova.Application.Interfaces;
 using Microsoft.AspNetCore.Authorization;
@@ -7,7 +8,7 @@ namespace Clinova.Presentation.Controllers;
 
 // Administrator actions on other people's accounts.
 [Route("account")]
-[Authorize(Roles = "Admin")]
+[Authorize(Roles = Roles.Admin)]
 [AutoValidateAntiforgeryToken]
 [TypeFilter(typeof(ApiExceptionFilter))]
 public sealed class AdminAccountsController(

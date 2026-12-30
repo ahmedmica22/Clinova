@@ -15,10 +15,10 @@ public sealed class StaffService(IClinovaDbContextFactory factory, TimeProvider 
     {
         if (page is < 1 or > 100000 || pageSize is < 1 or > 100) throw new ArgumentException("Invalid paging.");
         await using var db = await factory.CreateAsync(ct);
-        await db.RequireRoleAsync(actor, "Admin", ct);
+        await db.RequireRoleAsync(actor, Roles.Admin, ct);
         var query = from user in db.UserAccounts
                     join membership in db.UserRoleNames on user.Id equals membership.UserId
-                    select new { user.Id, user.FirstName, user.LastName, user.Email, membership.NormalizedName,
+                    select new { user.Id, user.Name, user.LastName, user.Email, membership.NormalizedName,
                         user.IsActive };
         if (!string.IsNullOrWhiteSpace(role))
         {
@@ -28,7 +28,7 @@ public sealed class StaffService(IClinovaDbContextFactory factory, TimeProvider 
         var total = await query.CountAsync(ct);
         var items = await query.OrderBy(u => u.LastName).ThenBy(u => u.Id).ThenBy(u => u.NormalizedName)
             .Skip((page - 1) * pageSize).Take(pageSize).ToListAsync(ct);
-        return new(items.Select(u => new UserSummary(u.Id, u.FirstName + " " + u.LastName, u.Email,
+        return new(items.Select(u => new UserSummary(u.Id, u.Name, u.Email,
             u.NormalizedName, u.IsActive)).ToList(), total, page, pageSize);
     }
 
@@ -36,7 +36,7 @@ public sealed class StaffService(IClinovaDbContextFactory factory, TimeProvider 
         CancellationToken ct)
     {
         await using var db = await factory.CreateAsync(ct);
-        var adminId = await db.RequireRoleAsync(actor, "Admin", ct);
+        var adminId = await db.RequireRoleAsync(actor, Roles.Admin, ct);
         if (!await db.Clinics.AnyAsync(c => c.Id == clinicId && c.IsActive, ct)) throw new KeyNotFoundException();
         var receptionist = await db.Receptionists.SingleOrDefaultAsync(r => r.Id == receptionistId, ct)
             ?? throw new KeyNotFoundException();

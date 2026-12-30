@@ -1,21 +1,28 @@
 @page "/doctor/profile"
-@attribute [Authorize(Roles = "Doctor")]
+@attribute [Authorize(Roles = Roles.Doctor)]
 @inherits PageBase
 @inject DoctorProfileService Profiles
 @inject DoctorSearchService Catalog
 @inject ReviewService ReviewReader
 
-<PageHeading Title="My profile" />
+<PageHeading Title="My profile" Subtitle="@L["What patients see about you."]" />
 
 <Loadable Loading="Loading" Error="@Error">
     @if (_profile is not null)
     {
-        <MudAlert Class="mb-3" Severity="@(_profile.Status == DoctorVerificationStatus.Approved ? Severity.Success : Severity.Warning)">
+        <MudAlert Class="mb-4" Severity="@(_profile.Status == DoctorVerificationStatus.Approved ? Severity.Success : Severity.Warning)">
             @L["Verification status"]: @L.Of(_profile.Status) @_profile.Reason
         </MudAlert>
-        <VerificationPanel Profile="_profile" Clinics="_clinics" Changed="ReloadAsync" />
-        <ProfileForm Details="_profile.Details" Specialties="_specialties" OnSave="SaveAsync" />
-        <ReviewsPanel Reviews="_reviews!" />
+        <MudGrid>
+            <MudItem xs="12" md="7">
+                <ProfileForm Details="_profile.Details" Specialties="_specialties" OnSave="SaveAsync" />
+                <ReviewsPanel Reviews="_reviews!" />
+            </MudItem>
+            <MudItem xs="12" md="5">
+                <PhotoCard />
+                <VerificationPanel Profile="_profile" Clinics="_clinics" Changed="ReloadAsync" />
+            </MudItem>
+        </MudGrid>
     }
 </Loadable>
 

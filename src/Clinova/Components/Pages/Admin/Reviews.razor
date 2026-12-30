@@ -1,24 +1,32 @@
 @page "/admin/reviews"
-@attribute [Authorize(Roles = "Admin")]
+@attribute [Authorize(Roles = Roles.Admin)]
 @inherits PageBase
 @inject ReviewModerationService Moderation
 
-<PageHeading Title="Reviews" />
+<PageHeading Title="Reviews" Subtitle="@L["Hide reviews that break the rules."]" />
 
-<Loadable Loading="Loading" Error="@Error" Empty="_reviews.Total == 0" EmptyText="No reviews yet.">
-    <MudTable Items="_reviews.Items" Dense="true" Hover="true">
-        <RowTemplate>
-            <MudTd>@context.Doctor</MudTd>
-            <MudTd><MudRating SelectedValue="context.Rating" ReadOnly="true" Size="Size.Small" /></MudTd>
-            <MudTd>@context.Comment</MudTd>
-            <MudTd>@L[context.IsVisible ? "Visible" : "Hidden"]</MudTd>
-            <MudTd>
-                <MudButton Size="Size.Small" OnClick="() => ToggleAsync(context)">@L[context.IsVisible ? "Hide" : "Show"]</MudButton>
-            </MudTd>
-        </RowTemplate>
-    </MudTable>
-    <MudButton Disabled="_page == 1" OnClick="() => GoAsync(_page - 1)">@L["Previous"]</MudButton>
-    <MudButton Disabled="_page * _reviews.PageSize >= _reviews.Total" OnClick="() => GoAsync(_page + 1)">@L["Next"]</MudButton>
+<Loadable Loading="Loading" Error="@Error" Empty="_reviews.Total == 0" EmptyText="No reviews yet."
+          EmptyIcon="@Icons.Material.Outlined.StarOutline">
+    <div class="tile-grid wide stagger">
+        @foreach (var review in _reviews.Items)
+        {
+            <article class="tile" @key="review.Id">
+                <div class="tile-head">
+                    <PersonCell Name="@review.Doctor" Photo="@Photos.DoctorForAdmin(review.DoctorId)" Detail="@Labels.Date(ClinicTime.DateOf(review.CreatedAt))" />
+                    <Pill Text="@L[review.IsVisible ? "Visible" : "Hidden"]"
+                          Tone="@(review.IsVisible ? PillTone.Success : PillTone.Neutral)" />
+                </div>
+                <MudRating SelectedValue="review.Rating" ReadOnly="true" Size="Size.Small" />
+                <div class="field-value">@review.Comment</div>
+                <div class="tile-foot">
+                    <MudButton Size="Size.Small" Variant="Variant.Outlined"
+                               StartIcon="@(review.IsVisible ? Icons.Material.Outlined.VisibilityOff : Icons.Material.Outlined.Visibility)"
+                               OnClick="() => ToggleAsync(review)">@L[review.IsVisible ? "Hide" : "Show"]</MudButton>
+                </div>
+            </article>
+        }
+    </div>
+    <Pager Page="_page" HasNext="_page * _reviews.PageSize < _reviews.Total" Total="_reviews.Total" OnPage="GoAsync" />
 </Loadable>
 
 @code {

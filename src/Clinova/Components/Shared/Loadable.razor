@@ -1,7 +1,11 @@
 @* One look for loading, failed and empty sections. *@
 @if (Loading)
 {
-    <MudProgressLinear Indeterminate="true" Color="Color.Primary" />
+    <div class="loading-block" role="status" aria-label="@L["Loading"]">
+        <MudSkeleton Height="28px" Width="40%" />
+        <MudSkeleton Height="64px" />
+        <MudSkeleton Height="64px" />
+    </div>
 }
 else if (Error is not null)
 {
@@ -9,7 +13,10 @@ else if (Error is not null)
 }
 else if (Empty)
 {
-    <MudAlert Severity="Severity.Info">@L[EmptyText]</MudAlert>
+    <div class="empty-state">
+        <MudIcon Icon="@EmptyIcon" />
+        <div>@L[EmptyText]</div>
+    </div>
 }
 else
 {
@@ -21,5 +28,6 @@ else
     [Parameter] public string? Error { get; set; }
     [Parameter] public bool Empty { get; set; }
     [Parameter] public string EmptyText { get; set; } = "Nothing to show yet.";
+    [Parameter] public string EmptyIcon { get; set; } = Icons.Material.Outlined.Inbox;
     [Parameter] public RenderFragment? ChildContent { get; set; }
 }

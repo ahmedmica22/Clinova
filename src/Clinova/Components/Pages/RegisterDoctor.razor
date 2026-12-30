@@ -8,9 +8,9 @@
     <MudText Typo="Typo.h5" HtmlTag="h1" GutterBottom="true">@L["Doctor registration"]</MudText>
     @if (Failed)
     {
-        <MudAlert Severity="Severity.Error" Class="mb-3">@L["Registration failed. Use a new email and a password of at least 6 characters with upper and lower case letters, a number and a symbol."]</MudAlert>
+        <MudAlert Severity="Severity.Error" Class="mb-3">@L["Registration failed. Check your email, password and uploaded documents."]</MudAlert>
     }
-    <form class="plain-form" method="post" action="/account/doctor-registration" data-enhance="false">
+    <form class="plain-form" method="post" enctype="multipart/form-data" action="/account/doctor-registration" data-enhance="false">
         <AntiforgeryToken />
         <label>@L["First name"] <input name="FirstName" required maxlength="200" /></label>
         <label>@L["Last name"] <input name="LastName" required maxlength="200" /></label>
@@ -24,7 +24,15 @@
                 }
             </select>
         </label>
-        <label>@L["Qualifications"] <textarea name="Qualifications" required></textarea></label>
+        <div class="registration-uploads">
+            <label class="registration-upload">@L["Medical syndicate card"]
+                <input name="MedicalSyndicateCard" type="file" accept=".pdf,.png,.jpg,.jpeg" required />
+            </label>
+            <label class="registration-upload">@L["Qualification certificate"]
+                <input name="QualificationCertificate" type="file" accept=".pdf,.png,.jpg,.jpeg" required />
+            </label>
+        </div>
+        <MudText Typo="Typo.caption">@L["PDF, PNG or JPEG, up to 5 MB per file."]</MudText>
         <button type="submit">@L["Register"]</button>
     </form>
     <MudLink Href="/account/login">@L["Sign in"]</MudLink>

@@ -18,7 +18,7 @@ public sealed class RecordReadingService(IClinovaDbContextFactory factory, TimeP
         CancellationToken ct)
     {
         await using var db = await factory.CreateAsync(ct);
-        var userId = await db.RequireRoleAsync(actor, "Patient", ct);
+        var userId = await db.RequireRoleAsync(actor, Roles.Patient, ct);
         var patientId = await db.Patients.Where(p => p.UserId == userId).Select(p => p.Id).SingleAsync(ct);
         return await LoadAsync(db, patientId, null, page, ct);
     }
@@ -46,10 +46,7 @@ public sealed class RecordReadingService(IClinovaDbContextFactory factory, TimeP
     {
         await using var db = await factory.CreateAsync(ct);
         var (_, doctorId) = await ClinicalAccess.RequireApprovedDoctorAsync(db, actor, ct);
-        var appointment = await db.Appointments.SingleOrDefaultAsync(a => a.Id == appointmentId, ct)
-            ?? throw new KeyNotFoundException();
-        if (!await db.WorkingSessions.AnyAsync(s => s.Id == appointment.WorkingSessionId && s.DoctorId == doctorId, ct))
-            throw new UnauthorizedAccessException();
+        var appointment = await ClinicalAccess.RequireOwnAppointmentAsync(db, doctorId, appointmentId, ct);
         var records = await LoadAsync(db, appointment.PatientId, doctorId, 1, ct, appointmentId);
         return records.SingleOrDefault();
     }
@@ -60,7 +57,7 @@ public sealed class RecordReadingService(IClinovaDbContextFactory factory, TimeP
     private static async Task<IReadOnlyList<RecordView>> LoadAsync(IClinovaDbContext db, int patientId,
         int? readingDoctorId, int page, CancellationToken ct, int? appointmentId = null)
     {
-        if (page is < 1 or > 10000) throw new ArgumentException("Invalid page.");
+        Paging.RequireValidPage(page);
         var rows = await (from record in db.MedicalRecords.AsNoTracking()
             join a in db.Appointments on record.AppointmentId equals a.Id
             join s in db.WorkingSessions on a.WorkingSessionId equals s.Id
@@ -69,7 +66,7 @@ public sealed class RecordReadingService(IClinovaDbContextFactory factory, TimeP
             where a.PatientId == patientId && (appointmentId == null || a.Id == appointmentId) &&
                   (a.Status == AppointmentStatus.Completed || readingDoctorId != null && s.DoctorId == readingDoctorId)
             orderby s.Date descending, record.Id descending
-            select new RecordRow(record, s.DoctorId, u.FirstName + " " + u.LastName, s.Date,
+            select new RecordRow(record, s.DoctorId, u.Name, s.Date,
                 db.MedicalRecordRevisions.Count(r => r.MedicalRecordId == record.Id) + 1))
             .Skip((page - 1) * PageSize).Take(PageSize).ToListAsync(ct);
         var prescriptions = await LoadPrescriptionsAsync(db, rows.Select(r => r.Record.Id).ToArray(), ct);

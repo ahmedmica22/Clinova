@@ -16,7 +16,7 @@ public sealed class DeviceService(IClinovaDbContextFactory factory, TimeProvider
     {
         var hash = HashOf(input.Token);
         await using var db = await factory.CreateAsync(ct);
-        var userId = await db.RequireRoleAsync(actor, "Patient", ct);
+        var userId = await db.RequireRoleAsync(actor, Roles.Patient, ct);
         var device = await db.DeviceTokens.SingleOrDefaultAsync(d => d.TokenHash == hash, ct);
         if (device is null) db.DeviceTokens.Add(new DeviceToken(userId, input.Token, input.Platform, clock.GetUtcNow()));
         else device.AssignTo(userId, input.Platform, clock.GetUtcNow());
@@ -27,7 +27,7 @@ public sealed class DeviceService(IClinovaDbContextFactory factory, TimeProvider
     {
         var hash = HashOf(token);
         await using var db = await factory.CreateAsync(ct);
-        var userId = await db.RequireRoleAsync(actor, "Patient", ct);
+        var userId = await db.RequireRoleAsync(actor, Roles.Patient, ct);
         var device = await db.DeviceTokens.SingleOrDefaultAsync(d => d.TokenHash == hash && d.UserId == userId, ct);
         device?.Deactivate(clock.GetUtcNow());
         await db.SaveChangesAsync(ct);

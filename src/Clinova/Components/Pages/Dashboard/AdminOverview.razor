@@ -1,0 +1,38 @@
+@* The platform at a glance, for the administrator. *@
+@inherits PageBase
+@inject StatisticsService Statistics
+@inject DoctorApprovalService Approval
+@inject TimeProvider Clock
+
+<Loadable Loading="Loading" Error="@Error">
+    <div class="stat-grid stagger mb-4">
+        <StatCard Label="Doctors waiting for review" Value="@_waiting.Count.ToString()" Caption="Verification requests"
+                  Icon="@Icons.Material.Outlined.HourglassTop" Tone="PillTone.Warning" Href="/admin/verification" />
+        <StatCard Label="Patients" Value="@_totals.Patients.ToString()" Caption="Registered"
+                  Icon="@Icons.Material.Outlined.People" Tone="PillTone.Info" Href="/admin/staff" />
+        <StatCard Label="Doctors" Value="@_totals.Doctors.ToString()" Caption="Approved"
+                  Icon="@Icons.Material.Outlined.MedicalServices" Href="/admin/staff" />
+        <StatCard Label="Clinics" Value="@_totals.Clinics.ToString()" Caption="Active"
+                  Icon="@Icons.Material.Outlined.LocalHospital" Tone="PillTone.Success" Href="/admin/clinics" />
+    </div>
+    <MudGrid Class="stagger">
+        <MudItem xs="12" md="8"><ActivityChart Days="_activity" /></MudItem>
+        <MudItem xs="12" md="4"><PendingDoctors Doctors="_waiting" /></MudItem>
+        <MudItem xs="12"><QuickActions /></MudItem>
+    </MudGrid>
+</Loadable>
+
+@code {
+    private StatisticsView _totals = new([], 0, 0, 0);
+    private IReadOnlyList<DayCount> _activity = [];
+    private IReadOnlyList<DoctorReviewItem> _waiting = [];
+
+    protected override async Task LoadAsync()
+    {
+        var today = ClinicTime.DateOf(Clock.GetUtcNow());
+        _activity = await Statistics.DailyAsync(User, today.AddDays(-6), today, default);
+        _totals = await Statistics.GetAsync(User, today, today, default);
+        _waiting = (await Approval.GetReviewQueueAsync(User, default))
+            .Where(d => d.Status == DoctorVerificationStatus.Pending).ToList();
+    }
+}

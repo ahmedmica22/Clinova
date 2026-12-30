@@ -1,52 +1,72 @@
 @page "/doctor/schedule"
-@attribute [Authorize(Roles = "Doctor")]
+@attribute [Authorize(Roles = Roles.Doctor)]
 @inherits PageBase
 @inject ScheduleService Schedules
 @inject SessionService Sessions
 @inject IDialogService Dialog
 @inject TimeProvider Clock
 
-<PageHeading Title="My schedule">
-    <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="AddTemplateAsync">@L["Add weekly time"]</MudButton>
-    <MudButton Variant="Variant.Outlined" OnClick="AddSessionAsync">@L["Open one session"]</MudButton>
-    <MudButton Variant="Variant.Text" OnClick="AddExceptionAsync">@L["Add time off"]</MudButton>
+<PageHeading Title="My schedule" Subtitle="@L["Weekly times, single sessions and time off."]">
+    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add"
+               OnClick="AddTemplateAsync">@L["Add weekly time"]</MudButton>
+    <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="AddSessionAsync">@L["Open one session"]</MudButton>
+    <MudButton Variant="Variant.Text" Color="Color.Primary" OnClick="AddExceptionAsync">@L["Add time off"]</MudButton>
 </PageHeading>
 
 <Loadable Loading="Loading" Error="@Error">
-    <MudText Typo="Typo.h6">@L["Weekly times"]</MudText>
-    <Loadable Empty="_schedule.Templates.Count == 0">
-        <MudTable Items="_schedule.Templates.OrderBy(t => t.DayOfWeek).ThenBy(t => t.StartTime)" Dense="true">
-            <RowTemplate>
-                <MudTd>@L.Day(context.DayOfWeek)</MudTd>
-                <MudTd>@Labels.Time(context.StartTime)-@Labels.Time(context.EndTime)</MudTd>
-                <MudTd>@L.Of(context.BookingType)</MudTd>
-                <MudTd>
-                    @if (context.IsActive)
-                    {
-                        <MudButton Size="Size.Small" OnClick="() => OpenDateAsync(context)">@L["Open a date"]</MudButton>
-                        <MudButton Size="Size.Small" Color="Color.Error" OnClick="() => DeactivateAsync(context.Id)">@L["Stop"]</MudButton>
-                    }
-                    else
-                    {
-                        <MudText Typo="Typo.caption">@L["Stopped"]</MudText>
-                    }
-                </MudTd>
-            </RowTemplate>
-        </MudTable>
-    </Loadable>
-    <MudText Typo="Typo.h6" Class="mt-4">@L["Time off"]</MudText>
-    <Loadable Empty="_schedule.Exceptions.Count == 0">
-        <MudTable Items="_schedule.Exceptions.OrderByDescending(e => e.Date)" Dense="true">
-            <RowTemplate>
-                <MudTd>@Labels.Date(context.Date)</MudTd>
-                <MudTd>
-                    @(context.StartTime is { } start && context.EndTime is { } end
-                        ? $"{Labels.Time(start)}-{Labels.Time(end)}" : L["Whole day"].Value)
-                </MudTd>
-                <MudTd>@context.Reason</MudTd>
-            </RowTemplate>
-        </MudTable>
-    </Loadable>
+    <DataCard Title="Weekly times">
+        <Loadable Empty="_schedule.Templates.Count == 0" EmptyIcon="@Icons.Material.Outlined.CalendarMonth">
+            <MudTable Items="_schedule.Templates.OrderBy(t => t.DayOfWeek).ThenBy(t => t.StartTime)" Hover="true"
+                      Elevation="0" Breakpoint="Breakpoint.Sm">
+                <HeaderContent>
+                    <MudTh>@L["Day"]</MudTh>
+                    <MudTh>@L["Time"]</MudTh>
+                    <MudTh>@L["Booking type"]</MudTh>
+                    <MudTh />
+                </HeaderContent>
+                <RowTemplate>
+                    <MudTd DataLabel="@L["Day"]"><span class="strong">@L.Day(context.DayOfWeek)</span></MudTd>
+                    <MudTd DataLabel="@L["Time"]"><span class="nowrap">@Labels.Time(context.StartTime) - @Labels.Time(context.EndTime)</span></MudTd>
+                    <MudTd DataLabel="@L["Booking type"]"><Pill Text="@L.Of(context.BookingType)" Tone="PillTone.Info" /></MudTd>
+                    <MudTd>
+                        <div class="row-actions">
+                            @if (context.IsActive)
+                            {
+                                <MudButton Size="Size.Small" Variant="Variant.Outlined"
+                                           OnClick="() => OpenDateAsync(context)">@L["Open a date"]</MudButton>
+                                <MudButton Size="Size.Small" Variant="Variant.Outlined" Color="Color.Error"
+                                           OnClick="() => DeactivateAsync(context.Id)">@L["Stop"]</MudButton>
+                            }
+                            else
+                            {
+                                <Pill Text="@L["Stopped"]" />
+                            }
+                        </div>
+                    </MudTd>
+                </RowTemplate>
+            </MudTable>
+        </Loadable>
+    </DataCard>
+    <DataCard Title="Time off">
+        <Loadable Empty="_schedule.Exceptions.Count == 0" EmptyIcon="@Icons.Material.Outlined.BeachAccess">
+            <MudTable Items="_schedule.Exceptions.OrderByDescending(e => e.Date)" Hover="true" Elevation="0"
+                      Breakpoint="Breakpoint.Sm">
+                <HeaderContent>
+                    <MudTh>@L["Date"]</MudTh>
+                    <MudTh>@L["Time"]</MudTh>
+                    <MudTh>@L["Reason"]</MudTh>
+                </HeaderContent>
+                <RowTemplate>
+                    <MudTd DataLabel="@L["Date"]"><span class="strong">@Labels.Date(context.Date)</span></MudTd>
+                    <MudTd DataLabel="@L["Time"]">
+                        @(context.StartTime is { } start && context.EndTime is { } end
+                            ? $"{Labels.Time(start)}-{Labels.Time(end)}" : L["Whole day"].Value)
+                    </MudTd>
+                    <MudTd DataLabel="@L["Reason"]">@context.Reason</MudTd>
+                </RowTemplate>
+            </MudTable>
+        </Loadable>
+    </DataCard>
 </Loadable>
 
 @code {

@@ -1,4 +1,4 @@
-<MudChip T="string" Size="Size.Small" Variant="Variant.Text" Color="Labels.ColorOf(Status)">@L.Of(Status)</MudChip>
+<Pill Text="@L.Of(Status)" Tone="Labels.ToneOf(Status)" />
 
 @code {
     [Parameter, EditorRequired] public AppointmentStatus Status { get; set; }

@@ -1,12 +1,12 @@
 @inherits LayoutComponentBase
 
-<MudThemeProvider Theme="ClinovaTheme.Theme" />
+<MudThemeProvider Theme="ClinovaTheme.Theme" IsDarkMode="DarkMode" />
 <div class="public-shell">
     <aside class="public-hero">
         <span class="bubble bubble-1"></span>
         <span class="bubble bubble-2"></span>
         <span class="bubble bubble-3"></span>
-        <div class="hero-brand">Clinova</div>
+        <div class="hero-brand"><img class="brand-icon" src="clinova-icon.svg" alt="" /> Clinova</div>
         <div>
             <h2>@L["Your clinic, connected."]</h2>
             <p>@L["Manage appointments, queues and clinical visits in one secure workspace."]</p>
@@ -14,7 +14,17 @@
         <div></div>
     </aside>
     <main class="public-main">
-        <span class="public-language"><LanguageSwitch /></span>
+        <div class="public-tools">
+            <button type="button" class="theme-toggle" onclick="clinovaTheme.toggle()" aria-label="@L["Toggle dark mode"]">
+                <MudIcon Icon="@(DarkMode ? Icons.Material.Filled.LightMode : Icons.Material.Filled.DarkMode)" />
+            </button>
+            <LanguageSwitch />
+        </div>
         <div class="public-card">@Body</div>
     </main>
 </div>
+
+@code {
+    [CascadingParameter(Name = "DarkMode")]
+    private bool DarkMode { get; set; }
+}

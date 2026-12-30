@@ -7,7 +7,7 @@
     @if (Source is null)
     {
         <MudStack Row="true" AlignItems="AlignItems.Center">
-            <MudTextField @bind-Value="_email" Label="@L["Patient email"]" InputType="InputType.Email" />
+            <MudTextField Variant="Variant.Outlined" Margin="Margin.Dense" @bind-Value="_email" Label="@L["Patient email"]" InputType="InputType.Email" />
             <MudButton OnClick="FindPatientAsync" Variant="Variant.Outlined">@L["Find"]</MudButton>
         </MudStack>
         @if (_patient is not null)
@@ -20,7 +20,7 @@
         <MudText>@Source.Patient</MudText>
     }
     <DayPicker Value="_date" ValueChanged="ChangeDateAsync" />
-    <MudSelect T="int" Value="_sessionId" ValueChanged="ChangeSessionAsync" Label="@L["Session"]" ToStringFunc="Describe">
+    <MudSelect Variant="Variant.Outlined" Margin="Margin.Dense" T="int" Value="_sessionId" ValueChanged="ChangeSessionAsync" Label="@L["Session"]" ToStringFunc="Describe">
         @foreach (var session in _sessions)
         {
             <MudSelectItem T="int" Value="session.Id">@Describe(session.Id)</MudSelectItem>
@@ -28,7 +28,7 @@
     </MudSelect>
     @if (Selected?.Type == BookingType.FixedTimeSlot)
     {
-        <MudSelect T="int" @bind-Value="_slotId" Label="@L["Time"]" ToStringFunc="SlotTime">
+        <MudSelect Variant="Variant.Outlined" Margin="Margin.Dense" T="int" @bind-Value="_slotId" Label="@L["Time"]" ToStringFunc="SlotTime">
             @foreach (var slot in _slots)
             {
                 <MudSelectItem T="int" Value="slot.Id">@Labels.Time(slot.Start)</MudSelectItem>

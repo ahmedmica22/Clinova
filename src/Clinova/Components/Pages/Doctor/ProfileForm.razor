@@ -1,19 +1,24 @@
-<MudPaper Class="pa-4">
-    <MudText Typo="Typo.h6">@L["Professional details"]</MudText>
-    <MudSelect T="int" @bind-Value="_specialty" Label="@L["Specialty"]" ToStringFunc="SpecialtyName">
-        @foreach (var specialty in Specialties)
-        {
-            <MudSelectItem T="int" Value="specialty.Id">@specialty.Name</MudSelectItem>
-        }
-    </MudSelect>
-    <MudTextField @bind-Value="_qualifications" Label="@L["Qualifications"]" Lines="2" />
-    <MudTextField @bind-Value="_biography" Label="@L["Biography"]" Lines="3" />
-    <MudNumericField @bind-Value="_years" Label="@L["Years of experience"]" Min="0" Max="80" />
-    <MudNumericField @bind-Value="_fee" Label="@L["Consultation fee"]" Min="0m" />
-    <MudNumericField @bind-Value="_followUpFee" Label="@L["Follow up fee"]" Min="0m" />
-    <MudNumericField @bind-Value="_followUpDays" Label="@L["Follow up valid for (days)"]" Min="0" Max="365" />
-    <MudButton Class="mt-3" Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveAsync">@L["Save"]</MudButton>
-</MudPaper>
+<DataCard Title="Professional details">
+    <div class="card-body">
+        <div class="form-grid">
+            <MudSelect Variant="Variant.Outlined" Margin="Margin.Dense" T="int" @bind-Value="_specialty" Label="@L["Specialty"]" ToStringFunc="SpecialtyName">
+                @foreach (var specialty in Specialties)
+                {
+                    <MudSelectItem T="int" Value="specialty.Id">@specialty.Name</MudSelectItem>
+                }
+            </MudSelect>
+            <MudNumericField Variant="Variant.Outlined" Margin="Margin.Dense" @bind-Value="_years" Label="@L["Years of experience"]" Min="0" Max="80" />
+            <MudTextField Variant="Variant.Outlined" Margin="Margin.Dense" @bind-Value="_qualifications" Label="@L["Qualifications"]" Lines="2" Class="span-all" />
+            <MudTextField Variant="Variant.Outlined" Margin="Margin.Dense" @bind-Value="_biography" Label="@L["Biography"]" Lines="3" Class="span-all" />
+            <MudNumericField Variant="Variant.Outlined" Margin="Margin.Dense" @bind-Value="_fee" Label="@L["Consultation fee"]" Min="0m" />
+            <MudNumericField Variant="Variant.Outlined" Margin="Margin.Dense" @bind-Value="_followUpFee" Label="@L["Follow up fee"]" Min="0m" />
+            <MudNumericField Variant="Variant.Outlined" Margin="Margin.Dense" @bind-Value="_followUpDays" Label="@L["Follow up valid for (days)"]" Min="0" Max="365" />
+        </div>
+        <div class="form-actions">
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveAsync">@L["Save"]</MudButton>
+        </div>
+    </div>
+</DataCard>
 
 @code {
     [Parameter, EditorRequired] public DoctorDetails Details { get; set; } = default!;

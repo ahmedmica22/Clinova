@@ -4,21 +4,39 @@
 @inject IServiceScopeFactory Scopes
 @inject NavigationManager Navigation
 
-<PageHeading Title="Account" />
+<PageHeading Title="Account" Subtitle="@L["Your name and password."]" />
 
 <Loadable Loading="Loading" Error="@Error">
-    <MudPaper Class="pa-4 mb-4">
-        <MudText Typo="Typo.body2">@_email</MudText>
-        <MudTextField @bind-Value="_firstName" Label="@L["First name"]" MaxLength="200" />
-        <MudTextField @bind-Value="_lastName" Label="@L["Last name"]" MaxLength="200" />
-        <MudButton Class="mt-3" Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveNameAsync">@L["Save"]</MudButton>
-    </MudPaper>
-    <MudPaper Class="pa-4">
-        <MudText Typo="Typo.h6">@L["Change password"]</MudText>
-        <MudTextField @bind-Value="_current" Label="@L["Current password"]" InputType="InputType.Password" />
-        <MudTextField @bind-Value="_next" Label="@L["New password"]" InputType="InputType.Password" />
-        <MudButton Class="mt-3" Variant="Variant.Outlined" OnClick="ChangePasswordAsync">@L["Change password"]</MudButton>
-    </MudPaper>
+    <MudGrid Class="stagger">
+        <MudItem xs="12" md="7">
+            <DataCard Title="Profile">
+                <div class="card-body">
+                    <PersonCell Name="@FullName" Detail="@_email" Photo="@Photos.Own" />
+                    <div class="form-grid mt-4">
+                        <MudTextField Variant="Variant.Outlined" Margin="Margin.Dense" @bind-Value="_firstName" Label="@L["First name"]" MaxLength="200" />
+                        <MudTextField Variant="Variant.Outlined" Margin="Margin.Dense" @bind-Value="_lastName" Label="@L["Last name"]" MaxLength="200" />
+                    </div>
+                    <div class="form-actions">
+                        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveNameAsync">@L["Save"]</MudButton>
+                    </div>
+                </div>
+            </DataCard>
+        </MudItem>
+        <MudItem xs="12" md="5">
+            <DataCard Title="Change password">
+                <div class="card-body">
+                    <MudStack Spacing="3">
+                        <MudTextField Variant="Variant.Outlined" Margin="Margin.Dense" @bind-Value="_current" Label="@L["Current password"]" InputType="InputType.Password" />
+                        <MudTextField Variant="Variant.Outlined" Margin="Margin.Dense" @bind-Value="_next" Label="@L["New password"]" InputType="InputType.Password" />
+                    </MudStack>
+                    <div class="form-actions">
+                        <MudButton Variant="Variant.Outlined" Color="Color.Primary"
+                                   OnClick="ChangePasswordAsync">@L["Change password"]</MudButton>
+                    </div>
+                </div>
+            </DataCard>
+        </MudItem>
+    </MudGrid>
 </Loadable>
 
 @code {
@@ -28,28 +46,25 @@
     private string _current = "";
     private string _next = "";
 
+    private string FullName => $"{_firstName} {_lastName}".Trim();
+
     protected override bool RefreshesLive => false;
 
     protected override async Task LoadAsync()
     {
-        var profile = await Scopes.UseAsync<IAccountService, AccountProfile>(s => s.GetProfileAsync(User));
+        var profile = await Scopes.ProfileAsync(User);
         (_firstName, _lastName, _email) = (profile.FirstName, profile.LastName, profile.Email);
     }
 
-    private Task SaveNameAsync() => Ui.RunAsync(async () => Require(
-        await Scopes.UseAsync<IAccountService, AccountResult>(s => s.UpdateProfileAsync(User, _firstName, _lastName))),
-        "Saved.");
+    private Task SaveNameAsync() => Ui.RunAsync(async () =>
+        (await Scopes.UseAsync<IAccountService, AccountResult>(
+            s => s.UpdateProfileAsync(User, _firstName, _lastName))).EnsureSucceeded(), "Saved.");
 
     private async Task ChangePasswordAsync()
     {
-        var changed = await Ui.RunAsync(async () => Require(await Scopes.UseAsync<IAccountService, AccountResult>(
-            s => s.ChangePasswordAsync(User, _current, _next))));
+        var changed = await Ui.RunAsync(async () => (await Scopes.UseAsync<IAccountService, AccountResult>(
+            s => s.ChangePasswordAsync(User, _current, _next))).EnsureSucceeded());
         // Changing the password ends the current sign in.
         if (changed) Navigation.NavigateTo("/account/login", forceLoad: true);
-    }
-
-    private static void Require(AccountResult result)
-    {
-        if (!result.Succeeded) throw new InvalidOperationException(string.Join(" ", result.Errors));
     }
 }

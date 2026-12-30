@@ -1,3 +1,4 @@
+using Clinova.Application.Common;
 using Clinova.Application.DTOs;
 using Clinova.Application.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -8,7 +9,7 @@ namespace Clinova.Presentation.Controllers;
 // The doctor's weekly schedule, exceptions and working sessions.
 [ApiController]
 [Route("api/management/scheduling")]
-[Authorize(Roles = "Doctor")]
+[Authorize(Roles = Roles.Doctor)]
 [AutoValidateAntiforgeryToken]
 [TypeFilter(typeof(ApiExceptionFilter))]
 public sealed class ScheduleController(ScheduleService schedules, SessionService sessions) : ControllerBase

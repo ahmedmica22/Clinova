@@ -1,6 +1,10 @@
 <MudPaper Class="panel" Elevation="0">
     <div class="panel-title">@L["Appointment activity"]</div>
     <div class="muted">@L["Last 7 days"]</div>
+    @if (Days.All(d => d.Count == 0))
+    {
+        <div class="muted mt-2">@L["Nothing booked in the last 7 days."]</div>
+    }
     <div class="bars">
         @for (var index = 0; index < Days.Count; index++)
         {

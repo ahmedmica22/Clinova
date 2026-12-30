@@ -1,0 +1,7 @@
+@* A small coloured label for a state or a role. The text arrives already translated. *@
+<span class="pill pill-@Tone.ToString().ToLowerInvariant()">@Text</span>
+
+@code {
+    [Parameter, EditorRequired] public string Text { get; set; } = "";
+    [Parameter] public PillTone Tone { get; set; } = PillTone.Neutral;
+}

@@ -35,7 +35,7 @@ public sealed class BookingService(IClinovaDbContextFactory factory, LiveAnnounc
         RequireShortKey(input);
         await using var db = await factory.CreateAsync(ct);
         await using var tx = await db.BeginSchedulingAsync(ct);
-        var (original, session, patient) = await BookingAccess.LoadAuthorizedAsync(db, actor, id, false, false, ct);
+        var (original, session, patient) = await BookingAccess.LoadAuthorizedAsync(db, actor, id, AppointmentAccess.PatientOrStaff, ct);
         var target = await RequireSessionAsync(db, input.WorkingSessionId, ct);
         if (session.BookingType != target.BookingType)
             throw new InvalidOperationException("Rescheduling requires the same booking mode.");
@@ -76,7 +76,7 @@ public sealed class BookingService(IClinovaDbContextFactory factory, LiveAnnounc
     {
         await using var db = await factory.CreateAsync(ct);
         await using var tx = await db.BeginSchedulingAsync(ct);
-        var (appointment, session, patient) = await BookingAccess.LoadAuthorizedAsync(db, actor, id, false, false, ct);
+        var (appointment, session, patient) = await BookingAccess.LoadAuthorizedAsync(db, actor, id, AppointmentAccess.PatientOrStaff, ct);
         if (patient) await EnforcePatientCutoffAsync(db, appointment, session, ct);
         appointment.Cancel(clock.GetUtcNow(), reason);
         var userId = await db.RequireUserAsync(actor, ct);
@@ -94,7 +94,7 @@ public sealed class BookingService(IClinovaDbContextFactory factory, LiveAnnounc
         RequireShortKey(input);
         await using var db = await factory.CreateAsync(ct);
         await using var tx = await db.BeginSchedulingAsync(ct);
-        var (previous, session, _) = await BookingAccess.LoadAuthorizedAsync(db, actor, previousId, false, false, ct);
+        var (previous, session, _) = await BookingAccess.LoadAuthorizedAsync(db, actor, previousId, AppointmentAccess.PatientOrStaff, ct);
         var target = await RequireSessionAsync(db, input.WorkingSessionId, ct);
         if (previous.Status != AppointmentStatus.Completed ||
             previous.AppointmentType != AppointmentType.NewConsultation || target.DoctorId != session.DoctorId)
@@ -134,9 +134,9 @@ public sealed class BookingService(IClinovaDbContextFactory factory, LiveAnnounc
             .Select(d => (int?)d.Id).SingleOrDefaultAsync(ct);
         var clinicId = await db.Receptionists.Where(r => r.UserId == userId)
             .Select(r => (int?)r.ClinicId).SingleOrDefaultAsync(ct);
-        if (patientId is not null) await db.RequireRoleAsync(actor, "Patient", ct);
-        if (doctorId is not null) await db.RequireRoleAsync(actor, "Doctor", ct);
-        if (clinicId is not null) await db.RequireRoleAsync(actor, "Receptionist", ct);
+        if (patientId is not null) await db.RequireRoleAsync(actor, Roles.Patient, ct);
+        if (doctorId is not null) await db.RequireRoleAsync(actor, Roles.Doctor, ct);
+        if (clinicId is not null) await db.RequireRoleAsync(actor, Roles.Receptionist, ct);
         if (patientId is null && doctorId is null && clinicId is null) throw new UnauthorizedAccessException();
         return await (from a in db.Appointments.AsNoTracking()
             join s in db.WorkingSessions on a.WorkingSessionId equals s.Id

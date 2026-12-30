@@ -1,19 +1,19 @@
 @page "/patients/{PatientId:int}/records"
-@attribute [Authorize(Roles = "Doctor")]
+@attribute [Authorize(Roles = Roles.Doctor)]
 @inherits PageBase
 @inject RecordReadingService Records
 
-<PageHeading Title="Patient history" />
+<PageHeading Title="Patient history" Subtitle="@L["Completed visits, newest first."]" />
 
-<Loadable Loading="Loading" Error="@Error" Empty="_records.Count == 0" EmptyText="No completed visits yet.">
+<Loadable Loading="Loading" Error="@Error" Empty="_records.Count == 0" EmptyText="No completed visits yet."
+          EmptyIcon="@Icons.Material.Outlined.History">
     @foreach (var record in _records)
     {
         <RecordCard Record="record" />
     }
     @if (_records.Count == 50 || _page > 1)
     {
-        <MudButton Disabled="_page == 1" OnClick="() => GoAsync(_page - 1)">@L["Previous"]</MudButton>
-        <MudButton Disabled="_records.Count < 50" OnClick="() => GoAsync(_page + 1)">@L["Next"]</MudButton>
+        <Pager Page="_page" HasNext="_records.Count == 50" OnPage="GoAsync" />
     }
 </Loadable>
 

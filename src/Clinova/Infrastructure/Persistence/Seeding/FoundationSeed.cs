@@ -1,3 +1,4 @@
+using Clinova.Application.Common;
 using Clinova.Domain.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -8,7 +9,7 @@ internal static class FoundationSeed
 {
     public static void Configure(ModelBuilder builder)
     {
-        foreach (var role in new[] { "Patient", "Doctor", "Receptionist", "Admin" })
+        foreach (var role in new[] { Roles.Patient, Roles.Doctor, Roles.Receptionist, Roles.Admin })
         {
             builder.Entity<IdentityRole>().HasData(new
             {

@@ -14,7 +14,7 @@ public sealed class ScheduleService(IClinovaDbContextFactory factory)
     public async Task<OwnScheduleView> OwnScheduleAsync(ClaimsPrincipal actor, CancellationToken ct)
     {
         await using var db = await factory.CreateAsync(ct);
-        var doctor = await ScheduleRules.OwnDoctorAsync(db, actor, ct);
+        var doctor = await db.RequireDoctorProfileAsync(actor, ct);
         var templates = await db.DoctorSchedules.AsNoTracking().Where(s => s.DoctorId == doctor.Id)
             .Select(s => new ScheduleTemplateView(s.Id, s.DayOfWeek, s.StartTime, s.EndTime, s.BookingType,
                 s.SlotDurationMinutes, s.MaxCapacity, s.IsActive))
@@ -30,7 +30,7 @@ public sealed class ScheduleService(IClinovaDbContextFactory factory)
         ScheduleRules.Validate(input);
         await using var db = await factory.CreateAsync(ct);
         await using var tx = await db.BeginSchedulingAsync(ct);
-        var doctor = await ScheduleRules.OwnDoctorAsync(db, actor, ct);
+        var doctor = await db.RequireDoctorProfileAsync(actor, ct);
         if (doctor.ClinicId is not int clinicId ||
             !await ScheduleRules.FitsClinicHoursAsync(db, clinicId, input, ct))
             throw new InvalidOperationException("Schedule must fit clinic hours.");
@@ -49,7 +49,7 @@ public sealed class ScheduleService(IClinovaDbContextFactory factory)
     {
         await using var db = await factory.CreateAsync(ct);
         await using var tx = await db.BeginSchedulingAsync(ct);
-        var doctor = await ScheduleRules.OwnDoctorAsync(db, actor, ct);
+        var doctor = await db.RequireDoctorProfileAsync(actor, ct);
         var schedule = await db.DoctorSchedules.SingleOrDefaultAsync(s => s.Id == id && s.DoctorId == doctor.Id, ct)
             ?? throw new KeyNotFoundException();
         schedule.Deactivate();
@@ -64,7 +64,7 @@ public sealed class ScheduleService(IClinovaDbContextFactory factory)
             throw new ArgumentException("Invalid exception interval.");
         await using var db = await factory.CreateAsync(ct);
         await using var tx = await db.BeginSchedulingAsync(ct);
-        var doctor = await ScheduleRules.OwnDoctorAsync(db, actor, ct);
+        var doctor = await db.RequireDoctorProfileAsync(actor, ct);
         if (await db.WorkingSessions.AnyAsync(s => s.DoctorId == doctor.Id && s.Date == input.Date &&
             s.Status != WorkingSessionStatus.Cancelled &&
             (input.Start == null || s.StartTime < input.End && input.Start < s.EndTime), ct))

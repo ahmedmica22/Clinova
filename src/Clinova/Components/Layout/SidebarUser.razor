@@ -1,16 +1,16 @@
 @inject IServiceScopeFactory Scopes
 
 <div class="sidebar-user">
-    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="3">
-        <Initials Name="@_name" />
-        <div>
-            <MudText Typo="Typo.subtitle2">@_name</MudText>
-            <div class="muted">@_email</div>
+    <div class="sidebar-account">
+        <UserAvatar Name="@_name" HasPhoto="_hasPhoto" />
+        <div class="sidebar-account-text">
+            <div class="sidebar-account-name" title="@_name">@_name</div>
+            <div class="sidebar-account-email" title="@_email">@_email</div>
         </div>
-    </MudStack>
+    </div>
     <form method="post" action="/account/logout" data-enhance="false">
         <AntiforgeryToken />
-        <MudButton ButtonType="ButtonType.Submit" Class="mt-2" Size="Size.Small" Color="Color.Default"
+        <MudButton ButtonType="ButtonType.Submit" Class="sidebar-signout" Size="Size.Small" Color="Color.Default"
                    StartIcon="@Icons.Material.Filled.Logout">@L["Sign out"]</MudButton>
     </form>
 </div>
@@ -18,6 +18,7 @@
 @code {
     private string _name = "";
     private string? _email;
+    private bool _hasPhoto;
 
     [CascadingParameter] private Task<AuthenticationState> Authentication { get; set; } = default!;
 
@@ -25,7 +26,8 @@
     {
         var user = (await Authentication).User;
         if (!RendererInfo.IsInteractive) return;
-        var profile = await Scopes.UseAsync<IAccountService, AccountProfile>(s => s.GetProfileAsync(user));
+        var profile = await Scopes.ProfileAsync(user);
         (_name, _email) = ($"{profile.FirstName} {profile.LastName}".Trim(), profile.Email);
+        _hasPhoto = profile.HasPhoto;
     }
 }

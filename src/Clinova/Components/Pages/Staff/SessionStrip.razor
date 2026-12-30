@@ -1,18 +1,27 @@
 @* The day's sessions; a doctor closes one after it ends. *@
-<MudStack Row="true" Wrap="Wrap.Wrap" Class="mb-4">
+<div class="tile-grid stagger mb-4">
     @foreach (var session in Sessions)
     {
-        <MudPaper Class="pa-3" Elevation="1">
-            <MudText Typo="Typo.subtitle2">@Labels.Time(session.Start)-@Labels.Time(session.End) · @L.Of(session.Type)</MudText>
-            <MudText Typo="Typo.body2">@session.Doctor</MudText>
-            <MudText Typo="Typo.caption">@L["Booked"]: @session.Booked · @L.Of(session.Status)</MudText>
-            @if (CanClose && session.Status == WorkingSessionStatus.Scheduled)
-            {
-                <MudButton Size="Size.Small" OnClick="() => OnClose.InvokeAsync(session.Id)">@L["Close session"]</MudButton>
-            }
-        </MudPaper>
+        var open = session.Status == WorkingSessionStatus.Scheduled;
+        <div class="tile" @key="session.Id">
+            <div class="tile-head">
+                <div>
+                    <div class="session-name">@Labels.Time(session.Start) - @Labels.Time(session.End)</div>
+                    <div class="muted">@L.Of(session.Type) · @session.Doctor</div>
+                </div>
+                <Pill Text="@L.Of(session.Status)" Tone="@(open ? PillTone.Success : PillTone.Neutral)" />
+            </div>
+            <div class="tile-foot justify-space-between align-center">
+                <span class="strong">@L["Booked"]: @session.Booked</span>
+                @if (CanClose && open)
+                {
+                    <MudButton Size="Size.Small" Variant="Variant.Outlined"
+                               OnClick="() => OnClose.InvokeAsync(session.Id)">@L["Close session"]</MudButton>
+                }
+            </div>
+        </div>
     }
-</MudStack>
+</div>
 
 @code {
     [Parameter, EditorRequired] public IReadOnlyList<StaffSessionView> Sessions { get; set; } = [];

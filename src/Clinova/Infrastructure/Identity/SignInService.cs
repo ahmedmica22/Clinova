@@ -2,7 +2,10 @@ using System.Security.Claims;
 using Clinova.Application.Common;
 using Clinova.Application.DTOs;
 using Clinova.Application.Interfaces;
+using Clinova.Domain.Enums;
+using Clinova.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 
 namespace Clinova.Infrastructure.Identity;
 
@@ -10,9 +13,10 @@ public sealed class SignInService(
     UserManager<ApplicationUser> users,
     SignInManager<ApplicationUser> signIn,
     TokenService tokens,
-    RefreshTokenStore refreshTokens) : ISignInService
+    RefreshTokenStore refreshTokens,
+    ApplicationDbContext db) : ISignInService
 {
-    private static readonly string[] ManagementRoles = ["Doctor", "Receptionist", "Admin"];
+    private static readonly string[] ManagementRoles = [Roles.Doctor, Roles.Receptionist, Roles.Admin];
 
     public async Task<bool> SignInManagementAsync(string email, string password)
     {
@@ -24,9 +28,16 @@ public sealed class SignInService(
 
     public Task SignOutManagementAsync() => signIn.SignOutAsync();
 
+    public async Task<bool> IsDoctorAwaitingApprovalAsync(string email)
+    {
+        var user = await users.FindByEmailAsync(email);
+        return user is not null && await db.Doctors.AnyAsync(d =>
+            d.UserId == user.Id && d.VerificationStatus != DoctorVerificationStatus.Approved);
+    }
+
     public async Task<PatientSession?> SignInPatientAsync(string email, string password)
     {
-        var user = await ValidatePasswordAsync(email, password, ["Patient"]);
+        var user = await ValidatePasswordAsync(email, password, [Roles.Patient]);
         return user is null ? null : await CreateSessionAsync(user);
     }
 

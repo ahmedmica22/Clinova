@@ -1,5 +1,5 @@
 @page "/visit/{AppointmentId:int}"
-@attribute [Authorize(Roles = "Doctor")]
+@attribute [Authorize(Roles = Roles.Doctor)]
 @inherits PageBase
 @inject AppointmentBoardService Board
 @inject RecordReadingService Records
@@ -9,51 +9,78 @@
 @inject IDialogService Dialog
 
 <PageHeading Title="Medical record">
-    <MudButton Href="/appointments">@L["Appointments"]</MudButton>
+    <MudButton Variant="Variant.Outlined" Color="Color.Primary" Href="/appointments">@L["Appointments"]</MudButton>
 </PageHeading>
 
 <Loadable Loading="Loading" Error="@Error">
     @if (_visit is not null)
     {
-        <MudText Typo="Typo.h6">@_visit.Patient · @Labels.Date(_visit.Date) @Labels.Time(_visit.Start)</MudText>
-        <StatusChip Status="_visit.Status" />
+        <DataCard>
+            <div class="toolbar">
+                <PersonCell Name="@_visit.Patient" Detail="@($"{Labels.Date(_visit.Date)} · {Labels.Time(_visit.Start)}")" />
+                <div class="row-actions">
+                    <StatusChip Status="_visit.Status" />
+                    @if (_record is not null && _visit.Status == AppointmentStatus.InConsultation)
+                    {
+                        <MudButton Variant="Variant.Filled" Color="Color.Success" StartIcon="@Icons.Material.Filled.Check"
+                                   OnClick="CompleteAsync">@L["Complete visit"]</MudButton>
+                    }
+                </div>
+            </div>
+        </DataCard>
 
-        <MudPaper Class="pa-4 my-3">
-            <RecordForm @ref="_form" Record="_record" OnSave="SaveAsync" />
-        </MudPaper>
+        <DataCard Title="Medical record">
+            <div class="card-body">
+                <RecordForm @ref="_form" Record="_record" OnSave="SaveAsync" />
+            </div>
+        </DataCard>
 
         @if (_record is not null)
         {
-            <MudText Typo="Typo.h6">@L["Prescriptions"]</MudText>
-            @foreach (var prescription in _record.Prescriptions)
-            {
-                <MudPaper Class="pa-3 mb-2" Outlined="true">
-                    <ul>
-                        @foreach (var item in prescription.Items)
-                        {
-                            <li>@item.MedicationName · @item.Dosage · @item.Frequency · @item.Duration</li>
-                        }
-                    </ul>
-                    <MudButton Size="Size.Small" OnClick="() => EditPrescriptionAsync(prescription)">@L["Edit"]</MudButton>
-                </MudPaper>
-            }
-            <MudStack Row="true" Class="mt-2" Wrap="Wrap.Wrap">
-                <MudButton Variant="Variant.Outlined" OnClick="() => EditPrescriptionAsync(null)">@L["New prescription"]</MudButton>
-                <MudButton Variant="Variant.Text" OnClick="ShowHistoryAsync">@L["Previous versions"]</MudButton>
-                @if (_visit.Status == AppointmentStatus.InConsultation)
-                {
-                    <MudButton Variant="Variant.Filled" Color="Color.Success" OnClick="CompleteAsync">@L["Complete visit"]</MudButton>
-                }
-            </MudStack>
+            <DataCard Title="Prescriptions">
+                <Actions>
+                    <MudButton Variant="Variant.Text" Color="Color.Primary" OnClick="ShowHistoryAsync">@L["Previous versions"]</MudButton>
+                    <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add"
+                               OnClick="() => EditPrescriptionAsync(null)">@L["New prescription"]</MudButton>
+                </Actions>
+                <ChildContent>
+                    <Loadable Empty="_record.Prescriptions.Count == 0" EmptyIcon="@Icons.Material.Outlined.Medication">
+                        <div class="card-body tile-grid wide">
+                            @foreach (var prescription in _record.Prescriptions)
+                            {
+                                <div class="tile">
+                                    <ul class="ps-5">
+                                        @foreach (var item in prescription.Items)
+                                        {
+                                            <li>@item.MedicationName · @item.Dosage · @item.Frequency · @item.Duration</li>
+                                        }
+                                    </ul>
+                                    <div class="tile-foot">
+                                        <MudButton Size="Size.Small" Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Edit"
+                                                   OnClick="() => EditPrescriptionAsync(prescription)">@L["Edit"]</MudButton>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </Loadable>
+                </ChildContent>
+            </DataCard>
         }
 
-        @foreach (var revision in _history)
+        @if (_history.Count > 0)
         {
-            <MudPaper Class="pa-3 mt-2" Outlined="true">
-                <MudText Typo="Typo.caption">@L["Version"] @revision.Version · @revision.ChangedAt.ToString("yyyy-MM-dd HH:mm")</MudText>
-                <MudText>@revision.Symptoms</MudText>
-                <MudText>@revision.Diagnosis</MudText>
-            </MudPaper>
+            <DataCard Title="Previous versions">
+                <div class="card-body tile-grid wide">
+                    @foreach (var revision in _history)
+                    {
+                        <div class="tile">
+                            <div class="field-label">@L["Version"] @revision.Version · @Labels.Moment(revision.ChangedAt)</div>
+                            <div class="field-value">@revision.Symptoms</div>
+                            <div class="field-value">@revision.Diagnosis</div>
+                        </div>
+                    }
+                </div>
+            </DataCard>
         }
     }
 </Loadable>

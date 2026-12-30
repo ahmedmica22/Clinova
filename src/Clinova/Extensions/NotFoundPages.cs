@@ -4,7 +4,7 @@ namespace Clinova.Extensions;
 
 public static class NotFoundPages
 {
-    // Unknown pages show the not-found screen; API and hub callers keep their plain status.
+    // Unknown pages show the not-found screen; API callers keep their plain status.
     public static IApplicationBuilder UseNotFoundPages(this IApplicationBuilder app)
     {
         app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
@@ -13,7 +13,7 @@ public static class NotFoundPages
             await next(context);
             var path = context.Request.Path;
             if (context.Response.StatusCode == StatusCodes.Status404NotFound &&
-                !path.StartsWithSegments("/api") && !path.StartsWithSegments("/hubs")) return;
+                !path.StartsWithSegments("/api")) return;
             if (context.Features.Get<IStatusCodePagesFeature>() is { } statusPages) statusPages.Enabled = false;
         });
     }

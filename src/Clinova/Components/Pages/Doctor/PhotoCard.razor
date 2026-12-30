@@ -1,0 +1,40 @@
+@inject ProfilePhotoService Photos
+@inject IServiceScopeFactory Scopes
+@inject NavigationManager Navigation
+@inject UiActions Ui
+
+<DataCard Title="Profile photo">
+    <div class="card-body photo-card">
+        <UserAvatar Name="@_name" HasPhoto="_hasPhoto" Class="photo-preview" />
+        <label class="file-field">@L["Choose a photo (PNG or JPEG, up to 2 MB)"]
+            <InputFile OnChange="UploadAsync" accept=".png,.jpg,.jpeg" />
+        </label>
+    </div>
+</DataCard>
+
+@code {
+    private string _name = "";
+    private bool _hasPhoto;
+
+    [CascadingParameter] private Task<AuthenticationState> Authentication { get; set; } = default!;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!RendererInfo.IsInteractive) return;
+        var user = (await Authentication).User;
+        var profile = await Scopes.ProfileAsync(user);
+        (_name, _hasPhoto) = ($"{profile.FirstName} {profile.LastName}".Trim(), profile.HasPhoto);
+    }
+
+    private async Task UploadAsync(InputFileChangeEventArgs change)
+    {
+        var user = (await Authentication).User;
+        var saved = await Ui.RunAsync(async () =>
+        {
+            await using var content = await UploadedFile.ReadAsync(change.File);
+            await Photos.UploadAsync(user, content, default);
+        }, "Saved.");
+        // Loading the page again shows the new photo here and in the side menu.
+        if (saved) Navigation.Refresh(forceReload: true);
+    }
+}

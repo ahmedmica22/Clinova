@@ -3,25 +3,31 @@
 @inherits PageBase
 @inject NotificationService Service
 
-<PageHeading Title="Notifications">
-    <MudButton OnClick="() => ActAsync(() => Service.MarkAllReadAsync(User, default))">@L["Mark all as read"]</MudButton>
+<PageHeading Title="Notifications" Subtitle="@L["Updates about bookings and your account."]">
+    <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.DoneAll"
+               OnClick="() => ActAsync(() => Service.MarkAllReadAsync(User, default))">@L["Mark all as read"]</MudButton>
 </PageHeading>
 
-<Loadable Loading="Loading" Error="@Error" Empty="_page.Total == 0">
-    <MudList T="int">
+<DataCard>
+    <Loadable Loading="Loading" Error="@Error" Empty="_page.Total == 0"
+              EmptyIcon="@Icons.Material.Outlined.NotificationsNone">
         @foreach (var item in _page.Items)
         {
-            <MudListItem T="int" OnClick="() => ReadAsync(item)"
-                         Icon="@(item.IsRead ? Icons.Material.Filled.DoneAll : Icons.Material.Filled.FiberNew)">
-                <MudText Typo="@(item.IsRead ? Typo.body1 : Typo.subtitle1)">@L[item.Title]</MudText>
-                <MudText Typo="Typo.body2">@L[item.Message]</MudText>
-                <MudText Typo="Typo.caption">@ClinicTime.LocalDateTime(item.CreatedAt).ToString("yyyy-MM-dd HH:mm")</MudText>
-            </MudListItem>
+            <button type="button" class="notice @(item.IsRead ? null : "unread")" @key="item.Id"
+                    @onclick="() => ReadAsync(item)">
+                <span class="stat-icon @(item.IsRead ? "tone-neutral" : "tone-primary")">
+                    <MudIcon Icon="@(item.IsRead ? Icons.Material.Outlined.DoneAll : Icons.Material.Filled.NotificationsActive)" />
+                </span>
+                <span>
+                    <span class="d-block person-name">@L[item.Title]</span>
+                    <span class="d-block">@L[item.Message]</span>
+                    <span class="d-block muted">@Labels.Moment(item.CreatedAt)</span>
+                </span>
+            </button>
         }
-    </MudList>
-    <MudButton Disabled="_number == 1" OnClick="() => GoAsync(_number - 1)">@L["Previous"]</MudButton>
-    <MudButton Disabled="_number * _page.PageSize >= _page.Total" OnClick="() => GoAsync(_number + 1)">@L["Next"]</MudButton>
-</Loadable>
+        <Pager Page="_number" HasNext="_number * _page.PageSize < _page.Total" Total="_page.Total" OnPage="GoAsync" />
+    </Loadable>
+</DataCard>
 
 @code {
     private NotificationPage _page = new([], 0, 0, 1, 20);

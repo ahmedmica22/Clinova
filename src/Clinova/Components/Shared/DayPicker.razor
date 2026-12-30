@@ -1,5 +1,5 @@
-<MudDatePicker Label="@L[Label]" Date="Value.ToDateTime(TimeOnly.MinValue)" DateChanged="ChangedAsync"
-               DateFormat="yyyy-MM-dd" Margin="Margin.Dense" />
+<MudDatePicker Variant="Variant.Outlined" Margin="Margin.Dense" Label="@L[Label]" Date="Value.ToDateTime(TimeOnly.MinValue)" DateChanged="ChangedAsync"
+               DateFormat="yyyy-MM-dd" />
 
 @code {
     [Parameter] public DateOnly Value { get; set; }

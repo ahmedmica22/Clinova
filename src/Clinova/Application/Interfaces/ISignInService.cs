@@ -7,6 +7,7 @@ namespace Clinova.Application.Interfaces;
 public interface ISignInService
 {
     Task<bool> SignInManagementAsync(string email, string password);
+    Task<bool> IsDoctorAwaitingApprovalAsync(string email);
     Task SignOutManagementAsync();
 
     Task<PatientSession?> SignInPatientAsync(string email, string password);

@@ -21,11 +21,9 @@ public sealed class RevenueReportService(IClinovaDbContextFactory factory)
         var end = ClinicTime.StartOfDay(to.AddDays(1));
         var totals = await (from payment in db.Payments
             join a in db.Appointments on payment.AppointmentId equals a.Id
-            join s in db.WorkingSessions on a.WorkingSessionId equals s.Id
+            join s in scope.Sessions(db) on a.WorkingSessionId equals s.Id
             where payment.TransactionStatus == TransactionStatus.Succeeded &&
-                  payment.PaidAt >= start && payment.PaidAt < end &&
-                  (scope.DoctorId == null || s.DoctorId == scope.DoctorId) &&
-                  (scope.ClinicId == null || s.ClinicId == scope.ClinicId)
+                  payment.PaidAt >= start && payment.PaidAt < end
             group payment by payment.IsSimulated into grouped
             select new { Simulated = grouped.Key, Total = grouped.Sum(p => p.Amount), Count = grouped.Count() })
             .ToListAsync(ct);

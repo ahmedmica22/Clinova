@@ -1,72 +1,35 @@
 @page "/"
 @attribute [Authorize(Policy = "Management")]
 @inherits PageBase
-@inject AppointmentBoardService Board
-@inject StatisticsService Statistics
-@inject DoctorApprovalService Approval
-@inject DoctorProfileService Profile
 @inject IServiceScopeFactory Scopes
 @inject TimeProvider Clock
 
 <PageHeading Title="Overview" Heading="@Greeting" Subtitle="@Subtitle">
-    @if (User.IsInRole("Doctor"))
+    @if (User.IsInRole(Roles.Doctor))
     {
         <MudButton Variant="Variant.Filled" Color="Color.Primary" Href="/doctor/schedule">@L["View schedule"]</MudButton>
     }
-    else if (User.IsInRole("Receptionist"))
+    else if (User.IsInRole(Roles.Receptionist))
     {
         <MudButton Variant="Variant.Filled" Color="Color.Primary" Href="/appointments">@L["Appointments"]</MudButton>
     }
 </PageHeading>
 
 <Loadable Loading="Loading" Error="@Error">
-    @if (_doctorStatus is { } status && status != DoctorVerificationStatus.Approved)
+    @if (User.IsInRole(Roles.Admin))
     {
-        <MudAlert Severity="Severity.Warning" Class="mb-4">
-            @L["Your account is not approved yet."] <MudLink Href="/doctor/profile">@L["My profile"]</MudLink>
-        </MudAlert>
-    }
-    @if (_totals is not null)
-    {
-        <div class="stat-grid stagger mb-4">
-            <StatCard Label="Doctors waiting for review" Value="@_waiting.Count.ToString()" Caption="Verification requests" />
-            <StatCard Label="Patients" Value="@_totals.Patients.ToString()" Caption="Registered" />
-            <StatCard Label="Doctors" Value="@_totals.Doctors.ToString()" Caption="Approved" />
-            <StatCard Label="Clinics" Value="@_totals.Clinics.ToString()" Caption="Active" />
-        </div>
-        <MudGrid Class="stagger">
-            <MudItem xs="12" md="8"><ActivityChart Days="_activity" /></MudItem>
-            <MudItem xs="12" md="4"><PendingDoctors Doctors="_waiting" /></MudItem>
-        </MudGrid>
+        <AdminOverview />
     }
     else
     {
-        <div class="stat-grid stagger mb-4">
-            <StatCard Label="Appointments" Value="@_today.Count.ToString()" Caption="All bookings today" />
-            <StatCard Label="Checked in" Value="@Count(AppointmentStatus.CheckedIn)" Caption="Arrived at the clinic" />
-            <StatCard Label="In consultation" Value="@Count(AppointmentStatus.InConsultation)" Caption="With the doctor now" />
-            <StatCard Label="Completed" Value="@Count(AppointmentStatus.Completed)" Caption="Consultations completed" />
-        </div>
-        <MudGrid Class="stagger">
-            <MudItem xs="12" md="8"><TodayAppointments Rows="_today" /></MudItem>
-            <MudItem xs="12" md="4"><LiveQueue Rows="_today" /></MudItem>
-            <MudItem xs="12" md="8"><ActivityChart Days="_activity" /></MudItem>
-            <MudItem xs="12" md="4"><UpcomingSession Session="NextSession" /></MudItem>
-        </MudGrid>
+        <StaffOverview />
     }
 </Loadable>
 
 @code {
-    private IReadOnlyList<AppointmentRow> _today = [];
-    private IReadOnlyList<StaffSessionView> _sessions = [];
-    private IReadOnlyList<DayCount> _activity = [];
-    private IReadOnlyList<DoctorReviewItem> _waiting = [];
-    private StatisticsView? _totals;
-    private DoctorVerificationStatus? _doctorStatus;
     private string _firstName = "";
 
     private DateTime Now => ClinicTime.LocalDateTime(Clock.GetUtcNow());
-    private DateOnly Today => DateOnly.FromDateTime(Now);
 
     private string Greeting
     {
@@ -74,7 +37,7 @@
         {
             var hello = Text[Now.Hour < 12 ? "Good morning" : "Good evening"].Value;
             if (_firstName.Length == 0) return hello;
-            var title = User.IsInRole("Doctor") ? $"{Text["Dr."]} " : "";
+            var title = User.IsInRole(Roles.Doctor) ? $"{Text["Dr."]} " : "";
             return $"{hello}{Text[","]} {title}{_firstName}";
         }
     }
@@ -82,24 +45,8 @@
     private string Subtitle =>
         $"{Now.ToString("dddd, d MMMM yyyy", CultureInfo.CurrentUICulture)} · {Text["Your clinic activity today"]}";
 
-    private StaffSessionView? NextSession => _sessions.FirstOrDefault(s =>
-        s.Status == WorkingSessionStatus.Scheduled && s.End > TimeOnly.FromDateTime(Now));
+    // The overviews below refresh themselves; the greeting does not change.
+    protected override bool RefreshesLive => false;
 
-    protected override async Task LoadAsync()
-    {
-        _firstName = (await Scopes.UseAsync<IAccountService, AccountProfile>(s => s.GetProfileAsync(User))).FirstName;
-        _activity = await Statistics.DailyAsync(User, Today.AddDays(-6), Today, default);
-        if (User.IsInRole("Admin"))
-        {
-            _totals = await Statistics.GetAsync(User, Today, Today, default);
-            _waiting = (await Approval.GetReviewQueueAsync(User, default))
-                .Where(d => d.Status == DoctorVerificationStatus.Pending).ToList();
-            return;
-        }
-        if (User.IsInRole("Doctor")) _doctorStatus = (await Profile.OwnProfileAsync(User, default)).Status;
-        _today = await Board.ForDayAsync(User, Today, default);
-        _sessions = await Board.SessionsAsync(User, Today, default);
-    }
-
-    private string Count(AppointmentStatus status) => _today.Count(a => a.Status == status).ToString();
+    protected override async Task LoadAsync() => _firstName = (await Scopes.ProfileAsync(User)).FirstName;
 }

@@ -1,3 +1,6 @@
+using Clinova.Application.DTOs;
+using Clinova.Domain.Entities;
+
 namespace Clinova.Application.Common;
 
 // Uploaded files are identified by their content, never by the client's name or type.
@@ -26,6 +29,13 @@ internal static class ImageAndDocumentFiles
     }
 
     public static bool IsPdf(MemoryStream file) => file.GetBuffer().AsSpan(0, (int)file.Length).StartsWith("%PDF-"u8);
+
+    // Verification documents may be a PDF or a picture.
+    public static string DocumentExtension(MemoryStream file) => IsPdf(file) ? ".pdf" :
+        ImageExtension(file) ?? throw new ArgumentException("Only PDF, PNG and JPEG documents are accepted.");
+
+    public static ReviewDocument ToReviewDocument(DoctorVerificationDocument document) =>
+        new(document.Id, document.DocumentType, document.UploadedAt, ContentType(document.FileUrl));
 
     public static string ContentType(string reference) => Path.GetExtension(reference) switch
     {

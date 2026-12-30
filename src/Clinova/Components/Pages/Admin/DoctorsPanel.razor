@@ -3,15 +3,31 @@
 @inject DoctorApprovalService Approval
 @inject IDialogService Dialog
 
-<MudTextField Value="_name" ValueChanged="(string value) => SearchAsync(value)" Label="@L["Search by name"]" />
+<div class="toolbar">
+    <MudTextField Variant="Variant.Outlined" Margin="Margin.Dense" Value="_name" ValueChanged="(string value) => SearchAsync(value)" Label="@L["Search by name"]"
+                  Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" />
+</div>
 
-<Loadable Loading="Loading" Error="@Error" Empty="_doctors.Count == 0">
-    <MudTable Items="_doctors" Dense="true" Hover="true">
+<Loadable Loading="Loading" Error="@Error" Empty="_doctors.Count == 0" EmptyIcon="@Icons.Material.Outlined.MedicalServices">
+    <MudTable Items="_doctors" Hover="true" Elevation="0" Breakpoint="Breakpoint.Sm">
+        <HeaderContent>
+            <MudTh>@L["Name"]</MudTh>
+            <MudTh>@L["Specialty"]</MudTh>
+            <MudTh>@L["Clinic"]</MudTh>
+            <MudTh>@L["Fee"]</MudTh>
+            <MudTh />
+        </HeaderContent>
         <RowTemplate>
-            <MudTd>@context.Name</MudTd>
-            <MudTd>@context.Specialty</MudTd>
-            <MudTd>@context.Clinic</MudTd>
-            <MudTd><MudButton Size="Size.Small" OnClick="() => TransferAsync(context.Id)">@L["Change clinic"]</MudButton></MudTd>
+            <MudTd DataLabel="@L["Name"]"><PersonCell Name="@context.Name" Detail="@context.Qualifications" Photo="@Photos.DoctorForAdmin(context.Id)" /></MudTd>
+            <MudTd DataLabel="@L["Specialty"]"><Pill Text="@context.Specialty" Tone="PillTone.Info" /></MudTd>
+            <MudTd DataLabel="@L["Clinic"]">@context.Clinic</MudTd>
+            <MudTd DataLabel="@L["Fee"]"><span class="nowrap">@L.Money(context.ConsultationFee)</span></MudTd>
+            <MudTd>
+                <div class="row-actions">
+                    <MudButton Size="Size.Small" Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.SwapHoriz"
+                               OnClick="() => TransferAsync(context.Id)">@L["Change clinic"]</MudButton>
+                </div>
+            </MudTd>
         </RowTemplate>
     </MudTable>
 </Loadable>

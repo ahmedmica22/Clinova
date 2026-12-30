@@ -3,7 +3,8 @@
 @attribute [ExcludeFromInteractiveRouting]
 
 <PageTitle>@L["Page not found"]</PageTitle>
-<MudPaper Class="pa-6">
+<MudPaper Class="pa-6 empty-state">
+    <MudIcon Icon="@Icons.Material.Outlined.ErrorOutline" />
     <MudText Typo="Typo.h5" HtmlTag="h1" GutterBottom="true">@L["Page not found"]</MudText>
-    <MudLink Href="/">@L["Dashboard"]</MudLink>
+    <MudButton Variant="Variant.Filled" Color="Color.Primary" Href="/">@L["Dashboard"]</MudButton>
 </MudPaper>

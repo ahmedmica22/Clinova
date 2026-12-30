@@ -10,6 +10,7 @@ public static class ApplicationRegistration
         services.AddScoped<DoctorSearchService>();
         services.AddScoped<DoctorProfileService>();
         services.AddScoped<DoctorFileService>();
+        services.AddScoped<ProfilePhotoService>();
         services.AddScoped<DoctorApprovalService>();
         services.AddScoped<ClinicSetupService>();
         services.AddScoped<StaffService>();

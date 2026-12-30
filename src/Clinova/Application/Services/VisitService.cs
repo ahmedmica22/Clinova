@@ -13,7 +13,7 @@ namespace Clinova.Application.Services;
 public sealed class VisitService(IClinovaDbContextFactory factory, LiveAnnouncer live, TimeProvider clock)
 {
     public Task<BookingView> CheckInAsync(ClaimsPrincipal actor, int id, CancellationToken ct) =>
-        ChangeAsync(actor, id, doctorOnly: false, "AppointmentCheckedIn", (_, appointment, session) =>
+        ChangeAsync(actor, id, AppointmentAccess.Staff, "AppointmentCheckedIn", (_, appointment, session) =>
         {
             EnsureSessionIsToday(session);
             appointment.CheckIn(clock.GetUtcNow());
@@ -21,7 +21,7 @@ public sealed class VisitService(IClinovaDbContextFactory factory, LiveAnnouncer
         }, ct);
 
     public Task<BookingView> StartAsync(ClaimsPrincipal actor, int id, CancellationToken ct) =>
-        ChangeAsync(actor, id, doctorOnly: true, "ConsultationStarted", async (db, appointment, session) =>
+        ChangeAsync(actor, id, AppointmentAccess.Doctor, "ConsultationStarted", async (db, appointment, session) =>
         {
             EnsureSessionIsToday(session);
             await EnsureIsNextAsync(db, appointment, session, ct);
@@ -30,7 +30,7 @@ public sealed class VisitService(IClinovaDbContextFactory factory, LiveAnnouncer
         }, ct);
 
     public Task<BookingView> CompleteAsync(ClaimsPrincipal actor, int id, CancellationToken ct) =>
-        ChangeAsync(actor, id, doctorOnly: true, "AppointmentCompleted", async (db, appointment, _) =>
+        ChangeAsync(actor, id, AppointmentAccess.Doctor, "AppointmentCompleted", async (db, appointment, _) =>
         {
             var record = await db.MedicalRecords.SingleOrDefaultAsync(r => r.AppointmentId == id, ct)
                 ?? throw new InvalidOperationException("A medical record is required before completion.");
@@ -38,7 +38,7 @@ public sealed class VisitService(IClinovaDbContextFactory factory, LiveAnnouncer
         }, ct);
 
     public Task<BookingView> MarkNoShowAsync(ClaimsPrincipal actor, int id, CancellationToken ct) =>
-        ChangeAsync(actor, id, doctorOnly: false, "AppointmentNoShow", async (db, appointment, session) =>
+        ChangeAsync(actor, id, AppointmentAccess.Staff, "AppointmentNoShow", async (db, appointment, session) =>
         {
             await EnsureHasStartedAsync(db, appointment, session, ct);
             appointment.MarkNoShow();
@@ -49,7 +49,7 @@ public sealed class VisitService(IClinovaDbContextFactory factory, LiveAnnouncer
         await using var db = await factory.CreateAsync(ct);
         var session = await db.WorkingSessions.SingleOrDefaultAsync(s => s.Id == sessionId, ct)
             ?? throw new KeyNotFoundException();
-        if (!await BookingAccess.IsStaffForSessionAsync(db, actor, session, false, ct))
+        if (!await BookingAccess.IsStaffForSessionAsync(db, actor, session, AppointmentAccess.Staff, ct))
             throw new UnauthorizedAccessException();
         if (session.BookingType != BookingType.Queue) throw new InvalidOperationException("Not a queue session.");
         var entries = await db.Appointments.AsNoTracking()
@@ -63,7 +63,7 @@ public sealed class VisitService(IClinovaDbContextFactory factory, LiveAnnouncer
     {
         await using var db = await factory.CreateAsync(ct);
         var (appointment, session, patient) =
-            await BookingAccess.LoadAuthorizedAsync(db, actor, id, false, false, ct);
+            await BookingAccess.LoadAuthorizedAsync(db, actor, id, AppointmentAccess.PatientOrStaff, ct);
         if (!patient) throw new UnauthorizedAccessException();
         if (appointment.QueueNumber is not int number) throw new InvalidOperationException("Not a queue booking.");
         var ahead = await db.Appointments.CountAsync(a => a.WorkingSessionId == session.Id &&
@@ -83,13 +83,14 @@ public sealed class VisitService(IClinovaDbContextFactory factory, LiveAnnouncer
     }
 
     // Every staff action on a visit: authorize, apply the change, audit and commit together.
-    private async Task<BookingView> ChangeAsync(ClaimsPrincipal actor, int id, bool doctorOnly, string auditAction,
+    private async Task<BookingView> ChangeAsync(ClaimsPrincipal actor, int id, AppointmentAccess access,
+        string auditAction,
         Func<IClinovaDbContext, Appointment, WorkingSession, Task> change, CancellationToken ct)
     {
         await using var db = await factory.CreateAsync(ct);
         await using var tx = await db.BeginSchedulingAsync(ct);
         var (appointment, session, _) =
-            await BookingAccess.LoadAuthorizedAsync(db, actor, id, true, doctorOnly, ct);
+            await BookingAccess.LoadAuthorizedAsync(db, actor, id, access, ct);
         await change(db, appointment, session);
         var userId = await db.RequireUserAsync(actor, ct);
         db.Audit(userId, auditAction, nameof(Appointment), appointment.Id, clock.GetUtcNow());

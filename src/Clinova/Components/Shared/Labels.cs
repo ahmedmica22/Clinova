@@ -1,8 +1,8 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
+using Clinova.Domain;
 using Clinova.Domain.Enums;
 using Microsoft.Extensions.Localization;
-using MudBlazor;
 
 namespace Clinova.Components.Shared;
 
@@ -23,16 +23,24 @@ public static partial class Labels
 
     public static string Date(DateOnly date) => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
-    public static string Time(TimeOnly time) => time.ToString("HH:mm", CultureInfo.InvariantCulture);
+    // Twelve-hour clock with AM/PM in the screen's language; the non-breaking space keeps them together.
+    public static string Time(TimeOnly time) => time.ToString("h:mm\u00a0tt", CultureInfo.CurrentCulture);
 
-    public static Color ColorOf(AppointmentStatus status) => status switch
+    // A stored instant as the clinic's own date and time.
+    public static string Moment(DateTimeOffset instant)
     {
-        AppointmentStatus.Confirmed => Color.Info,
-        AppointmentStatus.CheckedIn => Color.Warning,
-        AppointmentStatus.InConsultation => Color.Primary,
-        AppointmentStatus.Completed => Color.Success,
-        AppointmentStatus.Cancelled => Color.Default,
-        _ => Color.Error
+        var local = ClinicTime.LocalDateTime(instant);
+        return $"{Date(DateOnly.FromDateTime(local))} {Time(TimeOnly.FromDateTime(local))}";
+    }
+
+    public static PillTone ToneOf(AppointmentStatus status) => status switch
+    {
+        AppointmentStatus.Confirmed => PillTone.Info,
+        AppointmentStatus.CheckedIn => PillTone.Warning,
+        AppointmentStatus.InConsultation => PillTone.Primary,
+        AppointmentStatus.Completed => PillTone.Success,
+        AppointmentStatus.Cancelled => PillTone.Neutral,
+        _ => PillTone.Danger
     };
 
     [GeneratedRegex("(?<!^)(?=[A-Z])")]

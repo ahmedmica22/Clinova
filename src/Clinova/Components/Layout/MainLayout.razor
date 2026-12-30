@@ -1,5 +1,6 @@
 @inherits LayoutComponentBase
 @inject NavigationManager Navigation
+@inject IJSRuntime Js
 
 <MudThemeProvider Theme="ClinovaTheme.Theme" @bind-IsDarkMode="_dark" />
 <MudPopoverProvider />
@@ -22,17 +23,20 @@
             </AuthorizeView>
             <LanguageSwitch />
             <MudIconButton Icon="@(_dark ? Icons.Material.Filled.LightMode : Icons.Material.Filled.DarkMode)"
-                           Color="Color.Inherit" aria-label="@L["Toggle dark mode"]" OnClick="() => _dark = !_dark" />
+                           Color="Color.Inherit" aria-label="@L["Toggle dark mode"]" OnClick="ToggleDarkModeAsync" />
         </MudAppBar>
         <MudDrawer @bind-Open="_open" Elevation="0" Class="app-drawer">
             <div class="brand">
+                <img class="brand-icon" src="clinova-icon.svg" alt="" />
                 <div class="brand-name">Clinova</div>
                 <div class="brand-sub">@L["Management workspace"]</div>
             </div>
             <AuthorizeView>
                 <div class="nav-role">@L[RoleOf(context.User)]</div>
             </AuthorizeView>
-            <NavMenu />
+            <div class="drawer-navigation">
+                <NavMenu />
+            </div>
             <AuthorizeView>
                 <SidebarUser />
             </AuthorizeView>
@@ -52,9 +56,27 @@
     private bool _dark;
     private bool _open = true;
 
+    [CascadingParameter(Name = "DarkMode")]
+    private bool SavedDarkMode { get; set; }
+
+    protected override void OnInitialized() => _dark = SavedDarkMode;
+
+    private async Task ToggleDarkModeAsync()
+    {
+        _dark = !_dark;
+        try
+        {
+            await Js.InvokeVoidAsync("clinovaTheme.save", _dark);
+        }
+        catch (JSDisconnectedException)
+        {
+            // The page is closing, so there is nowhere left to save the choice.
+        }
+    }
+
     // A new page replays the entrance animation.
     private string PagePath => new Uri(Navigation.Uri).AbsolutePath;
 
     private static string RoleOf(ClaimsPrincipal user) =>
-        user.IsInRole("Admin") ? "Admin" : user.IsInRole("Doctor") ? "Doctor" : "Receptionist";
+        user.IsInRole(Roles.Admin) ? Roles.Admin : user.IsInRole(Roles.Doctor) ? Roles.Doctor : Roles.Receptionist;
 }

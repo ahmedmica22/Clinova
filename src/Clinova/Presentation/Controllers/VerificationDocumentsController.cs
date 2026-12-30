@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Clinova.Presentation.Controllers;
 
-// Protected download; the service decides who may read each document.
+// Protected documents, shown in the browser; the service decides who may read each one.
 [ApiController]
 [Route("api/catalog/documents")]
 [Authorize(Policy = "Management")]
@@ -17,6 +17,7 @@ public sealed class VerificationDocumentsController(DoctorFileService files) : C
         var (content, type) = await files.OpenDocumentAsync(User, id, ct);
         Response.Headers.CacheControl = "no-store";
         var extension = type switch { "application/pdf" => ".pdf", "image/png" => ".png", _ => ".jpg" };
-        return File(content, type, "verification" + extension);
+        Response.Headers.ContentDisposition = "inline; filename=verification" + extension;
+        return File(content, type);
     }
 }

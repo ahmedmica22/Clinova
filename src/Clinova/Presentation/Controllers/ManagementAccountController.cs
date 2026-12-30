@@ -22,7 +22,7 @@ public sealed class ManagementAccountController(
         if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
             return Redirect("/account/login?failed=true");
         if (!await signIn.SignInManagementAsync(email, password)) return Redirect("/account/login?failed=true");
-        return LocalRedirect("/");
+        return LocalRedirect(await signIn.IsDoctorAwaitingApprovalAsync(email) ? "/doctor/verification-status" : "/");
     }
 
     [HttpGet("~/api/catalog/antiforgery")]

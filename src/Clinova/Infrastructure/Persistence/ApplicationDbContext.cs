@@ -15,6 +15,7 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
     public IQueryable<UserAccount> UserAccounts => Users.Select(u => new UserAccount
     {
         Id = u.Id, FirstName = u.FirstName, LastName = u.LastName, Email = u.Email,
+        Name = u.FirstName + " " + u.LastName,
         IsActive = u.IsActive, ProfileImageReference = u.ProfileImageUrl
     });
 
@@ -66,8 +67,6 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
     public DbSet<Review> Reviews => Set<Review>();
     public DbSet<Notification> Notifications => Set<Notification>();
     public DbSet<DeviceToken> DeviceTokens => Set<DeviceToken>();
-    public DbSet<Conversation> Conversations => Set<Conversation>();
-    public DbSet<ChatMessage> ChatMessages => Set<ChatMessage>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
 
     protected override void OnModelCreating(ModelBuilder builder)

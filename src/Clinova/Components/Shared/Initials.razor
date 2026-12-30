@@ -1,7 +1,15 @@
-<span class="avatar" aria-hidden="true">@Letters</span>
+<span class="avatar" aria-hidden="true">
+    @Letters
+    @if (Photo is not null)
+    {
+        @* A background, unlike an image element, shows nothing when the person has no picture. *@
+        <span class="avatar-photo" style="background-image: url('@Photo')"></span>
+    }
+</span>
 
 @code {
     [Parameter, EditorRequired] public string Name { get; set; } = "";
+    [Parameter] public string? Photo { get; set; }
 
     // The first letters of the first and last words, such as "SM" for Sara Mansour.
     private string Letters

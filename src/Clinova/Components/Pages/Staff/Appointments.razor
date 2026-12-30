@@ -1,5 +1,5 @@
 @page "/appointments"
-@attribute [Authorize(Roles = "Doctor,Receptionist")]
+@attribute [Authorize(Roles = Roles.Staff)]
 @inherits PageBase
 @inject AppointmentBoardService Board
 @inject VisitService Visits
@@ -9,69 +9,77 @@
 @inject IDialogService Dialog
 @inject TimeProvider Clock
 
-<PageHeading Title="Appointments">
-    <DayPicker Value="_date" ValueChanged="ChangeDateAsync" />
-    <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="BookAsync">@L["Book appointment"]</MudButton>
+<PageHeading Title="Appointments" Subtitle="@L[_all ? "Bookings across all days." : "The bookings and sessions of one day."]">
+    <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="ToggleAllAsync">
+        @L[_all ? "View one day" : "View all days"]
+    </MudButton>
+    @if (!_all)
+    {
+        <DayPicker Value="_date" ValueChanged="ChangeDateAsync" />
+    }
+    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add"
+               OnClick="BookAsync">@L["Book appointment"]</MudButton>
 </PageHeading>
 
 <Loadable Loading="Loading" Error="@Error">
-    <SessionStrip Sessions="_sessions" CanClose="IsDoctor" OnClose="CloseAsync" />
-    <Loadable Empty="_rows.Count == 0" EmptyText="No appointments on this day.">
-        <MudTable Items="_rows" Dense="true" Hover="true" Breakpoint="Breakpoint.Sm">
-            <HeaderContent>
-                <MudTh>@L["Time"]</MudTh>
-                <MudTh>@L["Patient"]</MudTh>
-                <MudTh>@L["Doctor"]</MudTh>
-                <MudTh>@L["Status"]</MudTh>
-                <MudTh>@L["Fee"]</MudTh>
-                <MudTh />
-            </HeaderContent>
-            <RowTemplate>
-                <MudTd DataLabel="@L["Time"]">
-                    @Labels.Time(context.Start)
-                    @if (context.QueueNumber is { } number)
-                    {
-                        <MudText Typo="Typo.caption" Class="d-block">@L["Queue number"] @number</MudText>
-                    }
-                </MudTd>
-                <MudTd DataLabel="@L["Patient"]">
-                    @context.Patient
-                    @if (context.Type == AppointmentType.FollowUp)
-                    {
-                        <MudText Typo="Typo.caption" Class="d-block">@L["Follow up"]</MudText>
-                    }
-                </MudTd>
-                <MudTd DataLabel="@L["Doctor"]">@context.Doctor</MudTd>
-                <MudTd DataLabel="@L["Status"]"><StatusChip Status="context.Status" /></MudTd>
-                <MudTd DataLabel="@L["Fee"]">
-                    @L.Money(context.Fee)
-                    <PaymentChip Paid="context.Paid" Simulated="context.Simulated" />
-                </MudTd>
-                <MudTd>
-                    <AppointmentActions Row="context" IsDoctor="IsDoctor" OnAction="HandleAsync" />
-                </MudTd>
-            </RowTemplate>
-        </MudTable>
-    </Loadable>
+    @if (!_all)
+    {
+        <SessionStrip Sessions="_sessions" CanClose="IsDoctor" OnClose="CloseAsync" />
+    }
+    <DataCard Title="Appointments">
+        <Loadable Empty="_rows.Count == 0" EmptyText="No appointments to show."
+                  EmptyIcon="@Icons.Material.Outlined.EventBusy">
+            <AppointmentTable Rows="_rows" ShowDate="_all" IsDoctor="IsDoctor" OnAction="HandleAsync" />
+        </Loadable>
+        @if (_all && _total > PageSize)
+        {
+            <Pager Page="_page" HasNext="_page * PageSize < _total" Total="_total" OnPage="ShowPageAsync" />
+        }
+    </DataCard>
 </Loadable>
 
 @code {
     private DateOnly _date;
+    [SupplyParameterFromQuery] public bool All { get; set; }
+    private const int PageSize = 50;
+    private bool _all;
+    private int _page = 1;
+    private int _total;
     private IReadOnlyList<AppointmentRow> _rows = [];
     private IReadOnlyList<StaffSessionView> _sessions = [];
 
-    private bool IsDoctor => User.IsInRole("Doctor");
+    private bool IsDoctor => User.IsInRole(Roles.Doctor);
 
     protected override Task OnInitializedAsync()
     {
         _date = ClinicTime.DateOf(Clock.GetUtcNow());
+        _all = All;
         return base.OnInitializedAsync();
     }
 
     protected override async Task LoadAsync()
     {
+        if (_all)
+        {
+            _total = await Board.CountAllAsync(User, default);
+            _rows = await Board.AllPageAsync(User, _page - 1, PageSize, default);
+            return;
+        }
         _rows = await Board.ForDayAsync(User, _date, default);
         _sessions = await Board.SessionsAsync(User, _date, default);
+    }
+
+    private Task ToggleAllAsync()
+    {
+        _all = !_all;
+        _page = 1;
+        return ReloadAsync();
+    }
+
+    private Task ShowPageAsync(int page)
+    {
+        _page = page;
+        return ReloadAsync();
     }
 
     private Task ChangeDateAsync(DateOnly date)

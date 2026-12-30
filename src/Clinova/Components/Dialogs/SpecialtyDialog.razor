@@ -1,6 +1,6 @@
 <FormDialog CanSave="!string.IsNullOrWhiteSpace(_name)" Result="() => new SpecialtyEntry(_name, _description, _active)">
-    <MudTextField @bind-Value="_name" Label="@L["Name"]" Immediate="true" />
-    <MudTextField @bind-Value="_description" Label="@L["Description"]" Lines="2" />
+    <MudTextField Variant="Variant.Outlined" Margin="Margin.Dense" @bind-Value="_name" Label="@L["Name"]" Immediate="true" />
+    <MudTextField Variant="Variant.Outlined" Margin="Margin.Dense" @bind-Value="_description" Label="@L["Description"]" Lines="2" />
     <MudSwitch T="bool" @bind-Value="_active" Label="@L["Active"]" Color="Color.Primary" />
 </FormDialog>
 

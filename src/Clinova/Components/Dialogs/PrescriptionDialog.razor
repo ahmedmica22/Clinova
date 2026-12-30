@@ -1,13 +1,15 @@
 <FormDialog CanSave="CanSave" Result="Build">
-    <MudTextField @bind-Value="_general" Label="@L["General instructions"]" Lines="2" />
+    <MudTextField Variant="Variant.Outlined" Margin="Margin.Dense" @bind-Value="_general" Label="@L["General instructions"]" Lines="2" />
     @foreach (var item in _items)
     {
         <MudPaper Class="pa-3" Outlined="true">
-            <MudTextField @bind-Value="item.Medication" Label="@L["Medication"]" Immediate="true" />
-            <MudTextField @bind-Value="item.Dosage" Label="@L["Dosage"]" Immediate="true" />
-            <MudTextField @bind-Value="item.Frequency" Label="@L["Frequency"]" Immediate="true" />
-            <MudTextField @bind-Value="item.Duration" Label="@L["Duration"]" Immediate="true" />
-            <MudTextField @bind-Value="item.Instructions" Label="@L["Instructions"]" />
+            <div class="form-grid">
+            <MudTextField Variant="Variant.Outlined" Margin="Margin.Dense" @bind-Value="item.Medication" Label="@L["Medication"]" Immediate="true" />
+            <MudTextField Variant="Variant.Outlined" Margin="Margin.Dense" @bind-Value="item.Dosage" Label="@L["Dosage"]" Immediate="true" />
+            <MudTextField Variant="Variant.Outlined" Margin="Margin.Dense" @bind-Value="item.Frequency" Label="@L["Frequency"]" Immediate="true" />
+            <MudTextField Variant="Variant.Outlined" Margin="Margin.Dense" @bind-Value="item.Duration" Label="@L["Duration"]" Immediate="true" />
+            <MudTextField Variant="Variant.Outlined" Margin="Margin.Dense" @bind-Value="item.Instructions" Label="@L["Instructions"]" />
+            </div>
             @if (_items.Count > 1)
             {
                 <MudButton Size="Size.Small" Color="Color.Error" OnClick="() => _items.Remove(item)">@L["Remove"]</MudButton>

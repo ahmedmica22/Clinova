@@ -48,12 +48,12 @@ internal static class BookingReservation
         var own = await db.Patients.Where(p => p.UserId == userId).Select(p => (int?)p.Id).SingleOrDefaultAsync(ct);
         if (own is not null)
         {
-            await db.RequireRoleAsync(actor, "Patient", ct);
+            await db.RequireRoleAsync(actor, Roles.Patient, ct);
             if (patientId is not null && patientId != own) throw new UnauthorizedAccessException();
             return own.Value;
         }
         if (patientId is null) throw new ArgumentException("A patient is required for staff bookings.");
-        if (!await BookingAccess.IsStaffForSessionAsync(db, actor, session, false, ct))
+        if (!await BookingAccess.IsStaffForSessionAsync(db, actor, session, AppointmentAccess.Staff, ct))
             throw new UnauthorizedAccessException();
         if (!await db.Patients.AnyAsync(p => p.Id == patientId, ct)) throw new KeyNotFoundException();
         return patientId.Value;

@@ -1,3 +1,4 @@
+using Clinova.Application.Common;
 using Clinova.Application.DTOs;
 using Clinova.Application.Services;
 using Clinova.Domain.Enums;
@@ -9,13 +10,12 @@ namespace Clinova.Presentation.Controllers;
 // The signed-in doctor's own profile and verification request.
 [ApiController]
 [Route("api/catalog/doctor")]
-[Authorize(Roles = "Doctor")]
+[Authorize(Roles = Roles.Doctor)]
 [AutoValidateAntiforgeryToken]
 [TypeFilter(typeof(ApiExceptionFilter))]
-public sealed class DoctorProfileController(DoctorProfileService profiles, DoctorFileService files) : ControllerBase
+public sealed class DoctorProfileController(
+    DoctorProfileService profiles, DoctorFileService files, ProfilePhotoService photos) : ControllerBase
 {
-    private const int MultipartOverhead = 65536;
-
     [HttpGet("review")]
     public Task<DoctorReviewItem> OwnReview(CancellationToken ct) => profiles.GetOwnReviewAsync(User, ct);
 
@@ -34,16 +34,16 @@ public sealed class DoctorProfileController(DoctorProfileService profiles, Docto
     }
 
     [HttpPost("photo")]
-    [RequestSizeLimit(2 * 1024 * 1024 + MultipartOverhead)]
+    [RequestSizeLimit(UploadLimits.Photo + UploadLimits.FormOverhead)]
     public async Task<IActionResult> UploadPhoto(IFormFile file, CancellationToken ct)
     {
         await using var stream = file.OpenReadStream();
-        await files.UploadPhotoAsync(User, stream, ct);
+        await photos.UploadAsync(User, stream, ct);
         return NoContent();
     }
 
     [HttpPost("documents")]
-    [RequestSizeLimit(5 * 1024 * 1024 + MultipartOverhead)]
+    [RequestSizeLimit(UploadLimits.Document + UploadLimits.FormOverhead)]
     public async Task<IActionResult> UploadDocument(
         [FromForm] VerificationDocumentType type, IFormFile file, CancellationToken ct)
     {

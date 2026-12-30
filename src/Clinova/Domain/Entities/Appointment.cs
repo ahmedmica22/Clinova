@@ -11,6 +11,10 @@ public sealed class Appointment
     public static readonly AppointmentStatus[] ReleasedStatuses =
         [AppointmentStatus.Cancelled, AppointmentStatus.NoShow];
 
+    // Statuses of a visit that is still to come or under way.
+    public static readonly AppointmentStatus[] ActiveStatuses =
+        [AppointmentStatus.Confirmed, AppointmentStatus.CheckedIn, AppointmentStatus.InConsultation];
+
     public void EnsureCanBePaid()
     {
         if (ReleasedStatuses.Contains(Status))

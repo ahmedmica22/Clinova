@@ -17,7 +17,7 @@ public sealed class ReviewService(IClinovaDbContextFactory factory, TimeProvider
         CancellationToken ct)
     {
         await using var db = await factory.CreateAsync(ct);
-        var userId = await db.RequireRoleAsync(actor, "Patient", ct);
+        var userId = await db.RequireRoleAsync(actor, Roles.Patient, ct);
         // Another patient's appointment looks the same as a missing one.
         var appointment = await (from a in db.Appointments
             join p in db.Patients on a.PatientId equals p.Id
@@ -36,7 +36,7 @@ public sealed class ReviewService(IClinovaDbContextFactory factory, TimeProvider
     public async Task<PageResult<PublicReviewView>> OwnAsync(ClaimsPrincipal actor, CancellationToken ct)
     {
         await using var db = await factory.CreateAsync(ct);
-        var userId = await db.RequireRoleAsync(actor, "Doctor", ct);
+        var userId = await db.RequireRoleAsync(actor, Roles.Doctor, ct);
         var doctorId = await db.Doctors.Where(d => d.UserId == userId &&
                 d.VerificationStatus == DoctorVerificationStatus.Approved)
             .Select(d => (int?)d.Id).SingleOrDefaultAsync(ct);
@@ -45,7 +45,7 @@ public sealed class ReviewService(IClinovaDbContextFactory factory, TimeProvider
 
     public async Task<PageResult<PublicReviewView>> ForDoctorAsync(int doctorId, int page, CancellationToken ct)
     {
-        if (page is < 1 or > 100000) throw new ArgumentException("Invalid page.");
+        Paging.RequireValidPage(page);
         await using var db = await factory.CreateAsync(ct);
         if (!await db.Doctors.AnyAsync(d => d.Id == doctorId &&
             d.VerificationStatus == DoctorVerificationStatus.Approved, ct)) throw new KeyNotFoundException();

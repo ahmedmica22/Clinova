@@ -15,7 +15,7 @@ public sealed class NotificationService(IClinovaDbContextFactory factory, TimePr
 
     public async Task<NotificationPage> ListAsync(ClaimsPrincipal actor, int page, CancellationToken ct)
     {
-        if (page is < 1 or > 100000) throw new ArgumentException("Invalid page.");
+        Paging.RequireValidPage(page);
         await using var db = await factory.CreateAsync(ct);
         var mine = Visible(db, await db.RequireUserAsync(actor, ct)).AsNoTracking();
         var total = await mine.CountAsync(ct);

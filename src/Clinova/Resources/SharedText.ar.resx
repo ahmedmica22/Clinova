@@ -141,6 +141,12 @@
   <data name="Previous versions" xml:space="preserve"><value>النسخ السابقة</value></data>
   <data name="Professional details" xml:space="preserve"><value>البيانات المهنية</value></data>
   <data name="Profile photo" xml:space="preserve"><value>الصورة الشخصية</value></data>
+  <data name="Choose a photo (PNG or JPEG, up to 2 MB)" xml:space="preserve"><value>اختر صورة (PNG أو JPEG، بحد أقصى 2 ميجابايت)</value></data>
+  <data name="Close" xml:space="preserve"><value>إغلاق</value></data>
+  <data name="Documents" xml:space="preserve"><value>المستندات</value></data>
+  <data name="View details" xml:space="preserve"><value>عرض التفاصيل</value></data>
+  <data name="Open in a new tab" xml:space="preserve"><value>فتح في تبويب جديد</value></data>
+  <data name="Follow-up valid days" xml:space="preserve"><value>مدة صلاحية المتابعة بالأيام</value></data>
   <data name="Qualifications" xml:space="preserve"><value>المؤهلات</value></data>
   <data name="Queue capacity" xml:space="preserve"><value>سعة الطابور</value></data>
   <data name="Queue number" xml:space="preserve"><value>رقم الدور</value></data>
@@ -351,4 +357,37 @@
   <data name="," xml:space="preserve"><value>،</value></data>
   <data name="Your clinic activity today" xml:space="preserve"><value>نشاط عيادتك اليوم</value></data>
   <data name="Access your authorized staff workspace." xml:space="preserve"><value>ادخل إلى مساحة عمل العاملين المصرح لهم.</value></data>
+  <data name="Your name and password." xml:space="preserve"><value>اسمك وكلمة المرور.</value></data>
+  <data name="Profile" xml:space="preserve"><value>الملف الشخصي</value></data>
+  <data name="Manage clinics, opening hours and specialties." xml:space="preserve"><value>إدارة العيادات ومواعيد العمل والتخصصات.</value></data>
+  <data name="Not set" xml:space="preserve"><value>غير محدد</value></data>
+  <data name="Days open" xml:space="preserve"><value>أيام العمل</value></data>
+  <data name="Total" xml:space="preserve"><value>الإجمالي</value></data>
+  <data name="Hide reviews that break the rules." xml:space="preserve"><value>أخفِ التقييمات المخالفة للقواعد.</value></data>
+  <data name="Control accounts and move staff between clinics." xml:space="preserve"><value>تحكم في الحسابات وانقل العاملين بين العيادات.</value></data>
+  <data name="Check each doctor's documents before patients can book." xml:space="preserve"><value>راجع مستندات كل طبيب قبل أن يتمكن المرضى من الحجز.</value></data>
+  <data name="No documents uploaded." xml:space="preserve"><value>لم تُرفع أي مستندات.</value></data>
+  <data name="Nothing booked in the last 7 days." xml:space="preserve"><value>لا توجد حجوزات في آخر 7 أيام.</value></data>
+  <data name="Quick actions" xml:space="preserve"><value>إجراءات سريعة</value></data>
+  <data name="What patients see about you." xml:space="preserve"><value>ما يراه المرضى عنك.</value></data>
+  <data name="Weekly times, single sessions and time off." xml:space="preserve"><value>المواعيد الأسبوعية والجلسات المنفردة والإجازات.</value></data>
+  <data name="Request number" xml:space="preserve"><value>رقم الطلب</value></data>
+  <data name="Updates about bookings and your account." xml:space="preserve"><value>تحديثات الحجوزات وحسابك.</value></data>
+  <data name="Bookings and money for the chosen period." xml:space="preserve"><value>الحجوزات والمبالغ خلال الفترة المختارة.</value></data>
+  <data name="Directory" xml:space="preserve"><value>الدليل</value></data>
+  <data name="The bookings and sessions of one day." xml:space="preserve"><value>حجوزات وجلسات يوم واحد.</value></data>
+  <data name="Completed visits, newest first." xml:space="preserve"><value>الزيارات المكتملة، الأحدث أولاً.</value></data>
+  <data name="Loading" xml:space="preserve"><value>جارٍ التحميل</value></data>
+  <data name="Page" xml:space="preserve"><value>صفحة</value></data>
+  <data name="Medical syndicate card" xml:space="preserve"><value>كارنيه نقابة الأطباء</value></data>
+  <data name="MedicalSyndicateCard" xml:space="preserve"><value>كارنيه نقابة الأطباء</value></data>
+  <data name="PDF, PNG or JPEG, up to 5 MB per file." xml:space="preserve"><value>ملفات PDF أو PNG أو JPEG بحد أقصى 5 ميجابايت لكل ملف.</value></data>
+  <data name="Registration failed. Check your email, password and uploaded documents." xml:space="preserve"><value>تعذر التسجيل. راجع البريد وكلمة المرور والمستندات المرفوعة.</value></data>
+  <data name="All bookings across all days" xml:space="preserve"><value>كل الحجوزات لجميع الأيام</value></data>
+  <data name="Bookings across all days." xml:space="preserve"><value>الحجوزات لجميع الأيام.</value></data>
+  <data name="View one day" xml:space="preserve"><value>عرض يوم واحد</value></data>
+  <data name="View all days" xml:space="preserve"><value>عرض كل الأيام</value></data>
+  <data name="No appointments to show." xml:space="preserve"><value>لا توجد مواعيد للعرض.</value></data>
+  <data name="Your doctor account" xml:space="preserve"><value>حساب الطبيب</value></data>
+  <data name="Your documents are waiting for administrator approval." xml:space="preserve"><value>مستنداتك في انتظار موافقة الإدارة.</value></data>
 </root>

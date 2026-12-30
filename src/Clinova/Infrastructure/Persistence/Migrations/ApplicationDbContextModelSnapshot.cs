@@ -13,16 +13,11 @@ namespace Clinova.Infrastructure.Persistence.Migrations;
 [DbContext(typeof(ApplicationDbContext))]
 partial class ApplicationDbContextModelSnapshot : ModelSnapshot
 {
-    // If you encounter a merge conflict in the line below, it means you need to
-    // discard one of the migration branches and recreate its migrations on top of
-    // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261229213226_IncludeCompletedInActiveSlotIndex";
-
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
 #pragma warning disable 612, 618
         modelBuilder
-            .HasAnnotation("ProductVersion", "11.0.1")
+            .HasAnnotation("ProductVersion", "10.0.16")
             .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
         SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -195,34 +190,6 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("AuditLogs");
             });
 
-        modelBuilder.Entity("Clinova.Domain.Entities.ChatMessage", b =>
-            {
-                var id = b.Property<int>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("int");
-
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
-
-                b.Property<string>("Content")
-                    .IsRequired()
-                    .HasColumnType("nvarchar(max)");
-
-                b.Property<int>("ConversationId")
-                    .HasColumnType("int");
-
-                b.Property<DateTimeOffset>("CreatedAt")
-                    .HasColumnType("datetimeoffset");
-
-                b.Property<int>("SenderType")
-                    .HasColumnType("int");
-
-                b.HasKey("Id");
-
-                b.HasIndex("ConversationId", "CreatedAt");
-
-                b.ToTable("ChatMessages");
-            });
-
         modelBuilder.Entity("Clinova.Domain.Entities.Clinic", b =>
             {
                 var id = b.Property<int>("Id")
@@ -314,35 +281,6 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     {
                         t.HasCheckConstraint("CK_ClinicWorkingHour_1", "[ClosingTime] > [OpeningTime]");
                     });
-            });
-
-        modelBuilder.Entity("Clinova.Domain.Entities.Conversation", b =>
-            {
-                var id = b.Property<int>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("int");
-
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
-
-                b.Property<DateTimeOffset>("CreatedAt")
-                    .HasColumnType("datetimeoffset");
-
-                b.Property<int>("PatientId")
-                    .HasColumnType("int");
-
-                b.Property<string>("Title")
-                    .IsRequired()
-                    .HasMaxLength(450)
-                    .HasColumnType("nvarchar(450)");
-
-                b.Property<DateTimeOffset>("UpdatedAt")
-                    .HasColumnType("datetimeoffset");
-
-                b.HasKey("Id");
-
-                b.HasIndex("PatientId");
-
-                b.ToTable("Conversations");
             });
 
         modelBuilder.Entity("Clinova.Domain.Entities.DeviceToken", b =>
@@ -1426,29 +1364,11 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.NoAction);
             });
 
-        modelBuilder.Entity("Clinova.Domain.Entities.ChatMessage", b =>
-            {
-                b.HasOne("Clinova.Domain.Entities.Conversation", null)
-                    .WithMany()
-                    .HasForeignKey("ConversationId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
-            });
-
         modelBuilder.Entity("Clinova.Domain.Entities.ClinicWorkingHour", b =>
             {
                 b.HasOne("Clinova.Domain.Entities.Clinic", null)
                     .WithMany()
                     .HasForeignKey("ClinicId")
-                    .OnDelete(DeleteBehavior.NoAction)
-                    .IsRequired();
-            });
-
-        modelBuilder.Entity("Clinova.Domain.Entities.Conversation", b =>
-            {
-                b.HasOne("Clinova.Domain.Entities.Patient", null)
-                    .WithMany()
-                    .HasForeignKey("PatientId")
                     .OnDelete(DeleteBehavior.NoAction)
                     .IsRequired();
             });

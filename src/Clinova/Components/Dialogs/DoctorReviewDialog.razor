@@ -1,0 +1,84 @@
+@* A doctor's whole application. Closes with true to approve, false to reject. *@
+<MudDialog>
+    <DialogContent>
+        <div class="review">
+            <div class="review-head">
+                @if (Application.HasPhoto)
+                {
+                    <img class="avatar photo-preview" src="@Photos.DoctorForAdmin(Doctor.Id)" alt="" />
+                }
+                else
+                {
+                    <Initials Name="@Doctor.Name" />
+                }
+                <div>
+                    <div>@Application.Email</div>
+                    <div class="muted">@Application.Specialty</div>
+                </div>
+                <Pill Text="@L.Of(Doctor.Status)" Tone="@(IsPending ? PillTone.Warning : PillTone.Danger)" />
+            </div>
+
+            <div class="field-grid">
+                @foreach (var (label, value) in Facts)
+                {
+                    <FieldValue Label="@L[label]" Value="@value" />
+                }
+            </div>
+
+            <div class="field-label">@L["Verification documents"]</div>
+            @if (Doctor.Documents.Count == 0)
+            {
+                <div class="muted">@L["No documents uploaded."]</div>
+            }
+            @foreach (var document in Doctor.Documents)
+            {
+                var address = $"/api/catalog/documents/{document.Id}";
+                <figure class="review-document" @key="document.Id">
+                    <figcaption>
+                        <strong>@L.Of(document.Type)</strong>
+                        <span class="muted">@Labels.Date(ClinicTime.DateOf(document.UploadedAt))</span>
+                        <MudLink Href="@address" Target="_blank">@L["Open in a new tab"]</MudLink>
+                    </figcaption>
+                    @if (document.ContentType.StartsWith("image/"))
+                    {
+                        <img src="@address" alt="@L.Of(document.Type)" />
+                    }
+                    else
+                    {
+                        <iframe src="@address" title="@L.Of(document.Type)"></iframe>
+                    }
+                </figure>
+            }
+        </div>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="() => Dialog.Cancel()">@L["Close"]</MudButton>
+        @if (IsPending)
+        {
+            <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Filled.Close"
+                       OnClick="() => Dialog.Close(DialogResult.Ok(false))">@L["Reject"]</MudButton>
+            <MudButton Variant="Variant.Filled" Color="Color.Success" StartIcon="@Icons.Material.Filled.Check"
+                       OnClick="() => Dialog.Close(DialogResult.Ok(true))">@L["Approve"]</MudButton>
+        }
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] private IMudDialogInstance Dialog { get; set; } = default!;
+    [Parameter, EditorRequired] public DoctorApplication Application { get; set; } = default!;
+
+    private DoctorReviewItem Doctor => Application.Review;
+    private bool IsPending => Doctor.Status == DoctorVerificationStatus.Pending;
+
+    private IEnumerable<(string Label, string Value)> Facts =>
+    [
+        ("Qualifications", string.IsNullOrWhiteSpace(Doctor.Qualifications) ? L["Not set"] : Doctor.Qualifications),
+        ("Years of experience", Application.YearsOfExperience.ToString()),
+        ("Consultation fee", L.Money(Application.ConsultationFee)),
+        ("Follow up fee", L.Money(Application.FollowUpFee)),
+        ("Follow-up valid days", Application.FollowUpValidDays.ToString()),
+        ("Clinic", Application.Clinic ?? L["Not set"]),
+        ("Biography", string.IsNullOrWhiteSpace(Application.Biography) ? L["Not set"] : Application.Biography),
+        .. Doctor.Reason is { } reason ? new[] { ("Reason", reason) } : []
+    ];
+}

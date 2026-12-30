@@ -1,9 +1,9 @@
 <FormDialog CanSave="CanSave" Result="() => new StaffEntry(_first, _last, _email, _password, _clinic)">
-    <MudTextField @bind-Value="_first" Label="@L["First name"]" Immediate="true" />
-    <MudTextField @bind-Value="_last" Label="@L["Last name"]" Immediate="true" />
-    <MudTextField @bind-Value="_email" Label="@L["Email"]" InputType="InputType.Email" Immediate="true" />
-    <MudTextField @bind-Value="_password" Label="@L["Password"]" InputType="InputType.Password" Immediate="true" />
-    <MudSelect T="int" @bind-Value="_clinic" Label="@L["Clinic"]" ToStringFunc="ClinicName">
+    <MudTextField Variant="Variant.Outlined" Margin="Margin.Dense" @bind-Value="_first" Label="@L["First name"]" Immediate="true" />
+    <MudTextField Variant="Variant.Outlined" Margin="Margin.Dense" @bind-Value="_last" Label="@L["Last name"]" Immediate="true" />
+    <MudTextField Variant="Variant.Outlined" Margin="Margin.Dense" @bind-Value="_email" Label="@L["Email"]" InputType="InputType.Email" Immediate="true" />
+    <MudTextField Variant="Variant.Outlined" Margin="Margin.Dense" @bind-Value="_password" Label="@L["Password"]" InputType="InputType.Password" Immediate="true" />
+    <MudSelect Variant="Variant.Outlined" Margin="Margin.Dense" T="int" @bind-Value="_clinic" Label="@L["Clinic"]" ToStringFunc="ClinicName">
         @foreach (var clinic in Clinics)
         {
             <MudSelectItem T="int" Value="clinic.Id">@clinic.Name</MudSelectItem>

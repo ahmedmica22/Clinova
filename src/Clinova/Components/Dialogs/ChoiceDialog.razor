@@ -1,5 +1,5 @@
 <FormDialog CanSave="_selected > 0" Result="() => new Choice(_selected)">
-    <MudSelect T="int" @bind-Value="_selected" Label="@L[Label]" ToStringFunc="Name">
+    <MudSelect Variant="Variant.Outlined" Margin="Margin.Dense" T="int" @bind-Value="_selected" Label="@L[Label]" ToStringFunc="Name">
         @foreach (var option in Options)
         {
             <MudSelectItem T="int" Value="option.Id">@option.Name</MudSelectItem>

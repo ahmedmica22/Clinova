@@ -1,3 +1,4 @@
+using Clinova.Application.Common;
 using System.Text;
 using Clinova.Infrastructure.Identity;
 using Microsoft.AspNetCore.Authentication;
@@ -8,7 +9,7 @@ using Microsoft.IdentityModel.Tokens;
 
 namespace Clinova.Extensions;
 
-// Cookies for the management web app, JWT bearer for the patient API and hub.
+// Cookies for the management web app, JWT bearer for the patient API.
 public static class AuthenticationRegistration
 {
     public static IServiceCollection AddClinovaAuthentication(this IServiceCollection services,
@@ -19,9 +20,9 @@ public static class AuthenticationRegistration
         services.Configure<SecurityStampValidatorOptions>(options => options.ValidationInterval = TimeSpan.Zero);
         services.AddAuthorization(options =>
         {
-            options.AddPolicy("Management", policy => policy.RequireRole("Doctor", "Receptionist", "Admin"));
+            options.AddPolicy("Management", policy => policy.RequireRole(Roles.Doctor, Roles.Receptionist, Roles.Admin));
             options.AddPolicy("PatientApi", policy => policy
-                .AddAuthenticationSchemes(JwtBearerDefaults.AuthenticationScheme).RequireRole("Patient"));
+                .AddAuthenticationSchemes(JwtBearerDefaults.AuthenticationScheme).RequireRole(Roles.Patient));
         });
         return services;
     }
@@ -46,8 +47,7 @@ public static class AuthenticationRegistration
         };
         options.Events = new JwtBearerEvents
         {
-            OnTokenValidated = RejectStaleTokenAsync,
-            OnMessageReceived = ReadHubTokenAsync
+            OnTokenValidated = RejectStaleTokenAsync
         };
     }
 
@@ -65,15 +65,6 @@ public static class AuthenticationRegistration
         var currentRoles = await users.GetRolesAsync(user);
         if (context.Principal!.FindAll("role").Any(claim => !currentRoles.Contains(claim.Value)))
             context.Fail("Account permissions have changed.");
-    }
-
-    // WebSocket clients cannot set headers, so the hub takes the token from the query string.
-    private static Task ReadHubTokenAsync(MessageReceivedContext context)
-    {
-        if (context.HttpContext.Request.Path.StartsWithSegments("/hubs") &&
-            context.Request.Query.TryGetValue("access_token", out var token))
-            context.Token = token;
-        return Task.CompletedTask;
     }
 
     private static void ConfigureCookie(CookieAuthenticationOptions options)

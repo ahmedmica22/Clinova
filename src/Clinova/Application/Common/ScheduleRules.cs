@@ -1,7 +1,5 @@
-using System.Security.Claims;
 using Clinova.Application.DTOs;
 using Clinova.Application.Interfaces;
-using Clinova.Domain.Entities;
 using Clinova.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 
@@ -18,13 +16,6 @@ internal static class ScheduleRules
             input.Type == BookingType.Queue && (input.Capacity is null or <= 0 || input.SlotMinutes is not null) ||
             !Enum.IsDefined(input.Type))
             throw new ArgumentException("Invalid schedule interval or booking mode.");
-    }
-
-    public static async Task<Doctor> OwnDoctorAsync(IClinovaDbContext db, ClaimsPrincipal actor, CancellationToken ct)
-    {
-        var userId = await db.RequireRoleAsync(actor, "Doctor", ct);
-        return await db.Doctors.SingleOrDefaultAsync(d => d.UserId == userId, ct)
-            ?? throw new UnauthorizedAccessException();
     }
 
     public static Task<bool> FitsClinicHoursAsync(IClinovaDbContext db, int clinicId, ScheduleInput input,

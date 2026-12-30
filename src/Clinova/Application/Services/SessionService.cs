@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Clinova.Application.Services;
 
 // Dated working sessions: creating, closing and public availability.
-public sealed class SessionService(IClinovaDbContextFactory factory, LiveAnnouncer live, TimeProvider clock)
+public sealed class SessionService(IClinovaDbContextFactory factory, TimeProvider clock)
 {
     public async Task<IReadOnlyList<SessionView>> AvailabilityAsync(int doctorId, DateOnly date, CancellationToken ct)
     {
@@ -43,7 +43,7 @@ public sealed class SessionService(IClinovaDbContextFactory factory, LiveAnnounc
             throw new ArgumentException("Session must start in the future on the selected day.");
         await using var db = await factory.CreateAsync(ct);
         await using var tx = await db.BeginSchedulingAsync(ct);
-        var doctor = await ScheduleRules.OwnDoctorAsync(db, actor, ct);
+        var doctor = await db.RequireDoctorProfileAsync(actor, ct);
         var clinicId = await RequireWorkingClinicAsync(db, doctor, ct);
         if (input.ScheduleId is int templateId)
             await EnsureMatchesTemplateAsync(db, doctor.Id, templateId, schedule, ct);
@@ -59,7 +59,6 @@ public sealed class SessionService(IClinovaDbContextFactory factory, LiveAnnounc
         AddSlots(db, session.Id, schedule);
         await db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
-        await live.AvailabilityAsync(session.Id);
         return session.Id;
     }
 
@@ -69,19 +68,17 @@ public sealed class SessionService(IClinovaDbContextFactory factory, LiveAnnounc
         await using var tx = await db.BeginSchedulingAsync(ct);
         var session = await db.WorkingSessions.SingleOrDefaultAsync(s => s.Id == id, ct)
             ?? throw new KeyNotFoundException();
-        if (!await BookingAccess.IsStaffForSessionAsync(db, actor, session, true, ct))
+        if (!await BookingAccess.IsStaffForSessionAsync(db, actor, session, AppointmentAccess.Doctor, ct))
             throw new UnauthorizedAccessException();
         if (clock.GetUtcNow() < ClinicTime.ToUtc(session.Date, session.EndTime) ||
             await db.Appointments.AnyAsync(a => a.WorkingSessionId == id &&
-                (a.Status == AppointmentStatus.Confirmed || a.Status == AppointmentStatus.CheckedIn ||
-                 a.Status == AppointmentStatus.InConsultation), ct))
+                Appointment.ActiveStatuses.Contains(a.Status), ct))
             throw new InvalidOperationException("Resolve all appointments and wait until the session ends.");
         session.Close();
         var userId = await db.RequireUserAsync(actor, ct);
         db.Audit(userId, "SessionClosed", nameof(WorkingSession), session.Id, clock.GetUtcNow());
         await db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
-        await live.AvailabilityAsync(session.Id);
     }
 
     private IReadOnlyList<SessionView> HidePastTimes(IReadOnlyList<SessionView> sessions)

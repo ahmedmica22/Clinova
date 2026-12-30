@@ -1,3 +1,4 @@
+using Clinova.Application.Common;
 using System.Security.Cryptography;
 using System.Text;
 using Microsoft.AspNetCore.Identity;
@@ -28,7 +29,7 @@ public sealed class RefreshTokenStore(UserManager<ApplicationUser> users, TimePr
         var parts = refreshToken.Split('.');
         if (parts.Length != 2) return null;
         var user = await users.FindByIdAsync(parts[0]);
-        if (user is null || !user.IsActive || !await users.IsInRoleAsync(user, "Patient")) return null;
+        if (user is null || !user.IsActive || !await users.IsInRoleAsync(user, Roles.Patient)) return null;
         var stored = (await users.GetAuthenticationTokenAsync(user, TokenProvider, TokenName))?.Split('|');
         // A password change or suspension rotates the security stamp and ends the session.
         if (stored is not { Length: 3 } || !Matches(stored[0], parts[1]) ||

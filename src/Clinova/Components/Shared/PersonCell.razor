@@ -1,0 +1,17 @@
+@* A person: initials, name and one line of detail. *@
+<div class="person">
+    <Initials Name="@Name" Photo="@Photo" />
+    <div class="person-text">
+        <div class="person-name">@Name</div>
+        @if (!string.IsNullOrWhiteSpace(Detail))
+        {
+            <div class="muted">@Detail</div>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Name { get; set; } = "";
+    [Parameter] public string? Detail { get; set; }
+    [Parameter] public string? Photo { get; set; }
+}

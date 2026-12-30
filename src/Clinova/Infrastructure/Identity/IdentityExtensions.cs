@@ -19,7 +19,7 @@ internal static class IdentityExtensions
         ClaimsPrincipal actor)
     {
         var user = await users.RequireActiveUserAsync(actor);
-        return await users.IsInRoleAsync(user, "Admin") ? user : throw new UnauthorizedAccessException();
+        return await users.IsInRoleAsync(user, Roles.Admin) ? user : throw new UnauthorizedAccessException();
     }
 
     public static AccountResult ToAccountResult(this IdentityResult result) =>

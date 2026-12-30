@@ -34,7 +34,6 @@ public sealed class CatalogController(
     public async Task<IActionResult> Photo(int id, CancellationToken ct)
     {
         var (content, type) = await files.OpenPhotoAsync(id, ct);
-        Response.Headers.XContentTypeOptions = "nosniff";
         return File(content, type);
     }
 }

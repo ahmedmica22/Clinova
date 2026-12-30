@@ -7,7 +7,7 @@
     @foreach (var doctor in Doctors.Take(5))
     {
         <div class="queue-row" @key="doctor.Id">
-            <Initials Name="@doctor.Name" />
+            <Initials Name="@doctor.Name" Photo="@Photos.DoctorForAdmin(doctor.Id)" />
             <MudText Typo="Typo.subtitle2">@doctor.Name</MudText>
             <MudLink Href="/admin/verification" Class="queue-state">@L["Review"]</MudLink>
         </div>

@@ -1,42 +1,84 @@
 @page "/admin/clinics"
-@attribute [Authorize(Roles = "Admin")]
+@attribute [Authorize(Roles = Roles.Admin)]
 @inherits PageBase
 @inject ClinicSetupService Setup
 @inject IDialogService Dialog
 
-<PageHeading Title="Clinics and specialties">
-    <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="() => EditClinicAsync(null)">@L["New clinic"]</MudButton>
-    <MudButton Variant="Variant.Outlined" OnClick="() => EditSpecialtyAsync(null)">@L["New specialty"]</MudButton>
+<PageHeading Title="Clinics and specialties" Subtitle="@L["Manage clinics, opening hours and specialties."]">
+    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add"
+               OnClick="() => EditClinicAsync(null)">@L["New clinic"]</MudButton>
+    <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add"
+               OnClick="() => EditSpecialtyAsync(null)">@L["New specialty"]</MudButton>
 </PageHeading>
 
 <Loadable Loading="Loading" Error="@Error">
     @if (_catalog is not null)
     {
-        <MudTable Items="_catalog.Clinics" Dense="true" Hover="true">
-            <HeaderContent>
-                <MudTh>@L["Name"]</MudTh>
-                <MudTh>@L["Area"]</MudTh>
-                <MudTh>@L["Status"]</MudTh>
-                <MudTh />
-            </HeaderContent>
-            <RowTemplate>
-                <MudTd DataLabel="@L["Name"]">@context.Name</MudTd>
-                <MudTd DataLabel="@L["Area"]">@context.Governorate · @context.Area</MudTd>
-                <MudTd DataLabel="@L["Status"]">@L[context.IsActive ? "Active" : "Inactive"]</MudTd>
-                <MudTd>
-                    <MudButton Size="Size.Small" OnClick="() => EditClinicAsync(context)">@L["Edit"]</MudButton>
-                    <MudButton Size="Size.Small" OnClick="() => EditHoursAsync(context)">@L["Working hours"]</MudButton>
-                </MudTd>
-            </RowTemplate>
-        </MudTable>
-        <MudText Typo="Typo.h6" Class="mt-4">@L["Specialties"]</MudText>
-        <MudTable Items="_catalog.Specialties" Dense="true" Hover="true">
-            <RowTemplate>
-                <MudTd>@context.Name</MudTd>
-                <MudTd>@L[context.IsActive ? "Active" : "Inactive"]</MudTd>
-                <MudTd><MudButton Size="Size.Small" OnClick="() => EditSpecialtyAsync(context)">@L["Edit"]</MudButton></MudTd>
-            </RowTemplate>
-        </MudTable>
+        <DataCard Title="Clinics">
+            <Loadable Empty="_catalog.Clinics.Count == 0" EmptyIcon="@Icons.Material.Outlined.LocalHospital">
+                <MudTable Items="_catalog.Clinics" Hover="true" Elevation="0" Breakpoint="Breakpoint.Sm">
+                    <HeaderContent>
+                        <MudTh>@L["Name"]</MudTh>
+                        <MudTh>@L["Area"]</MudTh>
+                        <MudTh>@L["Working hours"]</MudTh>
+                        <MudTh>@L["Status"]</MudTh>
+                        <MudTh />
+                    </HeaderContent>
+                    <RowTemplate>
+                        <MudTd DataLabel="@L["Name"]"><PersonCell Name="@context.Name" Detail="@context.PhoneNumber" /></MudTd>
+                        <MudTd DataLabel="@L["Area"]">
+                            <div class="strong">@context.Governorate · @context.Area</div>
+                            <div class="muted">@context.Address</div>
+                        </MudTd>
+                        <MudTd DataLabel="@L["Working hours"]">
+                            @if (context.Hours.Count == 0)
+                            {
+                                <Pill Text="@L["Not set"]" Tone="PillTone.Warning" />
+                            }
+                            else
+                            {
+                                <span class="nowrap">@L["Days open"]: @context.Hours.Count</span>
+                            }
+                        </MudTd>
+                        <MudTd DataLabel="@L["Status"]">
+                            <Pill Text="@L[context.IsActive ? "Active" : "Inactive"]"
+                                  Tone="@(context.IsActive ? PillTone.Success : PillTone.Neutral)" />
+                        </MudTd>
+                        <MudTd>
+                            <div class="row-actions">
+                                <MudButton Size="Size.Small" Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Edit"
+                                           OnClick="() => EditClinicAsync(context)">@L["Edit"]</MudButton>
+                                <MudButton Size="Size.Small" Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Schedule"
+                                           OnClick="() => EditHoursAsync(context)">@L["Working hours"]</MudButton>
+                            </div>
+                        </MudTd>
+                    </RowTemplate>
+                </MudTable>
+            </Loadable>
+        </DataCard>
+        <DataCard Title="Specialties">
+            <Loadable Empty="_catalog.Specialties.Count == 0">
+                <div class="card-body tile-grid">
+                    @foreach (var specialty in _catalog.Specialties)
+                    {
+                        <div class="tile" @key="specialty.Id">
+                            <div class="tile-head">
+                                <div>
+                                    <div class="person-name">@specialty.Name</div>
+                                    <div class="muted">@specialty.Description</div>
+                                </div>
+                                <MudIconButton Icon="@Icons.Material.Outlined.Edit" Size="Size.Small" aria-label="@L["Edit"]"
+                                               OnClick="() => EditSpecialtyAsync(specialty)" />
+                            </div>
+                            <div class="tile-foot">
+                                <Pill Text="@L[specialty.IsActive ? "Active" : "Inactive"]"
+                                      Tone="@(specialty.IsActive ? PillTone.Success : PillTone.Neutral)" />
+                            </div>
+                        </div>
+                    }
+                </div>
+            </Loadable>
+        </DataCard>
     }
 </Loadable>
 
