@@ -1,72 +1,82 @@
 import { useRouter } from "expo-router";
-import { useState } from "react";
-import type { Doctor, Option, Page } from "../../api/types";
-import { Chips } from "../../components/Chips";
-import { Field } from "../../components/Field";
-import { Loadable } from "../../components/Loadable";
-import { Pager } from "../../components/Pager";
+import { StyleSheet, View } from "react-native";
+import { LiveTopic, type AccountProfile, type Doctor, type NotificationPage, type Option, type Page } from "../../api/types";
+import { FadeIn, PressScale } from "../../components/motion";
+import { Pill } from "../../components/Pill";
 import { Screen } from "../../components/Screen";
+import { SectionHeader } from "../../components/SectionHeader";
 import { Text } from "../../components/Text";
+import { colors, radius, spacing } from "../../components/theme";
 import { useLoad } from "../../components/useLoad";
+import { byTime, isUpcoming } from "../../features/appointments/isUpcoming";
+import { UpcomingHero } from "../../features/appointments/UpcomingHero";
+import { useAppointments } from "../../features/appointments/useAppointments";
 import { DoctorCard } from "../../features/booking/DoctorCard";
-import { DoctorFilters, filterQuery, noFilters } from "../../features/booking/DoctorFilters";
+import { SpecialtyTiles } from "../../features/booking/SpecialtyTiles";
 import { useSession } from "../../features/session/SessionContext";
 import { useLanguage } from "../../i18n/LanguageContext";
 
-export default function Doctors() {
+export default function Home() {
   const { api } = useSession();
   const { t } = useLanguage();
   const router = useRouter();
-  const [name, setName] = useState("");
-  const [specialtyId, setSpecialtyId] = useState(0);
-  const [sort, setSort] = useState("fee");
-  const [filters, setFilters] = useState(noFilters);
-  const [page, setPage] = useState(1);
-
-  const query = `name=${encodeURIComponent(name)}&sort=${sort}&page=${page}${specialtyId ? `&specialtyId=${specialtyId}` : ""}${filterQuery(filters)}`;
+  const profile = useLoad("profile", () => api.get<AccountProfile>("/api/patient/account/profile"));
+  const appointments = useAppointments();
+  const notices = useLoad("unread", () => api.get<NotificationPage>("/api/patient/notifications"), [LiveTopic.Notification]);
   const specialties = useLoad("specialties", () => api.get<Option[]>("/api/catalog/specialties"));
-  const doctors = useLoad(query, () => api.get<Page<Doctor>>(`/api/catalog/doctors?${query}`));
-  const filter = <T,>(apply: (value: T) => void) => (value: T) => {
-    apply(value);
-    setPage(1);
-  };
+  const doctors = useLoad("home-doctors", () =>
+    api.get<Page<Doctor>>("/api/catalog/doctors?sort=earliest&availableOnly=true&page=1&pageSize=3"),
+  );
+
+  const greeting = new Date().getHours() < 12 ? t.goodMorning : t.goodEvening;
+  const firstName = profile.data?.firstName;
+  const unread = notices.data?.unread ?? 0;
+  const next = appointments.data?.filter(isUpcoming).sort(byTime)[0];
+  const reload = () => [profile, appointments, notices, specialties, doctors].forEach((load) => load.reload());
 
   return (
-    <Screen onRefresh={doctors.reload} refreshing={doctors.loading}>
-      <Field label={t.searchByName} value={name} onChangeText={filter(setName)} />
-      <Chips
-        selected={specialtyId}
-        onSelect={filter(setSpecialtyId)}
-        options={[
-          { value: 0, label: t.allSpecialties },
-          ...(specialties.data ?? []).map((item) => ({ value: item.id, label: item.name })),
-        ]}
-      />
-      <Chips
-        selected={sort}
-        onSelect={filter(setSort)}
-        options={[
-          { value: "fee", label: t.sortFee },
-          { value: "rating", label: t.sortRating },
-          { value: "earliest", label: t.sortEarliest },
-        ]}
-      />
-      <DoctorFilters value={filters} onChange={filter(setFilters)} />
-      <Loadable load={doctors}>
-        {(result) => (
-          <>
-            {result.items.length === 0 && <Text variant="muted">{t.empty}</Text>}
-            {result.items.map((doctor) => (
-              <DoctorCard
-                key={doctor.id}
-                doctor={doctor}
-                onBook={() => router.push({ pathname: "/book/[doctorId]", params: { doctorId: doctor.id, name: doctor.name } })}
-              />
-            ))}
-            <Pager page={page} hasNext={page * result.pageSize < result.total} onChange={setPage} />
-          </>
-        )}
-      </Loadable>
+    <Screen noHeader onRefresh={reload} refreshing={appointments.loading}>
+      <FadeIn style={styles.header}>
+        <View style={styles.greeting}>
+          <Text variant="heading">{firstName ? `${greeting}${t.comma} ${firstName}` : greeting}</Text>
+          <Text variant="muted">{t.howHelp}</Text>
+        </View>
+        <PressScale accessibilityRole="button" onPress={() => router.push("/notifications")}>
+          <Pill label={unread ? `${unread} ${t.newAlerts}` : t.notifications} />
+        </PressScale>
+      </FadeIn>
+
+      <PressScale accessibilityRole="search" style={styles.search} onPress={() => router.navigate("/explore")}>
+        <Text variant="muted">{t.searchDoctors}</Text>
+        <Pill label={t.filters} />
+      </PressScale>
+
+      <UpcomingHero appointment={next} />
+
+      <SectionHeader title={t.specialties} action={t.seeAll} onPress={() => router.navigate("/explore")} />
+      <SpecialtyTiles specialties={specialties.data?.slice(0, 4) ?? []} />
+
+      <SectionHeader title={t.availableDoctors} action={t.seeAll} onPress={() => router.navigate("/explore")} />
+      {doctors.data?.items.length === 0 && <Text variant="muted">{t.empty}</Text>}
+      {doctors.data?.items.map((doctor, index) => (
+        <DoctorCard key={doctor.id} doctor={doctor} order={index + 2} />
+      ))}
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  header: { flexDirection: "row", alignItems: "flex-start", gap: spacing.medium },
+  greeting: { flex: 1 },
+  search: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    backgroundColor: colors.surface,
+    borderColor: colors.border,
+    borderWidth: 1,
+    borderRadius: radius.medium,
+    padding: spacing.medium,
+    minHeight: 54,
+  },
+});

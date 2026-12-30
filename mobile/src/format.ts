@@ -1,3 +1,5 @@
+import type { Language } from "./i18n/LanguageContext";
+
 // The server sends dates as yyyy-MM-dd and times as HH:mm:ss.
 export const time = (value: string) => value.slice(0, 5);
 
@@ -11,4 +13,15 @@ export function nextDays(count: number) {
     date.setDate(date.getDate() + offset);
     return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
   });
+}
+
+// Noon keeps the calendar day the same in every time zone.
+export const localDate = (value: string, language: Language, options: Intl.DateTimeFormatOptions) =>
+  new Date(`${day(value)}T12:00:00`).toLocaleDateString(language === "ar" ? "ar-EG" : "en-GB", options);
+
+export function friendlyDay(value: string, language: Language, words: { today: string; tomorrow: string }) {
+  const [today, tomorrow] = nextDays(2);
+  if (day(value) === today) return words.today;
+  if (day(value) === tomorrow) return words.tomorrow;
+  return localDate(value, language, { weekday: "short", day: "numeric", month: "short" });
 }

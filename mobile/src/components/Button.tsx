@@ -1,32 +1,42 @@
-import { Pressable, StyleSheet } from "react-native";
+import { StyleSheet } from "react-native";
+import { PressScale } from "./motion";
 import { Text } from "./Text";
-import { colors, spacing } from "./theme";
+import { colors, radius, spacing } from "./theme";
 
 interface Props {
   title: string;
   onPress: () => void;
-  variant?: "filled" | "outlined" | "danger";
+  variant?: "filled" | "outlined" | "danger" | "light"; // light sits on a teal surface
   disabled?: boolean;
 }
 
 export function Button({ title, onPress, variant = "filled", disabled = false }: Props) {
   const tint = variant === "danger" ? colors.danger : colors.primary;
-  const filled = variant === "filled";
+  const background = variant === "filled" ? colors.primary : colors.surface;
+  const border = variant === "light" ? colors.surface : variant === "outlined" ? colors.border : tint;
   return (
-    <Pressable
+    <PressScale
       accessibilityRole="button"
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
-      style={[styles.button, { borderColor: tint, backgroundColor: filled ? tint : colors.surface }, disabled && styles.disabled]}
+      style={[styles.button, { backgroundColor: background, borderColor: border }, disabled && styles.disabled]}
     >
-      <Text style={[styles.title, { color: filled ? colors.surface : tint }]}>{title}</Text>
-    </Pressable>
+      <Text style={[styles.title, { color: variant === "filled" ? colors.surface : tint }]}>{title}</Text>
+    </PressScale>
   );
 }
 
 const styles = StyleSheet.create({
-  button: { borderWidth: 1, borderRadius: 8, padding: spacing.medium, alignItems: "center", minHeight: 48, justifyContent: "center" },
-  disabled: { opacity: 0.5 },
-  title: { fontWeight: "600" },
+  button: {
+    borderWidth: 1,
+    borderRadius: radius.medium,
+    paddingHorizontal: spacing.large,
+    paddingVertical: spacing.medium,
+    alignItems: "center",
+    justifyContent: "center",
+    minHeight: 52,
+  },
+  disabled: { opacity: 0.45 },
+  title: { fontWeight: "700" },
 });

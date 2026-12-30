@@ -1,18 +1,18 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { LiveTopic, type Notification, type NotificationPage } from "../../api/types";
-import { ActionMessage } from "../../components/ActionMessage";
-import { Button } from "../../components/Button";
-import { Card } from "../../components/Card";
-import { Loadable } from "../../components/Loadable";
-import { Pager } from "../../components/Pager";
-import { Screen } from "../../components/Screen";
-import { Text } from "../../components/Text";
-import { useAction } from "../../components/useAction";
-import { useLoad } from "../../components/useLoad";
-import { useSession } from "../../features/session/SessionContext";
-import { day } from "../../format";
-import { useLanguage } from "../../i18n/LanguageContext";
+import { LiveTopic, type Notification, type NotificationPage } from "../api/types";
+import { ActionMessage } from "../components/ActionMessage";
+import { Button } from "../components/Button";
+import { Card } from "../components/Card";
+import { Loadable } from "../components/Loadable";
+import { Pager } from "../components/Pager";
+import { Screen } from "../components/Screen";
+import { Text } from "../components/Text";
+import { useAction } from "../components/useAction";
+import { useLoad } from "../components/useLoad";
+import { useSession } from "../features/session/SessionContext";
+import { day } from "../format";
+import { useLanguage } from "../i18n/LanguageContext";
 
 export default function Notifications() {
   const { api } = useSession();
@@ -44,8 +44,8 @@ export default function Notifications() {
           <>
             {result.items.length === 0 && <Text variant="muted">{t.empty}</Text>}
             {result.unread > 0 && <Button title={t.markAllRead} variant="outlined" onPress={readAll} />}
-            {result.items.map((notice) => (
-              <Card key={notice.id} onPress={() => open(notice)}>
+            {result.items.map((notice, index) => (
+              <Card key={notice.id} order={index} tone={notice.isRead ? "plain" : "tint"} onPress={() => open(notice)}>
                 <Text variant={notice.isRead ? "body" : "title"}>{t.notices[notice.type]}</Text>
                 <Text variant="muted">{day(notice.createdAt)}</Text>
               </Card>

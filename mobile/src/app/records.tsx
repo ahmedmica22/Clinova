@@ -1,11 +1,11 @@
 import { useState } from "react";
-import type { MedicalRecord } from "../../api/types";
-import { Loadable } from "../../components/Loadable";
-import { Pager } from "../../components/Pager";
-import { Screen } from "../../components/Screen";
-import { useLoad } from "../../components/useLoad";
-import { RecordCard } from "../../features/records/RecordCard";
-import { useSession } from "../../features/session/SessionContext";
+import type { MedicalRecord } from "../api/types";
+import { Loadable } from "../components/Loadable";
+import { Pager } from "../components/Pager";
+import { Screen } from "../components/Screen";
+import { useLoad } from "../components/useLoad";
+import { RecordCard } from "../features/records/RecordCard";
+import { useSession } from "../features/session/SessionContext";
 
 // The server returns this many records per page.
 const PAGE_SIZE = 50;
@@ -19,8 +19,8 @@ export default function Records() {
       <Loadable load={records}>
         {(list) => (
           <>
-            {list.map((record) => (
-              <RecordCard key={record.id} record={record} />
+            {list.map((record, index) => (
+              <RecordCard key={record.id} record={record} order={index} />
             ))}
           </>
         )}

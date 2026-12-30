@@ -1,0 +1,18 @@
+<MudPaper Class="panel" Elevation="0">
+    <div class="panel-title">@L["Upcoming session"]</div>
+    <div class="muted mb-3">@L["Next working session"]</div>
+    @if (Session is null)
+    {
+        <div class="muted">@L["No more sessions today."]</div>
+    }
+    else
+    {
+        <div class="session-name">@L.Of(Session.Type)</div>
+        <div>@L["Today"] · @Labels.Time(Session.Start) - @Labels.Time(Session.End)</div>
+        <div class="muted">@Session.Doctor · @L["Booked"]: @Session.Booked</div>
+    }
+</MudPaper>
+
+@code {
+    [Parameter] public StaffSessionView? Session { get; set; }
+}

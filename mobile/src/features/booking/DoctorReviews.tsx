@@ -15,8 +15,8 @@ export function DoctorReviews({ doctorId }: { doctorId: string }) {
     <>
       <Text variant="title">{t.reviews}</Text>
       {reviews.data.items.map((review, index) => (
-        <Card key={index}>
-          <Text>{"★".repeat(review.rating)}</Text>
+        <Card key={index} order={index}>
+          <Text variant="accent">{"★".repeat(review.rating)}</Text>
           {review.comment ? <Text>{review.comment}</Text> : null}
           <Text variant="muted">{day(review.createdAt)}</Text>
         </Card>

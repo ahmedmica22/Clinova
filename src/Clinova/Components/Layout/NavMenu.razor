@@ -1,22 +1,22 @@
 <MudNavMenu>
     <AuthorizeView>
-        <MudNavLink Href="/" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.Dashboard">@L["Dashboard"]</MudNavLink>
+        <MudNavLink Href="/" Match="NavLinkMatch.All">@L["Overview"]</MudNavLink>
     </AuthorizeView>
     <AuthorizeView Roles="Doctor,Receptionist" Context="staff">
-        <MudNavLink Href="/appointments" Icon="@Icons.Material.Filled.EventNote">@L["Appointments"]</MudNavLink>
+        <MudNavLink Href="/appointments">@L["Appointments"]</MudNavLink>
     </AuthorizeView>
     <AuthorizeView Roles="Doctor" Context="doctor">
-        <MudNavLink Href="/doctor/schedule" Icon="@Icons.Material.Filled.CalendarMonth">@L["My schedule"]</MudNavLink>
-        <MudNavLink Href="/doctor/profile" Icon="@Icons.Material.Filled.Badge">@L["My profile"]</MudNavLink>
+        <MudNavLink Href="/doctor/schedule">@L["My schedule"]</MudNavLink>
+        <MudNavLink Href="/doctor/profile">@L["My profile"]</MudNavLink>
     </AuthorizeView>
     <AuthorizeView Roles="Admin" Context="admin">
-        <MudNavLink Href="/admin/verification" Icon="@Icons.Material.Filled.VerifiedUser">@L["Doctor verification"]</MudNavLink>
-        <MudNavLink Href="/admin/clinics" Icon="@Icons.Material.Filled.LocalHospital">@L["Clinics and specialties"]</MudNavLink>
-        <MudNavLink Href="/admin/staff" Icon="@Icons.Material.Filled.Group">@L["Users and staff"]</MudNavLink>
-        <MudNavLink Href="/admin/reviews" Icon="@Icons.Material.Filled.Reviews">@L["Reviews"]</MudNavLink>
+        <MudNavLink Href="/admin/verification">@L["Doctor verification"]</MudNavLink>
+        <MudNavLink Href="/admin/clinics">@L["Clinics and specialties"]</MudNavLink>
+        <MudNavLink Href="/admin/staff">@L["Users and staff"]</MudNavLink>
+        <MudNavLink Href="/admin/reviews">@L["Reviews"]</MudNavLink>
     </AuthorizeView>
     <AuthorizeView Context="any">
-        <MudNavLink Href="/reports" Icon="@Icons.Material.Filled.BarChart">@L["Reports"]</MudNavLink>
-        <MudNavLink Href="/account" Icon="@Icons.Material.Filled.ManageAccounts">@L["Account"]</MudNavLink>
+        <MudNavLink Href="/reports">@L["Reports"]</MudNavLink>
+        <MudNavLink Href="/account">@L["Account"]</MudNavLink>
     </AuthorizeView>
 </MudNavMenu>

@@ -322,4 +322,33 @@
   <data name="Account created. Sign in to complete your verification." xml:space="preserve"><value>تم إنشاء الحساب. سجّل الدخول لاستكمال التوثيق.</value></data>
   <data name="Registration failed. Use a new email and a password of at least 6 characters with upper and lower case letters, a number and a symbol." xml:space="preserve"><value>تعذر التسجيل. استخدم بريدًا جديدًا وكلمة مرور من 6 أحرف على الأقل تحتوي على حرف كبير وصغير ورقم ورمز.</value></data>
   <data name="Page not found" xml:space="preserve"><value>الصفحة غير موجودة</value></data>
+  <data name="Overview" xml:space="preserve"><value>نظرة عامة</value></data>
+  <data name="Workspace" xml:space="preserve"><value>مساحة العمل</value></data>
+  <data name="Management workspace" xml:space="preserve"><value>مساحة الإدارة</value></data>
+  <data name="Live updates" xml:space="preserve"><value>تحديث مباشر</value></data>
+  <data name="Your clinic, connected." xml:space="preserve"><value>عيادتك، متصلة.</value></data>
+  <data name="Manage appointments, queues and clinical visits in one secure workspace." xml:space="preserve"><value>أدر المواعيد وقوائم الانتظار والزيارات في مساحة عمل واحدة وآمنة.</value></data>
+  <data name="Appointment activity" xml:space="preserve"><value>نشاط المواعيد</value></data>
+  <data name="Last 7 days" xml:space="preserve"><value>آخر 7 أيام</value></data>
+  <data name="Today's appointments" xml:space="preserve"><value>مواعيد اليوم</value></data>
+  <data name="Booking" xml:space="preserve"><value>الحجز</value></data>
+  <data name="Live queue" xml:space="preserve"><value>طابور الانتظار</value></data>
+  <data name="Nobody is waiting." xml:space="preserve"><value>لا يوجد أحد في الانتظار.</value></data>
+  <data name="Upcoming session" xml:space="preserve"><value>الجلسة القادمة</value></data>
+  <data name="Next working session" xml:space="preserve"><value>أقرب فترة عمل</value></data>
+  <data name="No more sessions today." xml:space="preserve"><value>لا توجد جلسات أخرى اليوم.</value></data>
+  <data name="Review" xml:space="preserve"><value>مراجعة</value></data>
+  <data name="Verification requests" xml:space="preserve"><value>طلبات توثيق</value></data>
+  <data name="Registered" xml:space="preserve"><value>مسجلون</value></data>
+  <data name="All bookings today" xml:space="preserve"><value>كل حجوزات اليوم</value></data>
+  <data name="Arrived at the clinic" xml:space="preserve"><value>وصلوا العيادة</value></data>
+  <data name="With the doctor now" xml:space="preserve"><value>مع الطبيب الآن</value></data>
+  <data name="Consultations completed" xml:space="preserve"><value>كشوفات انتهت</value></data>
+  <data name="View schedule" xml:space="preserve"><value>عرض الجدول</value></data>
+  <data name="Good morning" xml:space="preserve"><value>صباح الخير</value></data>
+  <data name="Good evening" xml:space="preserve"><value>مساء الخير</value></data>
+  <data name="Dr." xml:space="preserve"><value>د.</value></data>
+  <data name="," xml:space="preserve"><value>،</value></data>
+  <data name="Your clinic activity today" xml:space="preserve"><value>نشاط عيادتك اليوم</value></data>
+  <data name="Access your authorized staff workspace." xml:space="preserve"><value>ادخل إلى مساحة عمل العاملين المصرح لهم.</value></data>
 </root>

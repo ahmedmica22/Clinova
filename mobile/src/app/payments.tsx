@@ -1,6 +1,8 @@
-import { LiveTopic, type Payment } from "../api/types";
+import { LiveTopic, TransactionStatus, type Payment } from "../api/types";
 import { Card } from "../components/Card";
 import { Loadable } from "../components/Loadable";
+import { Pill } from "../components/Pill";
+import { Row } from "../components/Row";
 import { Screen } from "../components/Screen";
 import { Text } from "../components/Text";
 import { useLoad } from "../components/useLoad";
@@ -17,10 +19,13 @@ export default function Payments() {
       <Loadable load={payments}>
         {(list) => (
           <>
-            {list.map((payment) => (
-              <Card key={payment.id}>
-                <Text variant="title">{`${payment.amount} ${t.currency}`}</Text>
-                <Text>{`${day(payment.createdAt)} · ${t.transactions[payment.status]}`}</Text>
+            {list.map((payment, index) => (
+              <Card key={payment.id} order={index}>
+                <Row label={day(payment.createdAt)}>{`${payment.amount} ${t.currency}`}</Row>
+                <Pill
+                  label={t.transactions[payment.status]}
+                  tone={payment.status === TransactionStatus.Succeeded ? "success" : "danger"}
+                />
                 {payment.isSimulated && <Text variant="muted">{t.payDemoNote}</Text>}
               </Card>
             ))}

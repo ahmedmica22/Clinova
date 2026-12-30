@@ -1,18 +1,40 @@
+import { StyleSheet, View } from "react-native";
 import { AppointmentStatus, BookingType, type Appointment } from "../../api/types";
+import { Avatar } from "../../components/Avatar";
+import { Pill } from "../../components/Pill";
+import { Row } from "../../components/Row";
 import { Text } from "../../components/Text";
-import { day, time } from "../../format";
+import { spacing } from "../../components/theme";
+import { localDate, time } from "../../format";
 import { useLanguage } from "../../i18n/LanguageContext";
 
+function toneOf(status: number) {
+  if (status === AppointmentStatus.Completed) return "success" as const;
+  if (status === AppointmentStatus.Cancelled || status === AppointmentStatus.NoShow) return "danger" as const;
+  return "tint" as const;
+}
+
 export function AppointmentSummary({ appointment }: { appointment: Appointment }) {
-  const { t } = useLanguage();
-  const cancelled = appointment.status === AppointmentStatus.Cancelled;
+  const { t, language } = useLanguage();
   return (
     <>
-      <Text variant="title">{appointment.doctor}</Text>
-      <Text>{`${day(appointment.date)} · ${time(appointment.start)} · ${appointment.clinic}`}</Text>
-      {appointment.bookingType === BookingType.Queue && <Text>{`${t.queueNumber}: ${appointment.queueNumber}`}</Text>}
-      <Text variant={cancelled ? "error" : "success"}>{t.statuses[appointment.status]}</Text>
-      <Text variant="muted">{`${t.fee}: ${appointment.fee} ${t.currency} · ${appointment.isPaid ? t.paid : t.unpaid}`}</Text>
+      <View style={styles.header}>
+        <Avatar name={appointment.doctor} />
+        <View style={styles.name}>
+          <Text variant="title">{appointment.doctor}</Text>
+          <Text variant="muted">{appointment.clinic}</Text>
+        </View>
+        <Pill label={t.statuses[appointment.status]} tone={toneOf(appointment.status)} />
+      </View>
+      <Row label={t.date}>{localDate(appointment.date, language, { weekday: "short", day: "numeric", month: "long" })}</Row>
+      <Row label={t.timeLabel}>{time(appointment.start)}</Row>
+      {appointment.bookingType === BookingType.Queue && <Row label={t.queueNumber}>{appointment.queueNumber ?? ""}</Row>}
+      <Row label={t.fee}>{`${appointment.fee} ${t.currency} · ${appointment.isPaid ? t.paid : t.unpaid}`}</Row>
     </>
   );
 }
+
+const styles = StyleSheet.create({
+  header: { flexDirection: "row", alignItems: "center", gap: spacing.medium },
+  name: { flex: 1 },
+});

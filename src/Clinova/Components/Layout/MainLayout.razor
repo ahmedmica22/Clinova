@@ -1,36 +1,46 @@
 @inherits LayoutComponentBase
 @inject NavigationManager Navigation
 
-<MudThemeProvider @bind-IsDarkMode="_dark" />
+<MudThemeProvider Theme="ClinovaTheme.Theme" @bind-IsDarkMode="_dark" />
 <MudPopoverProvider />
 <MudDialogProvider />
 <MudSnackbarProvider />
 <MudRTLProvider RightToLeft="CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft">
     <MudLayout>
-        <MudAppBar Elevation="1">
+        <MudAppBar Elevation="0" Class="app-bar">
             <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" Edge="Edge.Start"
                            aria-label="@L["Menu"]" OnClick="() => _open = !_open" />
-            <MudText Typo="Typo.h6">Clinova</MudText>
+            <AuthorizeView>
+                <MudText Typo="Typo.body2" Class="muted d-none d-sm-block">
+                    @L["Workspace"] / @L[RoleOf(context.User)]
+                </MudText>
+            </AuthorizeView>
             <MudSpacer />
             <AuthorizeView>
+                <span class="live-chip d-none d-md-inline-flex"><span class="live-dot"></span>@L["Live updates"]</span>
                 <NotificationBell />
             </AuthorizeView>
             <LanguageSwitch />
-            <MudIconButton Icon="@Icons.Material.Filled.Brightness6" Color="Color.Inherit"
-                           aria-label="@L["Toggle dark mode"]" OnClick="() => _dark = !_dark" />
-            <AuthorizeView>
-                <form method="post" action="/account/logout" data-enhance="false">
-                    <AntiforgeryToken />
-                    <MudIconButton ButtonType="ButtonType.Submit" Icon="@Icons.Material.Filled.Logout"
-                                   Color="Color.Inherit" aria-label="@L["Sign out"]" />
-                </form>
-            </AuthorizeView>
+            <MudIconButton Icon="@(_dark ? Icons.Material.Filled.LightMode : Icons.Material.Filled.DarkMode)"
+                           Color="Color.Inherit" aria-label="@L["Toggle dark mode"]" OnClick="() => _dark = !_dark" />
         </MudAppBar>
-        <MudDrawer @bind-Open="_open" Elevation="1">
+        <MudDrawer @bind-Open="_open" Elevation="0" Class="app-drawer">
+            <div class="brand">
+                <div class="brand-name">Clinova</div>
+                <div class="brand-sub">@L["Management workspace"]</div>
+            </div>
+            <AuthorizeView>
+                <div class="nav-role">@L[RoleOf(context.User)]</div>
+            </AuthorizeView>
             <NavMenu />
+            <AuthorizeView>
+                <SidebarUser />
+            </AuthorizeView>
         </MudDrawer>
         <MudMainContent>
-            <MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="py-6">@Body</MudContainer>
+            <MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="py-6">
+                <div class="page-enter" @key="PagePath">@Body</div>
+            </MudContainer>
         </MudMainContent>
     </MudLayout>
 </MudRTLProvider>
@@ -41,4 +51,10 @@
 @code {
     private bool _dark;
     private bool _open = true;
+
+    // A new page replays the entrance animation.
+    private string PagePath => new Uri(Navigation.Uri).AbsolutePath;
+
+    private static string RoleOf(ClaimsPrincipal user) =>
+        user.IsInRole("Admin") ? "Admin" : user.IsInRole("Doctor") ? "Doctor" : "Receptionist";
 }

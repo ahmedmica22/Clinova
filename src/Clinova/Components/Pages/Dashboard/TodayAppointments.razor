@@ -1,0 +1,30 @@
+<MudPaper Class="panel" Elevation="0">
+    <div class="panel-title mb-2">@L["Today's appointments"]</div>
+    @if (Rows.Count == 0)
+    {
+        <div class="muted">@L["No appointments on this day."]</div>
+    }
+    else
+    {
+        <MudTable Items="Rows" Dense="true" Hover="true" Elevation="0" Breakpoint="Breakpoint.Sm">
+            <HeaderContent>
+                <MudTh>@L["Time"]</MudTh>
+                <MudTh>@L["Patient"]</MudTh>
+                <MudTh>@L["Booking"]</MudTh>
+                <MudTh>@L["Status"]</MudTh>
+            </HeaderContent>
+            <RowTemplate>
+                <MudTd DataLabel="@L["Time"]">@Labels.Time(context.Start)</MudTd>
+                <MudTd DataLabel="@L["Patient"]">@context.Patient</MudTd>
+                <MudTd DataLabel="@L["Booking"]">
+                    @(context.QueueNumber is { } number ? $"{L["Queue number"]} {number}" : L.Of(context.Mode))
+                </MudTd>
+                <MudTd DataLabel="@L["Status"]"><StatusChip Status="context.Status" /></MudTd>
+            </RowTemplate>
+        </MudTable>
+    }
+</MudPaper>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<AppointmentRow> Rows { get; set; } = [];
+}

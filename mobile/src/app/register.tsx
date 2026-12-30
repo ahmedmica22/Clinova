@@ -24,6 +24,8 @@ export default function Register() {
 
   return (
     <Screen>
+      <Text variant="heading">{t.createAccount}</Text>
+      <Text variant="muted">{t.patientRegistration}</Text>
       <Field label={t.firstName} value={form.firstName} onChangeText={set("firstName")} autoCapitalize="words" />
       <Field label={t.lastName} value={form.lastName} onChangeText={set("lastName")} autoCapitalize="words" />
       <Field label={t.email} value={form.email} onChangeText={set("email")} keyboardType="email-address" autoComplete="email" />

@@ -1,0 +1,17 @@
+<span class="avatar" aria-hidden="true">@Letters</span>
+
+@code {
+    [Parameter, EditorRequired] public string Name { get; set; } = "";
+
+    // The first letters of the first and last words, such as "SM" for Sara Mansour.
+    private string Letters
+    {
+        get
+        {
+            var words = Name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            if (words.Length == 0) return "";
+            var letters = words.Length == 1 ? words[0][..1] : $"{words[0][0]}{words[^1][0]}";
+            return letters.ToUpperInvariant();
+        }
+    }
+}

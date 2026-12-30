@@ -1,31 +1,43 @@
 import { Tabs } from "expo-router/js-tabs";
-import { LiveTopic, type NotificationPage } from "../../api/types";
-import { colors } from "../../components/theme";
-import { useLoad } from "../../components/useLoad";
-import { useSession } from "../../features/session/SessionContext";
+import { colors, radius } from "../../components/theme";
+import { TabDot } from "../../components/TabDot";
 import { useLanguage } from "../../i18n/LanguageContext";
 
 export default function TabsLayout() {
-  const { api } = useSession();
   const { t } = useLanguage();
-  const notices = useLoad("unread", () => api.get<NotificationPage>("/api/patient/notifications"), [LiveTopic.Notification]);
   const tabs = [
-    { name: "index", title: t.doctors },
-    { name: "appointments", title: t.appointments },
-    { name: "records", title: t.records },
-    { name: "notifications", title: t.notifications, badge: notices.data?.unread || undefined },
-    { name: "account", title: t.account },
+    { name: "index", title: t.home },
+    { name: "explore", title: t.explore },
+    { name: "appointments", title: t.bookings },
+    { name: "assistant", title: t.assistantTab },
+    { name: "account", title: t.profile },
   ];
   return (
     <Tabs
       screenOptions={{
+        animation: "shift",
+        headerShadowVisible: false,
+        headerStyle: { backgroundColor: colors.background },
+        headerTitleStyle: { color: colors.text, fontWeight: "800" },
+        sceneStyle: { backgroundColor: colors.background },
         tabBarActiveTintColor: colors.primary,
-        tabBarIconStyle: { display: "none" },
-        tabBarLabelStyle: { fontSize: 12 },
+        tabBarInactiveTintColor: colors.muted,
+        tabBarActiveBackgroundColor: colors.tint,
+        tabBarItemStyle: { borderRadius: radius.medium, marginHorizontal: 3, marginVertical: 6, overflow: "hidden" },
+        tabBarStyle: { height: 72, borderTopColor: colors.border, backgroundColor: colors.surface },
+        tabBarLabelStyle: { fontSize: 12, fontWeight: "700" },
       }}
     >
       {tabs.map((tab) => (
-        <Tabs.Screen key={tab.name} name={tab.name} options={{ title: tab.title, tabBarBadge: tab.badge }} />
+        <Tabs.Screen
+          key={tab.name}
+          name={tab.name}
+          options={{
+            title: tab.title,
+            headerShown: tab.name !== "index" && tab.name !== "explore",
+            tabBarIcon: ({ focused }) => <TabDot focused={focused} />,
+          }}
+        />
       ))}
     </Tabs>
   );

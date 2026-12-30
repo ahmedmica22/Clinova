@@ -4,14 +4,16 @@ import { ApiError } from "../api/ApiError";
 import { ActionMessage } from "../components/ActionMessage";
 import { Button } from "../components/Button";
 import { Field } from "../components/Field";
+import { FadeIn } from "../components/motion";
 import { Screen } from "../components/Screen";
+import { Text } from "../components/Text";
 import { useAction } from "../components/useAction";
 import { useSession } from "../features/session/SessionContext";
 import { useLanguage } from "../i18n/LanguageContext";
 
 export default function SignIn() {
   const { signIn } = useSession();
-  const { t, language, setLanguage } = useLanguage();
+  const { t } = useLanguage();
   const router = useRouter();
   const action = useAction();
   const [email, setEmail] = useState("");
@@ -27,12 +29,15 @@ export default function SignIn() {
 
   return (
     <Screen>
+      <FadeIn>
+        <Text variant="heading">{t.welcomeBack}</Text>
+        <Text variant="muted">{t.signInTo}</Text>
+      </FadeIn>
       <Field label={t.email} value={email} onChangeText={setEmail} keyboardType="email-address" autoComplete="email" />
       <Field label={t.password} value={password} onChangeText={setPassword} secureTextEntry autoComplete="current-password" />
       <ActionMessage message={action.message} />
       <Button title={t.signIn} onPress={submit} disabled={action.busy || !email || !password} />
       <Button title={t.createAccount} variant="outlined" onPress={() => router.push("/register")} />
-      <Button title={language === "ar" ? "English" : "العربية"} variant="outlined" onPress={() => setLanguage(language === "ar" ? "en" : "ar")} />
     </Screen>
   );
 }

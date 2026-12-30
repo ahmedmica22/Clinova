@@ -17,7 +17,6 @@ export function ProfileForm({ profile }: { profile: AccountProfile }) {
   const [lastName, setLastName] = useState(profile.lastName);
   return (
     <Card>
-      <Text variant="muted">{profile.email}</Text>
       <Field label={t.firstName} value={firstName} onChangeText={setFirstName} autoCapitalize="words" />
       <Field label={t.lastName} value={lastName} onChangeText={setLastName} autoCapitalize="words" />
       <ActionMessage message={action.message} />

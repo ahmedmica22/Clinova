@@ -1,9 +1,26 @@
-<MudPaper Class="pa-4" Elevation="1">
-    <MudText Typo="Typo.body2">@L[Label]</MudText>
-    <MudText Typo="Typo.h5">@Value</MudText>
+<MudPaper Class="stat-card" Elevation="0">
+    <div class="stat-label">@L[Label]</div>
+    <div class="stat-value">
+        @if (int.TryParse(Value, out var number))
+        {
+            <span class="count-up" style="--count: @number" aria-hidden="true"></span>
+            <span class="visually-hidden">@number</span>
+        }
+        else
+        {
+            @Value
+        }
+    </div>
+    @if (Caption is not null)
+    {
+        <div class="muted">@L[Caption]</div>
+    }
 </MudPaper>
 
 @code {
     [Parameter, EditorRequired] public string Label { get; set; } = "";
+
+    // Whole numbers count up; other text, such as money, is shown as is.
     [Parameter, EditorRequired] public string Value { get; set; } = "";
+    [Parameter] public string? Caption { get; set; }
 }

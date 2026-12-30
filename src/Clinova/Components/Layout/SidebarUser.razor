@@ -1,0 +1,31 @@
+@inject IServiceScopeFactory Scopes
+
+<div class="sidebar-user">
+    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="3">
+        <Initials Name="@_name" />
+        <div>
+            <MudText Typo="Typo.subtitle2">@_name</MudText>
+            <div class="muted">@_email</div>
+        </div>
+    </MudStack>
+    <form method="post" action="/account/logout" data-enhance="false">
+        <AntiforgeryToken />
+        <MudButton ButtonType="ButtonType.Submit" Class="mt-2" Size="Size.Small" Color="Color.Default"
+                   StartIcon="@Icons.Material.Filled.Logout">@L["Sign out"]</MudButton>
+    </form>
+</div>
+
+@code {
+    private string _name = "";
+    private string? _email;
+
+    [CascadingParameter] private Task<AuthenticationState> Authentication { get; set; } = default!;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var user = (await Authentication).User;
+        if (!RendererInfo.IsInteractive) return;
+        var profile = await Scopes.UseAsync<IAccountService, AccountProfile>(s => s.GetProfileAsync(user));
+        (_name, _email) = ($"{profile.FirstName} {profile.LastName}".Trim(), profile.Email);
+    }
+}

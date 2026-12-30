@@ -1,12 +1,15 @@
+import { StyleSheet, View } from "react-native";
 import type { MedicalRecord } from "../../api/types";
+import { Avatar } from "../../components/Avatar";
 import { Button } from "../../components/Button";
 import { Card } from "../../components/Card";
 import { Text } from "../../components/Text";
+import { spacing } from "../../components/theme";
 import { day } from "../../format";
 import { useLanguage } from "../../i18n/LanguageContext";
 import { printPrescription } from "./printPrescription";
 
-export function RecordCard({ record }: { record: MedicalRecord }) {
+export function RecordCard({ record, order }: { record: MedicalRecord; order: number }) {
   const { t, direction } = useLanguage();
   const details = [
     [t.summary, record.patientSummary],
@@ -17,11 +20,24 @@ export function RecordCard({ record }: { record: MedicalRecord }) {
     [t.followUpAdvice, record.followUpRecommendations],
   ] as const;
   return (
-    <Card>
-      <Text variant="title">{`${day(record.visitDate)} · ${record.doctor}`}</Text>
-      {details.map(([label, value]) => (value ? <Text key={label}>{`${label}: ${value}`}</Text> : null))}
+    <Card order={order}>
+      <View style={styles.header}>
+        <Avatar name={record.doctor} />
+        <View>
+          <Text variant="title">{record.doctor}</Text>
+          <Text variant="muted">{day(record.visitDate)}</Text>
+        </View>
+      </View>
+      {details.map(([label, value]) =>
+        value ? (
+          <View key={label}>
+            <Text variant="muted">{label}</Text>
+            <Text>{value}</Text>
+          </View>
+        ) : null,
+      )}
       {record.prescriptions.map((prescription) => (
-        <Card key={prescription.id}>
+        <Card key={prescription.id} tone="tint">
           <Text variant="title">{t.prescription}</Text>
           {prescription.items.map((item, index) => (
             <Text key={index}>{`• ${item.medicationName} · ${item.dosage} · ${item.frequency} · ${item.duration}`}</Text>
@@ -38,3 +54,7 @@ export function RecordCard({ record }: { record: MedicalRecord }) {
     </Card>
   );
 }
+
+const styles = StyleSheet.create({
+  header: { flexDirection: "row", alignItems: "center", gap: spacing.medium },
+});

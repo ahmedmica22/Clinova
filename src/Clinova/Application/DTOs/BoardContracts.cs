@@ -16,3 +16,5 @@ public sealed record StatusCount(AppointmentStatus Status, int Count);
 
 public sealed record StatisticsView(IReadOnlyList<StatusCount> Appointments, int Patients, int Doctors,
     int Clinics);
+
+public sealed record DayCount(DateOnly Date, int Count);

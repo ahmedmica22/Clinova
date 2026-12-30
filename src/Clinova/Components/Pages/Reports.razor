@@ -14,22 +14,22 @@
     @if (_statistics is not null && _revenue is not null)
     {
         <MudText Typo="Typo.h6" Class="mb-2">@L["Appointments"]</MudText>
-        <MudStack Row="true" Wrap="Wrap.Wrap" Class="mb-4">
+        <div class="stat-grid stagger mb-4">
             @foreach (var status in Enum.GetValues<AppointmentStatus>())
             {
                 <StatCard Label="@L.Of(status)" Value="@Count(status).ToString()" />
             }
-        </MudStack>
-        <MudStack Row="true" Wrap="Wrap.Wrap" Class="mb-4">
+        </div>
+        <div class="stat-grid stagger mb-4">
             <StatCard Label="Patients" Value="@_statistics.Patients.ToString()" />
             <StatCard Label="Doctors" Value="@_statistics.Doctors.ToString()" />
             <StatCard Label="Clinics" Value="@_statistics.Clinics.ToString()" />
-        </MudStack>
+        </div>
         <MudText Typo="Typo.h6" Class="mb-2">@L["Payments"]</MudText>
-        <MudStack Row="true" Wrap="Wrap.Wrap">
+        <div class="stat-grid stagger">
             <StatCard Label="Received at clinics" Value="@($"{L.Money(_revenue.ClinicRevenue)} ({_revenue.ClinicPayments})")" />
             <StatCard Label="Simulated online (not real money)" Value="@($"{L.Money(_revenue.SimulatedTotal)} ({_revenue.SimulatedPayments})")" />
-        </MudStack>
+        </div>
     }
 </Loadable>
 

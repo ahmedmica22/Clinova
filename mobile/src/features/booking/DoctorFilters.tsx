@@ -69,6 +69,7 @@ export function DoctorFilters({ value, onChange }: { value: Filters; onChange: (
         ]}
       />
       <Button title={t.clearFilters} variant="outlined" onPress={() => onChange(noFilters)} />
+      <Button title={t.showDoctors} onPress={() => setOpen(false)} />
     </>
   );
 }

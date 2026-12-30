@@ -1,0 +1,26 @@
+<MudPaper Class="panel" Elevation="0">
+    <div class="panel-title">@L["Appointment activity"]</div>
+    <div class="muted">@L["Last 7 days"]</div>
+    <div class="bars">
+        @for (var index = 0; index < Days.Count; index++)
+        {
+            var day = Days[index];
+            <div class="bar-column" title="@Labels.Date(day.Date): @day.Count">
+                <span class="muted">@day.Count</span>
+                <div class="bar" style="--index: @index; height: @HeightOf(day)"></div>
+                <span class="muted">@day.Date.ToString("ddd", CultureInfo.CurrentUICulture)</span>
+            </div>
+        }
+    </div>
+</MudPaper>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<DayCount> Days { get; set; } = [];
+
+    // The busiest day fills two thirds of the chart so its labels still fit.
+    private string HeightOf(DayCount day)
+    {
+        var busiest = Math.Max(1, Days.Max(d => d.Count));
+        return string.Create(CultureInfo.InvariantCulture, $"{day.Count * 68.0 / busiest:0.#}%");
+    }
+}

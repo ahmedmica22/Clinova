@@ -1,0 +1,19 @@
+<MudPaper Class="panel" Elevation="0">
+    <div class="panel-title mb-1">@L["Doctors waiting for review"]</div>
+    @if (Doctors.Count == 0)
+    {
+        <div class="muted">@L["Nothing to show yet."]</div>
+    }
+    @foreach (var doctor in Doctors.Take(5))
+    {
+        <div class="queue-row" @key="doctor.Id">
+            <Initials Name="@doctor.Name" />
+            <MudText Typo="Typo.subtitle2">@doctor.Name</MudText>
+            <MudLink Href="/admin/verification" Class="queue-state">@L["Review"]</MudLink>
+        </div>
+    }
+</MudPaper>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<DoctorReviewItem> Doctors { get; set; } = [];
+}

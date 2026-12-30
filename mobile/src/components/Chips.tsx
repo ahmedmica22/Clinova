@@ -1,38 +1,44 @@
-import { Pressable, ScrollView, StyleSheet } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
+import { PressScale } from "./motion";
 import { Text } from "./Text";
-import { colors, spacing } from "./theme";
+import { colors, radius, spacing } from "./theme";
 
 interface Props<T> {
   options: readonly { value: T; label: string }[];
   selected: T;
   onSelect: (value: T) => void;
+  stretch?: boolean; // equal widths across the screen, for switching between two views
 }
 
-// A horizontal row of choices where one is selected.
-export function Chips<T extends string | number>({ options, selected, onSelect }: Props<T>) {
+// A row of choices where one is selected.
+export function Chips<T extends string | number>({ options, selected, onSelect, stretch = false }: Props<T>) {
+  const chips = options.map((option) => {
+    const active = option.value === selected;
+    return (
+      <PressScale
+        key={option.value}
+        accessibilityRole="button"
+        accessibilityState={{ selected: active }}
+        onPress={() => onSelect(option.value)}
+        style={[styles.chip, active && styles.active, stretch && styles.stretched]}
+      >
+        <Text style={[styles.label, active && styles.activeLabel]}>{option.label}</Text>
+      </PressScale>
+    );
+  });
+  if (stretch) return <View style={styles.row}>{chips}</View>;
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
-      {options.map((option) => {
-        const active = option.value === selected;
-        return (
-          <Pressable
-            key={option.value}
-            accessibilityRole="button"
-            accessibilityState={{ selected: active }}
-            onPress={() => onSelect(option.value)}
-            style={[styles.chip, active && styles.active]}
-          >
-            <Text style={active && styles.activeText}>{option.label}</Text>
-          </Pressable>
-        );
-      })}
+      {chips}
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { gap: spacing.small },
-  chip: { borderColor: colors.border, borderWidth: 1, borderRadius: 20, paddingHorizontal: spacing.large, paddingVertical: spacing.small, backgroundColor: colors.surface },
-  active: { backgroundColor: colors.primary, borderColor: colors.primary },
-  activeText: { color: colors.surface },
+  row: { flexDirection: "row", gap: spacing.small },
+  chip: { borderRadius: radius.pill, paddingHorizontal: spacing.large, paddingVertical: spacing.small, backgroundColor: colors.tint },
+  stretched: { flex: 1, alignItems: "center", paddingVertical: spacing.medium },
+  active: { backgroundColor: colors.primary },
+  label: { color: colors.primary, fontWeight: "600" },
+  activeLabel: { color: colors.surface },
 });

@@ -1,0 +1,32 @@
+<MudPaper Class="panel" Elevation="0">
+    <div class="panel-title mb-1">@L["Live queue"]</div>
+    @if (Waiting.Count == 0)
+    {
+        <div class="muted">@L["Nobody is waiting."]</div>
+    }
+    @foreach (var row in Waiting)
+    {
+        <div class="queue-row" @key="row.Id">
+            <Initials Name="@row.Patient" />
+            <div>
+                <MudText Typo="Typo.subtitle2">@row.Patient</MudText>
+                <div class="muted">@L["Queue number"] @row.QueueNumber · @L.Of(row.Status)</div>
+            </div>
+            @if (row.Id == NextId)
+            {
+                <span class="queue-state">@L["Next"]</span>
+            }
+        </div>
+    }
+</MudPaper>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<AppointmentRow> Rows { get; set; } = [];
+
+    private IReadOnlyList<AppointmentRow> Waiting => Rows
+        .Where(r => r.QueueNumber != null && r.Status is AppointmentStatus.Confirmed or AppointmentStatus.CheckedIn)
+        .OrderBy(r => r.QueueNumber).Take(6).ToList();
+
+    // Absent patients are skipped: the next one is the first who has arrived.
+    private int? NextId => Waiting.FirstOrDefault(r => r.Status == AppointmentStatus.CheckedIn)?.Id;
+}

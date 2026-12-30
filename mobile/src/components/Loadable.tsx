@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { useErrorText } from "../i18n/useErrorText";
 import { useLanguage } from "../i18n/LanguageContext";
 import { Button } from "./Button";
+import { Skeleton } from "./Skeleton";
 import { Text } from "./Text";
 import type { Load } from "./useLoad";
 
@@ -16,7 +17,7 @@ export function Loadable<T>({ load, children }: { load: Load<T>; children: (data
         <Button title={t.retry} variant="outlined" onPress={load.reload} />
       </>
     );
-  if (load.data === undefined) return <Text variant="muted">{t.loading}</Text>;
+  if (load.data === undefined) return <Skeleton label={t.loading} />;
   if (Array.isArray(load.data) && load.data.length === 0) return <Text variant="muted">{t.empty}</Text>;
   return <>{children(load.data)}</>;
 }

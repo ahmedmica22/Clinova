@@ -18,26 +18,37 @@ export default function RootLayout() {
   );
 }
 
-// Signed-out visitors can only reach sign-in and registration.
+// Signed-out visitors can only reach the welcome, sign-in and registration screens.
 function Navigation() {
   const { signedIn } = useSession();
   const { t, direction } = useLanguage();
   if (signedIn === null) return null;
   return (
     <LocaleProvider direction={direction}>
-      <View style={{ flex: 1, direction }}>
+      <View style={{ flex: 1, direction, backgroundColor: colors.background }}>
         <StatusBar style="dark" />
-        <Stack screenOptions={{ headerTintColor: colors.primary }}>
+        <Stack
+          screenOptions={{
+            animation: direction === "rtl" ? "slide_from_left" : "slide_from_right",
+            headerTintColor: colors.primary,
+            headerShadowVisible: false,
+            headerStyle: { backgroundColor: colors.background },
+            headerTitleStyle: { color: colors.text, fontWeight: "800" },
+            contentStyle: { backgroundColor: colors.background },
+          }}
+        >
           <Stack.Protected guard={signedIn}>
-            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-            <Stack.Screen name="book/[doctorId]" options={{ title: t.booking }} />
+            <Stack.Screen name="(tabs)" options={{ headerShown: false, animation: "fade" }} />
+            <Stack.Screen name="book/[doctorId]" options={{ title: t.booking, animation: "slide_from_bottom" }} />
             <Stack.Screen name="appointment/[id]" options={{ title: t.appointment }} />
+            <Stack.Screen name="records" options={{ title: t.records }} />
+            <Stack.Screen name="notifications" options={{ title: t.notifications }} />
             <Stack.Screen name="payments" options={{ title: t.payments }} />
-            <Stack.Screen name="assistant" options={{ title: t.assistant }} />
           </Stack.Protected>
           <Stack.Protected guard={!signedIn}>
-            <Stack.Screen name="sign-in" options={{ title: t.signIn }} />
-            <Stack.Screen name="register" options={{ title: t.createAccount }} />
+            <Stack.Screen name="welcome" options={{ headerShown: false, animation: "fade" }} />
+            <Stack.Screen name="sign-in" options={{ title: "" }} />
+            <Stack.Screen name="register" options={{ title: "" }} />
           </Stack.Protected>
         </Stack>
       </View>

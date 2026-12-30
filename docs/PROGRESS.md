@@ -589,3 +589,29 @@ Verification
 Not done
 - Load or performance testing (no agreed load), deployment, device run, real providers.
 - Not exercised in the browser: follow-up booking, receptionist editing.
+
+## 2026-12-30 — Visual redesign (web and patient app)
+
+What
+- Both apps follow the Figma colours and layouts (primary #087F8C, tint #E0F5F3).
+- Web: teal sidebar shell with the signed-in user, overview dashboard (totals, today's
+  appointments, live queue, seven-day activity, upcoming session, pending doctors),
+  split sign-in page, entrance, hover and count-up animations, dark mode kept.
+- Patient app: welcome and home screens; tabs are now Home, Explore, Bookings, Assistant
+  and Profile; records, notifications and payments open from Profile; upcoming/history
+  switch; booking is confirmed with a second tap and ends on a success screen.
+
+How
+- Colours live in ClinovaTheme.cs (web) and components/theme.ts (mobile).
+- Motion uses CSS and React Native's Animated API; no new dependency. Both respect the
+  reduce-motion setting.
+- One new application method, StatisticsService.DailyAsync, scoped like the reports.
+
+Verification
+- Build: 0 warnings, 0 errors. Mobile type check and Android bundle passed.
+- The eight verification scripts passed.
+- Browser, on ClinovaDb_Test: sign-in in Arabic and English, doctor and admin overview,
+  appointments and its action menu, clinics, users, reports, dark mode, phone width.
+
+Not done
+- The redesigned patient app has not been seen on a device or emulator.

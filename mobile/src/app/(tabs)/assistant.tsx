@@ -1,20 +1,18 @@
-import { useRouter } from "expo-router";
 import { useState } from "react";
-import { ActionMessage } from "../components/ActionMessage";
-import { Button } from "../components/Button";
-import { Field } from "../components/Field";
-import { Screen } from "../components/Screen";
-import { Text } from "../components/Text";
-import { History } from "../features/assistant/History";
-import { MessageBubble } from "../features/assistant/MessageBubble";
-import { useChat } from "../features/assistant/useChat";
-import { DoctorCard } from "../features/booking/DoctorCard";
-import { useLanguage } from "../i18n/LanguageContext";
+import { ActionMessage } from "../../components/ActionMessage";
+import { Button } from "../../components/Button";
+import { Field } from "../../components/Field";
+import { Screen } from "../../components/Screen";
+import { Text } from "../../components/Text";
+import { History } from "../../features/assistant/History";
+import { MessageBubble } from "../../features/assistant/MessageBubble";
+import { useChat } from "../../features/assistant/useChat";
+import { DoctorCard } from "../../features/booking/DoctorCard";
+import { useLanguage } from "../../i18n/LanguageContext";
 
 // Booking is never done from the chat: the patient picks a time on the booking screen.
 export default function Assistant() {
   const { t } = useLanguage();
-  const router = useRouter();
   const chat = useChat();
   const [question, setQuestion] = useState("");
   const [showHistory, setShowHistory] = useState(false);
@@ -44,12 +42,8 @@ export default function Assistant() {
       {chat.messages.map((message) => (
         <MessageBubble key={message.id} message={message} />
       ))}
-      {chat.doctors.map((doctor) => (
-        <DoctorCard
-          key={doctor.id}
-          doctor={doctor}
-          onBook={() => router.push({ pathname: "/book/[doctorId]", params: { doctorId: doctor.id, name: doctor.name } })}
-        />
+      {chat.doctors.map((doctor, index) => (
+        <DoctorCard key={doctor.id} doctor={doctor} order={index} />
       ))}
       <ActionMessage message={chat.message} />
       <Field label={t.question} value={question} onChangeText={setQuestion} maxLength={500} multiline autoCapitalize="sentences" />
