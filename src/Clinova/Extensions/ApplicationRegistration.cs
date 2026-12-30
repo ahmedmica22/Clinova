@@ -16,6 +16,7 @@ public static class ApplicationRegistration
         services.AddScoped<ScheduleService>();
         services.AddScoped<SessionService>();
         services.AddScoped<BookingService>();
+        services.AddScoped<PatientAppointmentService>();
         services.AddScoped<VisitService>();
         services.AddScoped<MedicalRecordService>();
         services.AddScoped<PrescriptionService>();

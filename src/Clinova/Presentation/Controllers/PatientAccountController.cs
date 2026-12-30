@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using Clinova.Application.Common;
+using Clinova.Application.DTOs;
 using Clinova.Application.Interfaces;
 using Clinova.Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
@@ -26,6 +27,10 @@ public sealed class PatientAccountController(
     [Authorize(Policy = "PatientApi")]
     [HttpGet("me")]
     public IActionResult Me() => Ok(new { userId = User.UserId() });
+
+    [Authorize(Policy = "PatientApi")]
+    [HttpGet("profile")]
+    public Task<AccountProfile> Profile() => accounts.GetProfileAsync(User);
 
     [Authorize(Policy = "PatientApi")]
     [HttpPost("profile")]

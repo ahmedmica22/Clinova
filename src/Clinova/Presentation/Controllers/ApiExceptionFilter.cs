@@ -1,13 +1,15 @@
 using System.Data.Common;
+using Clinova.Application.Common;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Localization;
 
 namespace Clinova.Presentation.Controllers;
 
 // Maps application and database failures to ProblemDetails for every API controller.
-public sealed class ApiExceptionFilter : IExceptionFilter
+public sealed class ApiExceptionFilter(IStringLocalizer<SharedText> text) : IExceptionFilter
 {
     public void OnException(ExceptionContext context)
     {
@@ -26,6 +28,7 @@ public sealed class ApiExceptionFilter : IExceptionFilter
         context.Result = new ObjectResult(new ProblemDetails
         {
             Status = status,
+            Detail = context.Exception.HasSafeMessage() ? text[context.Exception.Message].Value : null,
             Title = status switch
             {
                 403 => "Forbidden", 404 => "Not found", 400 => "Invalid request",

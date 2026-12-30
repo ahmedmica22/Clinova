@@ -15,7 +15,7 @@ continue through the remaining phases; finished ones are marked Awaiting review.
 | 08 | Payments & Reviews | Awaiting review | Payment, revenue and review checks passed on a test database. |
 | 09 | SignalR & Notifications | Awaiting review | Live update, inbox, reminder and retry checks passed; push is simulated. |
 | 10 | MudBlazor Dashboards | Awaiting review | Admin, doctor and receptionist screens walked through in a browser in English and Arabic. |
-| 11 | React Native Patient Application | Not started | |
+| 11 | React Native Patient Application | Blocked | Code complete and bundles for Android; not yet run on a device (Expo Go on the emulator is older than the app). |
 | 12 | Gemini AI Clinic Assistant | Not started | |
 | 13 | Testing, Polish & Deployment Preparation | Not started | |
 
@@ -516,3 +516,27 @@ Not exercised in the browser: rescheduling and cancellation dialogs, follow-up b
 file uploads, clinic/specialty/receptionist editing, review hiding with data, dark mode,
 phone-width layout, the doctor registration form. Dates print as yyyy-MM-dd and names,
 specialties and clinic names show as stored (not translated).
+
+## 2026-12-30 — Phase 11: Patient mobile app
+
+What changed
+- mobile/: Expo SDK 58 app with sign-in and registration, doctor search, fixed and queue
+  booking, reschedule, follow-up, cancel, queue place, demo payment and history, medical
+  records, prescription printing, reviews, notifications, account, Arabic/English with
+  right-to-left layout, live refresh over SignalR, and a placeholder assistant screen.
+- Tokens are kept in secure storage and renewed once on expiry.
+- Server: GET /api/patient/appointments, GET /api/patient/account/profile, and refusals
+  now carry the reason (Arabic when the app asks for it).
+- Dependencies (mobile only): expo, expo-router, expo-secure-store, expo-localization,
+  expo-print, @microsoft/signalr and their Expo peers.
+
+Verification
+- `npx tsc --noEmit` passed; `npx expo export --platform android` produced a bundle.
+- .local/verify-mobile.ps1 passed: every field the app reads, patient isolation and the
+  Arabic refusal. Server build 0 warnings, 0 errors.
+
+Not verified or not done
+- No screen has run on a device. Expo Go 57 is installed on the emulator; the app needs 58.
+- Real FCM push (no Firebase project); push is simulated on both sides.
+- iOS.
+- npm reports moderate advisories in Expo's own build tooling.

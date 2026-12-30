@@ -88,3 +88,28 @@ Remove the bootstrap password from user secrets after use. No account is created
 automatically on startup. No credentials are supplied in source.
 
 Email confirmation and email password recovery are deferred for the MVP. Registration and login work without email confirmation. Authenticated password change requires the current password.
+
+## Patient mobile app (mobile/)
+
+Expo (SDK 58) and React Native, for patients only. Arabic and English.
+
+Start the server on port 5146, then the app on an Android emulator:
+
+```powershell
+dotnet run --project src/Clinova --urls http://localhost:5146
+```
+
+```powershell
+npm --prefix mobile install
+```
+
+```powershell
+npm --prefix mobile run android
+```
+
+The emulator reaches the computer at `http://10.0.2.2:5146`, which is the default. For
+another device set `EXPO_PUBLIC_API_URL` in `mobile/.env.local`. Plain HTTP is for local
+development only. Expo Go must support SDK 58; Expo offers to update an older one.
+
+Push is simulated: the app registers a `sim-` device token. Real FCM needs a Firebase
+project and a development build. iOS needs macOS or a physical device and is untested.
