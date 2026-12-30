@@ -1,0 +1,21 @@
+@using System.Globalization
+<MudPaper Class="pa-4 mt-3">
+    <MudText Typo="Typo.h6" HtmlTag="h2">@L["Reviews"] (@Reviews.Total)</MudText>
+    @if (Reviews.Total == 0)
+    {
+        <MudText>@L["No reviews yet."]</MudText>
+    }
+    @foreach (var review in Reviews.Items)
+    {
+        <div class="py-2">
+            <MudRating SelectedValue="review.Rating" ReadOnly="true" Size="Size.Small" />
+            <MudText>@review.Comment</MudText>
+            <MudText Typo="Typo.caption">@review.CreatedAt.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)</MudText>
+        </div>
+    }
+</MudPaper>
+
+@code {
+    [Parameter, EditorRequired]
+    public PageResult<PublicReviewView> Reviews { get; set; } = null!;
+}

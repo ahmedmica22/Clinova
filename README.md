@@ -1,6 +1,6 @@
 # Clinova — Codex implementation handoff V1.2
 
-Clinova is an original clinic booking and management system. This repository holds the specification and the implementation in progress: the backend for Phases 01–07 is in src/Clinova. See docs/PROGRESS.md for what is approved and what is still missing.
+Clinova is an original clinic booking and management system. This repository holds the specification and the implementation: the server and management web in src/Clinova and the patient app in mobile/. All 13 phases are written; see docs/PROGRESS.md for what was verified and docs/LIMITATIONS.md before any real use.
 
 ## Files and precedence
 
@@ -133,3 +133,31 @@ dotnet user-secrets set "Assistant:Gemini:ApiKey" "<your key>" --project src/Cli
 `Assistant:Gemini:Model` overrides the default model id. Do not send real patient data: the
 free tier may use prompts to improve the provider's products, and the keyword filter that
 blocks medical or identifying text cannot catch everything.
+
+## Backup and restore
+
+The data lives in two places: the database and the uploaded verification documents in
+`src/Clinova/App_Data/verification` (or `VerificationStorage:Directory`). Copy both together.
+
+```powershell
+sqlcmd -S "(localdb)\MSSQLLocalDB" -E -b -Q "BACKUP DATABASE ClinovaDb TO DISK='D:\Backups\ClinovaDb.bak' WITH INIT, CHECKSUM"
+```
+
+```powershell
+sqlcmd -S "(localdb)\MSSQLLocalDB" -E -b -Q "RESTORE VERIFYONLY FROM DISK='D:\Backups\ClinovaDb.bak' WITH CHECKSUM"
+```
+
+Restoring replaces the current database and everything written since the backup is lost.
+Stop the application first, then:
+
+```powershell
+sqlcmd -S "(localdb)\MSSQLLocalDB" -E -b -Q "RESTORE DATABASE ClinovaDb FROM DISK='D:\Backups\ClinovaDb.bak' WITH REPLACE, CHECKSUM"
+```
+
+The backup folder must exist. Backups contain personal and clinical data: keep them
+protected and out of the repository.
+
+## Updating the database
+
+Back up, review `dotnet ef migrations script --idempotent --project src/Clinova`, then run
+`dotnet ef database update --project src/Clinova`. To undo a failed update, restore the backup.

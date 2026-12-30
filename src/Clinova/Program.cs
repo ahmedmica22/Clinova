@@ -39,6 +39,8 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 app.UseHttpsRedirection();
+app.UseSecurityHeaders();
+app.UseNotFoundPages();
 app.UseClinovaLocalization();
 app.UseAuthentication();
 app.UseAuthorization();

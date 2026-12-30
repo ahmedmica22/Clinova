@@ -32,6 +32,17 @@ public sealed class ReviewService(IClinovaDbContextFactory factory, TimeProvider
         return review.Id;
     }
 
+    // A doctor reads the same visible reviews the public does, newest first.
+    public async Task<PageResult<PublicReviewView>> OwnAsync(ClaimsPrincipal actor, CancellationToken ct)
+    {
+        await using var db = await factory.CreateAsync(ct);
+        var userId = await db.RequireRoleAsync(actor, "Doctor", ct);
+        var doctorId = await db.Doctors.Where(d => d.UserId == userId &&
+                d.VerificationStatus == DoctorVerificationStatus.Approved)
+            .Select(d => (int?)d.Id).SingleOrDefaultAsync(ct);
+        return doctorId is null ? new([], 0, 1, PageSize) : await ForDoctorAsync(doctorId.Value, 1, ct);
+    }
+
     public async Task<PageResult<PublicReviewView>> ForDoctorAsync(int doctorId, int page, CancellationToken ct)
     {
         if (page is < 1 or > 100000) throw new ArgumentException("Invalid page.");

@@ -309,7 +309,7 @@
   <data name="Working intervals must be valid and must not overlap." xml:space="preserve"><value>ساعات العمل يجب أن تكون صحيحة وغير متعارضة.</value></data>
   <data name="Available specialties:" xml:space="preserve"><value>التخصصات المتاحة:</value></data>
   <data name="Our clinics:" xml:space="preserve"><value>عياداتنا:</value></data>
-  <data name="I can find doctors, specialties and clinics, and remind you of your appointments." xml:space="preserve"><value>أقدر أدور على الأطباء والتخصصات والعيادات، وأفكرك بمواعيدك.</value></data>
+  <data name="Ask me for doctors, specialties or clinics. Book from the Doctors tab, change or cancel from Appointments (at least two hours before a fixed time), and find prescriptions in Records." xml:space="preserve"><value>اسألني عن الأطباء أو التخصصات أو العيادات. احجز من تبويب الأطباء، وغيّر أو ألغِ من مواعيدي (قبل الميعاد المحدد بساعتين على الأقل)، وستجد الروشتات في السجلات.</value></data>
   <data name="No doctor matches that. Try another specialty or area." xml:space="preserve"><value>لا يوجد طبيب مطابق. جرّب تخصصاً أو منطقة أخرى.</value></data>
   <data name="Doctors found:" xml:space="preserve"><value>الأطباء المطابقون:</value></data>
   <data name="[Removed: personal details]" xml:space="preserve"><value>[تم حذف بيانات شخصية]</value></data>
@@ -319,4 +319,7 @@
   <data name="You have no upcoming appointments." xml:space="preserve"><value>لا توجد مواعيد قادمة.</value></data>
   <data name="Your next appointment is with {0} on {1} at {2}. Open My appointments to change it." xml:space="preserve"><value>موعدك القادم مع {0} يوم {1} الساعة {2}. لتغييره افتح مواعيدي.</value></data>
   <data name="Write a question of up to 500 characters." xml:space="preserve"><value>اكتب سؤالاً لا يزيد عن 500 حرف.</value></data>
+  <data name="Account created. Sign in to complete your verification." xml:space="preserve"><value>تم إنشاء الحساب. سجّل الدخول لاستكمال التوثيق.</value></data>
+  <data name="Registration failed. Use a new email and a password of at least 6 characters with upper and lower case letters, a number and a symbol." xml:space="preserve"><value>تعذر التسجيل. استخدم بريدًا جديدًا وكلمة مرور من 6 أحرف على الأقل تحتوي على حرف كبير وصغير ورقم ورمز.</value></data>
+  <data name="Page not found" xml:space="preserve"><value>الصفحة غير موجودة</value></data>
 </root>

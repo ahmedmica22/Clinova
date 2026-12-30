@@ -1,5 +1,5 @@
 @* Offers only what makes sense for the visit's state; the services still enforce every rule. *@
-<MudMenu Icon="@Icons.Material.Filled.MoreVert" AriaLabel="@L["Actions"]" Dense="true">
+<MudMenu Icon="@Icons.Material.Filled.MoreVert" AriaLabel="@L["Actions"]" Dense="true" @ref="_menu">
     @if (Row.Status == AppointmentStatus.Confirmed)
     {
         @Item(AppointmentAction.CheckIn, "Check in")
@@ -38,6 +38,15 @@
     [Parameter] public bool IsDoctor { get; set; }
     [Parameter] public EventCallback<(AppointmentAction, AppointmentRow)> OnAction { get; set; }
 
+    private MudMenu _menu = default!;
+
     private RenderFragment Item(AppointmentAction action, string label) =>
-        @<MudMenuItem OnClick="() => OnAction.InvokeAsync((action, Row))">@L[label]</MudMenuItem>;
+        @<MudMenuItem OnClick="() => ChooseAsync(action)">@L[label]</MudMenuItem>;
+
+    // Close first: the action may open a dialog that stays up for a while.
+    private async Task ChooseAsync(AppointmentAction action)
+    {
+        await _menu.CloseMenuAsync();
+        await OnAction.InvokeAsync((action, Row));
+    }
 }

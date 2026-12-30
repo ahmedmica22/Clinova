@@ -3,6 +3,7 @@
 @inherits PageBase
 @inject DoctorProfileService Profiles
 @inject DoctorSearchService Catalog
+@inject ReviewService ReviewReader
 
 <PageHeading Title="My profile" />
 
@@ -14,11 +15,13 @@
         </MudAlert>
         <VerificationPanel Profile="_profile" Clinics="_clinics" Changed="ReloadAsync" />
         <ProfileForm Details="_profile.Details" Specialties="_specialties" OnSave="SaveAsync" />
+        <ReviewsPanel Reviews="_reviews!" />
     }
 </Loadable>
 
 @code {
     private OwnProfileView? _profile;
+    private PageResult<PublicReviewView>? _reviews;
     private IReadOnlyList<ClinicOption> _clinics = [];
     private IReadOnlyList<ClinicOption> _specialties = [];
 
@@ -27,6 +30,7 @@
         _profile = await Profiles.OwnProfileAsync(User, default);
         _clinics = await Catalog.GetClinicsAsync(default);
         _specialties = await Catalog.GetSpecialtiesAsync(default);
+        _reviews = await ReviewReader.OwnAsync(User, default);
     }
 
     private Task SaveAsync(DoctorDetails details) =>

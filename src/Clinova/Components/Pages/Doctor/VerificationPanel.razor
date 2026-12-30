@@ -5,7 +5,7 @@
 @* Clinic choice, documents and submission while not yet approved; the photo at any time. *@
 <MudPaper Class="pa-4 mb-4">
     <MudText Typo="Typo.h6">@L["Verification documents"]</MudText>
-    <ul>
+    <ul class="ps-6 my-2">
         @foreach (var document in Profile.Documents)
         {
             <li><MudLink Href="@($"/api/catalog/documents/{document.Id}")" Target="_blank">@L.Of(document.Type)</MudLink></li>

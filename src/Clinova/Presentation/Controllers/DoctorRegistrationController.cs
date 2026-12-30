@@ -21,8 +21,8 @@ public sealed class DoctorRegistrationController(IRegistrationService registrati
         if (!ModelState.IsValid) return BadRequest(ModelState);
         var result = await registration.RegisterDoctorAsync(request.Email, request.Password,
             request.FirstName, request.LastName, request.SpecialtyId, request.Qualifications, cancellationToken);
-        if (!result.Succeeded) return BadRequest(result.Errors);
-        return LocalRedirect("/account/login");
+        return LocalRedirect(result.Succeeded
+            ? "/account/login?registered=true" : "/account/register-doctor?failed=true");
     }
 }
 

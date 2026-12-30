@@ -9,6 +9,7 @@ import { Screen } from "../../components/Screen";
 import { Text } from "../../components/Text";
 import { useLoad } from "../../components/useLoad";
 import { DoctorCard } from "../../features/booking/DoctorCard";
+import { DoctorFilters, filterQuery, noFilters } from "../../features/booking/DoctorFilters";
 import { useSession } from "../../features/session/SessionContext";
 import { useLanguage } from "../../i18n/LanguageContext";
 
@@ -19,9 +20,10 @@ export default function Doctors() {
   const [name, setName] = useState("");
   const [specialtyId, setSpecialtyId] = useState(0);
   const [sort, setSort] = useState("fee");
+  const [filters, setFilters] = useState(noFilters);
   const [page, setPage] = useState(1);
 
-  const query = `name=${encodeURIComponent(name)}&sort=${sort}&page=${page}${specialtyId ? `&specialtyId=${specialtyId}` : ""}`;
+  const query = `name=${encodeURIComponent(name)}&sort=${sort}&page=${page}${specialtyId ? `&specialtyId=${specialtyId}` : ""}${filterQuery(filters)}`;
   const specialties = useLoad("specialties", () => api.get<Option[]>("/api/catalog/specialties"));
   const doctors = useLoad(query, () => api.get<Page<Doctor>>(`/api/catalog/doctors?${query}`));
   const filter = <T,>(apply: (value: T) => void) => (value: T) => {
@@ -46,9 +48,10 @@ export default function Doctors() {
         options={[
           { value: "fee", label: t.sortFee },
           { value: "rating", label: t.sortRating },
-          { value: "availability", label: t.sortAvailability },
+          { value: "earliest", label: t.sortEarliest },
         ]}
       />
+      <DoctorFilters value={filters} onChange={filter(setFilters)} />
       <Loadable load={doctors}>
         {(result) => (
           <>

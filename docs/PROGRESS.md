@@ -17,7 +17,7 @@ continue through the remaining phases; finished ones are marked Awaiting review.
 | 10 | MudBlazor Dashboards | Awaiting review | Admin, doctor and receptionist screens walked through in a browser in English and Arabic. |
 | 11 | React Native Patient Application | Blocked | Code complete and bundles for Android; not yet run on a device (Expo Go on the emulator is older than the app). |
 | 12 | Gemini AI Clinic Assistant | Awaiting review | Passed with the offline model; the Gemini adapter is untested against the real service. |
-| 13 | Testing, Polish & Deployment Preparation | Not started | |
+| 13 | Testing, Polish & Deployment Preparation | Awaiting review | Passed for the server and web; load testing and device run not done. See docs/LIMITATIONS.md. |
 
 Use status: Not started / In progress / Blocked / Awaiting review / Approved. After each phase add a dated record of files changed, build/test commands, actual results, assumptions and open questions. Await review before starting the next phase.
 
@@ -563,3 +563,29 @@ Limits
 - No Gemini key: the real service, its model id and quota behaviour are unverified.
 - Keyword checks are not complete protection. Offline understanding is basic.
 - The chat screen has not run on a device (see Phase 11).
+
+## 2026-12-30 — Phase 13: polish and deployment preparation
+
+Gaps found and closed
+- Discovery filters (governorate, area, clinic, fee, rating, availability) and the
+  earliest-appointment sort were missing from the patient app.
+- Doctors could not read their reviews on the web.
+- The action menu stayed open behind its dialog.
+- Unknown addresses showed an empty 404; they now show a translated screen. API and hub
+  responses keep their plain status.
+- Doctor registration gave raw JSON on failure and no message on success.
+- Added nosniff and same-origin referrer headers, the assistant's usage guidance,
+  backup/restore and update steps in README and docs/LIMITATIONS.md.
+
+Verification
+- Build: 0 warnings, 0 errors. Mobile type check and Android bundle passed.
+- The eight verification scripts passed, verify-mobile.ps1 after adding filter,
+  not-found, header and API-status checks.
+- Browser, on the disposable ClinovaDb_Test: reschedule, cancel, registration success and
+  failure, document upload and submission, clinic edit, new specialty, review hiding,
+  not-found page, doctor reviews, Arabic dark mode at phone width.
+- Backup, verify and restore of the test database: row and migration counts matched.
+
+Not done
+- Load or performance testing (no agreed load), deployment, device run, real providers.
+- Not exercised in the browser: follow-up booking, receptionist editing.

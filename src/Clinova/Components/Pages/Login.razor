@@ -5,6 +5,10 @@
 <PageTitle>@L["Management sign in"]</PageTitle>
 <MudPaper Class="pa-6">
     <MudText Typo="Typo.h5" HtmlTag="h1" GutterBottom="true">@L["Management sign in"]</MudText>
+    @if (Registered)
+    {
+        <MudAlert Severity="Severity.Success" Class="mb-3">@L["Account created. Sign in to complete your verification."]</MudAlert>
+    }
     @if (Failed)
     {
         <MudAlert Severity="Severity.Error" Class="mb-3">@L["Unable to sign in with those credentials."]</MudAlert>
@@ -21,4 +25,7 @@
 @code {
     [SupplyParameterFromQuery]
     public bool Failed { get; set; }
+
+    [SupplyParameterFromQuery]
+    public bool Registered { get; set; }
 }

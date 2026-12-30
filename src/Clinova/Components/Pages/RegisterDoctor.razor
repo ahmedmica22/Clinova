@@ -6,6 +6,10 @@
 <PageTitle>@L["Doctor registration"]</PageTitle>
 <MudPaper Class="pa-6">
     <MudText Typo="Typo.h5" HtmlTag="h1" GutterBottom="true">@L["Doctor registration"]</MudText>
+    @if (Failed)
+    {
+        <MudAlert Severity="Severity.Error" Class="mb-3">@L["Registration failed. Use a new email and a password of at least 6 characters with upper and lower case letters, a number and a symbol."]</MudAlert>
+    }
     <form class="plain-form" method="post" action="/account/doctor-registration" data-enhance="false">
         <AntiforgeryToken />
         <label>@L["First name"] <input name="FirstName" required maxlength="200" /></label>
@@ -27,6 +31,9 @@
 </MudPaper>
 
 @code {
+    [SupplyParameterFromQuery]
+    public bool Failed { get; set; }
+
     private IReadOnlyList<ClinicOption> _specialties = [];
 
     protected override async Task OnInitializedAsync() => _specialties = await Catalog.GetSpecialtiesAsync(default);

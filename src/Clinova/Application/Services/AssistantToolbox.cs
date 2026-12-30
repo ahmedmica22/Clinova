@@ -9,13 +9,17 @@ public sealed class AssistantToolbox(DoctorSearchService search, IStringLocalize
 {
     private const int ShownDoctors = 5;
 
+    private const string Guide = "Ask me for doctors, specialties or clinics. Book from the Doctors tab, " +
+        "change or cancel from Appointments (at least two hours before a fixed time), and find " +
+        "prescriptions in Records.";
+
     public async Task<(string Answer, IReadOnlyList<DoctorResult> Doctors)> RunAsync(AssistantChoice choice,
         CancellationToken ct) => choice.Tool switch
     {
         AssistantTool.SearchDoctors => await DoctorsAsync(choice, ct),
         AssistantTool.ListSpecialties => (Names("Available specialties:", await search.GetSpecialtiesAsync(ct)), []),
         AssistantTool.ListClinics => (Names("Our clinics:", await search.GetClinicsAsync(ct)), []),
-        _ => (text["I can find doctors, specialties and clinics, and remind you of your appointments."], [])
+        _ => (text[Guide], [])
     };
 
     // Arguments come from a model, so each one is checked before it reaches the search.
