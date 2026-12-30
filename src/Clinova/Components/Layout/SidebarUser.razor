@@ -7,12 +7,12 @@
             <div class="sidebar-account-name" title="@_name">@_name</div>
             <div class="sidebar-account-email" title="@_email">@_email</div>
         </div>
+        <form class="sidebar-signout-form" method="post" action="/account/logout" data-enhance="false">
+            <AntiforgeryToken />
+            <MudIconButton ButtonType="ButtonType.Submit" Class="sidebar-signout" Size="Size.Small" Color="Color.Default"
+                           Icon="@Icons.Material.Filled.Logout" aria-label="@L["Sign out"]" title="@L["Sign out"]" />
+        </form>
     </div>
-    <form method="post" action="/account/logout" data-enhance="false">
-        <AntiforgeryToken />
-        <MudButton ButtonType="ButtonType.Submit" Class="sidebar-signout" Size="Size.Small" Color="Color.Default"
-                   StartIcon="@Icons.Material.Filled.Logout">@L["Sign out"]</MudButton>
-    </form>
 </div>
 
 @code {

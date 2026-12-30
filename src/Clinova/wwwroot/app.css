@@ -126,7 +126,7 @@ h1:focus {
 .sidebar-account {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     min-width: 0;
     padding: 10px;
     border: 1px solid var(--mud-palette-lines-default);
@@ -157,10 +157,22 @@ h1:focus {
     margin-top: 2px;
 }
 
-.sidebar-signout {
-    width: 100%;
-    justify-content: flex-start;
-    margin-top: 8px;
+.sidebar-signout-form {
+    flex: 0 0 auto;
+    margin: 0;
+}
+
+.sidebar-signout-form .sidebar-signout {
+    margin: 0;
+    border: 0;
+    background: transparent;
+    transition: color 0.25s, background-color 0.25s, transform 0.15s var(--clinova-ease);
+}
+
+.sidebar-signout-form .sidebar-signout:hover,
+.sidebar-signout-form .sidebar-signout:focus-visible {
+    color: var(--mud-palette-error);
+    background: color-mix(in srgb, var(--mud-palette-error) 14%, transparent);
 }
 
 .avatar {
