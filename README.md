@@ -113,3 +113,23 @@ development only. Expo Go must support SDK 58; Expo offers to update an older on
 
 Push is simulated: the app registers a `sim-` device token. Real FCM needs a Firebase
 project and a development build. iOS needs macOS or a physical device and is untested.
+
+## Clinic assistant
+
+Patients only, from the mobile app. By default an offline model picks the lookup from
+keywords and nothing leaves the server. The model only chooses one of four public lookups;
+the reply is built from system data and nothing is booked from the chat.
+
+To try Gemini with synthetic data only:
+
+```powershell
+dotnet user-secrets set "Assistant:Provider" "Gemini" --project src/Clinova
+```
+
+```powershell
+dotnet user-secrets set "Assistant:Gemini:ApiKey" "<your key>" --project src/Clinova
+```
+
+`Assistant:Gemini:Model` overrides the default model id. Do not send real patient data: the
+free tier may use prompts to improve the provider's products, and the keyword filter that
+blocks medical or identifying text cannot catch everything.

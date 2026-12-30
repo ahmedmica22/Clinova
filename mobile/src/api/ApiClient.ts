@@ -41,6 +41,10 @@ export class ApiClient {
     return this.send<T>("POST", path, body);
   }
 
+  delete(path: string) {
+    return this.send<void>("DELETE", path);
+  }
+
   private async send<T>(method: string, path: string, body?: unknown): Promise<T> {
     let response = await this.fetch(method, path, body);
     if (response.status === 401 && this.session && (await this.renew()))

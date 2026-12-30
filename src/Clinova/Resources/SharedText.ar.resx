@@ -307,4 +307,16 @@
   <data name="Unknown device platform." xml:space="preserve"><value>نوع الجهاز غير معروف.</value></data>
   <data name="Unknown sort." xml:space="preserve"><value>طريقة الترتيب غير معروفة.</value></data>
   <data name="Working intervals must be valid and must not overlap." xml:space="preserve"><value>ساعات العمل يجب أن تكون صحيحة وغير متعارضة.</value></data>
+  <data name="Available specialties:" xml:space="preserve"><value>التخصصات المتاحة:</value></data>
+  <data name="Our clinics:" xml:space="preserve"><value>عياداتنا:</value></data>
+  <data name="I can find doctors, specialties and clinics, and remind you of your appointments." xml:space="preserve"><value>أقدر أدور على الأطباء والتخصصات والعيادات، وأفكرك بمواعيدك.</value></data>
+  <data name="No doctor matches that. Try another specialty or area." xml:space="preserve"><value>لا يوجد طبيب مطابق. جرّب تخصصاً أو منطقة أخرى.</value></data>
+  <data name="Doctors found:" xml:space="preserve"><value>الأطباء المطابقون:</value></data>
+  <data name="[Removed: personal details]" xml:space="preserve"><value>[تم حذف بيانات شخصية]</value></data>
+  <data name="Please do not share phone, ID, card numbers or email addresses here." xml:space="preserve"><value>من فضلك لا تكتب أرقام هاتف أو بطاقة أو بريداً إلكترونياً هنا.</value></data>
+  <data name="I cannot give medical advice. Book a doctor to discuss it. In an emergency call 123." xml:space="preserve"><value>لا أستطيع تقديم نصيحة طبية. احجز مع طبيب لمناقشة الأمر. في الطوارئ اتصل بـ 123.</value></data>
+  <data name="The assistant is unavailable right now. Please try again later." xml:space="preserve"><value>المساعد غير متاح الآن. حاول مرة أخرى لاحقاً.</value></data>
+  <data name="You have no upcoming appointments." xml:space="preserve"><value>لا توجد مواعيد قادمة.</value></data>
+  <data name="Your next appointment is with {0} on {1} at {2}. Open My appointments to change it." xml:space="preserve"><value>موعدك القادم مع {0} يوم {1} الساعة {2}. لتغييره افتح مواعيدي.</value></data>
+  <data name="Write a question of up to 500 characters." xml:space="preserve"><value>اكتب سؤالاً لا يزيد عن 500 حرف.</value></data>
 </root>

@@ -10,6 +10,7 @@ export function useErrorText() {
     if (error.message) return error.message;
     if (error.status === 403) return t.forbidden;
     if (error.status === 404) return t.notFound;
+    if (error.status === 429) return t.tooMany;
     return t.failed;
   };
 }

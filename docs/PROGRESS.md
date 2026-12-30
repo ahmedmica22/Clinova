@@ -16,7 +16,7 @@ continue through the remaining phases; finished ones are marked Awaiting review.
 | 09 | SignalR & Notifications | Awaiting review | Live update, inbox, reminder and retry checks passed; push is simulated. |
 | 10 | MudBlazor Dashboards | Awaiting review | Admin, doctor and receptionist screens walked through in a browser in English and Arabic. |
 | 11 | React Native Patient Application | Blocked | Code complete and bundles for Android; not yet run on a device (Expo Go on the emulator is older than the app). |
-| 12 | Gemini AI Clinic Assistant | Not started | |
+| 12 | Gemini AI Clinic Assistant | Awaiting review | Passed with the offline model; the Gemini adapter is untested against the real service. |
 | 13 | Testing, Polish & Deployment Preparation | Not started | |
 
 Use status: Not started / In progress / Blocked / Awaiting review / Approved. After each phase add a dated record of files changed, build/test commands, actual results, assumptions and open questions. Await review before starting the next phase.
@@ -540,3 +540,26 @@ Not verified or not done
 - Real FCM push (no Firebase project); push is simulated on both sides.
 - iOS.
 - npm reports moderate advisories in Expo's own build tooling.
+
+## 2026-12-30 — Phase 12: AI clinic assistant
+
+What changed
+- /api/patient/assistant: ask, list, read and delete own conversations; ten questions a
+  minute per patient. Chat screen with history in the mobile app.
+- IAssistantModel picks one of four public lookups (doctors, specialties, clinics, help).
+  FakeAssistantModel is the default; GeminiAssistantModel (generateContent over HttpClient)
+  is used only when configured. Existing Conversation tables; no migration.
+- Checked on the server before any provider: identifiers are removed and not stored,
+  medical questions are refused, appointment questions are answered locally.
+- Booking from the chat opens the normal booking screen, which is the confirmation.
+
+Verification
+- .local/run-regression.ps1 passed all eight scripts, including verify-assistant.ps1
+  (refusals, isolation between patients, history, deletion, rate limit, Arabic).
+- .local/check-assistant: policy cases and the Gemini adapter against a stub response.
+- Mobile type check and Android bundle passed.
+
+Limits
+- No Gemini key: the real service, its model id and quota behaviour are unverified.
+- Keyword checks are not complete protection. Offline understanding is basic.
+- The chat screen has not run on a device (see Phase 11).

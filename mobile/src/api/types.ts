@@ -145,3 +145,24 @@ export interface Notification {
 export interface NotificationPage extends Page<Notification> {
   unread: number;
 }
+
+export const SenderType = { Patient: 1, Assistant: 2 } as const;
+
+export interface Conversation {
+  id: number;
+  title: string;
+  updatedAt: string;
+}
+
+export interface ChatMessage {
+  id: number;
+  sender: number;
+  content: string;
+}
+
+export interface AssistantReply {
+  conversationId: number;
+  question: ChatMessage;
+  answer: ChatMessage;
+  doctors: Doctor[];
+}

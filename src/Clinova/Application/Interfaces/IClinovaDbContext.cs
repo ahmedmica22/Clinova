@@ -46,6 +46,8 @@ public interface IClinovaDbContext : IAsyncDisposable
     DbSet<Review> Reviews { get; }
     DbSet<Notification> Notifications { get; }
     DbSet<AuditLog> AuditLogs { get; }
+    DbSet<Conversation> Conversations { get; }
+    DbSet<ChatMessage> ChatMessages { get; }
     IQueryable<UserAccount> UserAccounts { get; }
     IQueryable<UserRoleName> UserRoleNames { get; }
 

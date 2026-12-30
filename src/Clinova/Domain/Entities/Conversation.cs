@@ -23,4 +23,6 @@ public sealed class Conversation
     public string Title { get; private set; } = null!;
     public DateTimeOffset CreatedAt { get; private set; }
     public DateTimeOffset UpdatedAt { get; private set; }
+
+    public void Touch(DateTimeOffset at) => UpdatedAt = at;
 }

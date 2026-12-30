@@ -92,7 +92,14 @@ export const en = {
   // Notifications
   markAllRead: "Mark all as read",
   // Assistant
-  assistantSoon: "The assistant arrives in the next phase.",
+  assistantNote: "Finds doctors and clinics. It gives no medical advice. Do not type personal details.",
+  question: "Your question",
+  send: "Send",
+  newConversation: "New conversation",
+  history: "Earlier conversations",
+  open: "Open",
+  delete: "Delete",
+  tooMany: "Too many requests. Wait a minute and try again.",
   statuses: ["", "Confirmed", "Checked in", "In consultation", "Completed", "Cancelled", "Missed"],
   transactions: ["", "Pending", "Succeeded", "Failed"],
   notices: [

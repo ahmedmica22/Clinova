@@ -15,10 +15,11 @@ builder.Services.AddScoped<UiActions>();
 builder.Services.AddControllersWithViews();
 builder.Services.AddProblemDetails();
 builder.Services.AddLiveUpdates();
-builder.Services.AddAccountRateLimiting();
+builder.Services.AddClinovaRateLimiting();
 
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddAssistant(builder.Configuration);
 // Must follow AddInfrastructure, which registers Identity and its default schemes.
 builder.Services.AddClinovaAuthentication(builder.Configuration);
 
