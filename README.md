@@ -20,8 +20,8 @@ No API keys, real patient information, or real payment credentials are included.
 
 ## Local development
 
-Prerequisite: .NET SDK 11.0.101 (global.json permits servicing patches). The single
-production project targets net11.0 and uses MudBlazor 9.17.0.
+Prerequisite: the .NET 10 SDK (global.json accepts 10.0.100 or a newer 10.0 feature band, not a
+newer major). The single production project targets net10.0 and uses MudBlazor 9.17.0.
 
 Run from the repository root:
 
@@ -62,11 +62,11 @@ or passwords. The application does not apply migrations automatically.
 
 ## Phase 04 authentication configuration
 
-JWT bearer 11.0.1 targets net11.0 and matches ASP.NET Core 11.0.1.
+JWT bearer 10.0.16 targets net10.0 and matches ASP.NET Core 10.0.16.
 Set Jwt:Key through user secrets or a secure deployment secret. Use at least
 32 cryptographically random bytes. Jwt:Issuer and Jwt:Audience have nonsecret
-defaults in appsettings.json. Tokens expire after 15 minutes. Patient API and
-SignalR require bearer authentication. Management uses Identity cookies and
+defaults in appsettings.json. Tokens expire after 15 minutes. The patient
+API requires bearer authentication. Management uses Identity cookies and
 antiforgery-protected form posts.
 
 Patient login also returns a refresh token (valid 30 days). POST
@@ -86,6 +86,14 @@ dotnet run --project src/Clinova -- --bootstrap-admin
 The command rejects non-Development environments and an existing administrator.
 Remove the bootstrap password from user secrets after use. No account is created
 automatically on startup. No credentials are supplied in source.
+
+Demo data (Development only): after the administrator exists, set DemoData:Password in
+user secrets and run the command below. It adds invented clinics, doctors with two weeks of
+sessions, and patients. Running it again only adds what is missing.
+
+```powershell
+dotnet run --project src/Clinova -- --seed-demo
+```
 
 Email confirmation and email password recovery are deferred for the MVP. Registration and login work without email confirmation. Authenticated password change requires the current password.
 
@@ -113,26 +121,6 @@ development only. Expo Go must support SDK 58; Expo offers to update an older on
 
 Push is simulated: the app registers a `sim-` device token. Real FCM needs a Firebase
 project and a development build. iOS needs macOS or a physical device and is untested.
-
-## Clinic assistant
-
-Patients only, from the mobile app. By default an offline model picks the lookup from
-keywords and nothing leaves the server. The model only chooses one of four public lookups;
-the reply is built from system data and nothing is booked from the chat.
-
-To try Gemini with synthetic data only:
-
-```powershell
-dotnet user-secrets set "Assistant:Provider" "Gemini" --project src/Clinova
-```
-
-```powershell
-dotnet user-secrets set "Assistant:Gemini:ApiKey" "<your key>" --project src/Clinova
-```
-
-`Assistant:Gemini:Model` overrides the default model id. Do not send real patient data: the
-free tier may use prompts to improve the provider's products, and the keyword filter that
-blocks medical or identifying text cannot catch everything.
 
 ## Backup and restore
 

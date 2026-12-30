@@ -2,7 +2,7 @@
 
 ## Hosting and dependency flow
 
-One .NET project and production assembly: Clinova. Blazor Web App configured for InteractiveServer (not WebAssembly), MudBlazor, controller API endpoints and authorized application SignalR hubs share one ASP.NET Core host and SQL Server database.
+One .NET project and production assembly: Clinova. Blazor Web App configured for InteractiveServer (not WebAssembly), MudBlazor and controller API endpoints share one ASP.NET Core host and SQL Server database.
 
 Patient mobile -> HTTP API controller -> Application use case -> Domain + infrastructure ports -> EF Core.  
 Management browser -> Blazor server circuit -> Razor component -> same Application use case -> Domain + infrastructure ports -> EF Core.
@@ -22,7 +22,7 @@ Use the canonical target structure in docs/FOLDER_STRUCTURE.md. The single appli
 - One ApplicationDbContext model; IDbContextFactory for separate operation contexts, plus correctly scoped Identity store contexts as required. Transactions need one operation context, not one context per individual write. Use Fluent API entity configurations and relational indexes. DTOs are explicitly mapped and entities never serialized directly as API responses.
 - REST API: resource-oriented routes, appropriate HTTP codes, ProblemDetails and consistent validation. Propagate CancellationToken through I/O as appropriate. Use pagination, projections and read-only queries for listings.
 - Blazor Server: management role checks in navigation AND application services, MudBlazor shared components, responsive/RTL, accessibility, connection and loading states. Never use a circuit-scoped DbContext for concurrent/long-lived operations.
-- Application SignalR: target authorized user/clinic/doctor groups, do not broadcast sensitive or unrelated data; emit minimal data-change events after database commit. Implement reconnect and authoritative data refresh. The Blazor circuit itself uses SignalR; application events are separate.
+- Live refresh: after a database commit, management screens are told in-process (LiveFeed) and read the data again; only the users concerned are notified. There is no application SignalR hub. The Blazor circuit is part of the framework.
 - FCM: server-side push adapter with fake/no-op development adapter when credentials are absent. Durable scheduled notifications and controlled retries via BackgroundService; avoid clinical information in push payloads.
 - Gemini REST integration via HttpClient and protected server-side key; tool/function calls restricted to permitted typed backend methods; patient personal information remains local. Do not expose secrets or arbitrary database access. Keep provider adapter independently replaceable.
 - Mock payment: backend generates result and validates amount from appointment. Demonstrate fake input or predefined test card without collecting actual card fields. Explicit test-mode UI and simulated status. Keep real payment providers out of scope.

@@ -13,7 +13,7 @@ continue through the remaining phases; finished ones are marked Awaiting review.
 | 06 | Scheduling & Appointment Booking | Approved | Booking, queue, follow-up, no-show and closure checks passed on LocalDB. Booking rules approved (IMPLEMENTATION_PLAN.md). |
 | 07 | Medical Records & Prescriptions | Approved | Records, prescriptions, revisions, completion and access checks passed on LocalDB. |
 | 08 | Payments & Reviews | Awaiting review | Payment, revenue and review checks passed on a test database. |
-| 09 | SignalR & Notifications | Awaiting review | Live update, inbox, reminder and retry checks passed; push is simulated. |
+| 09 | Live refresh & Notifications | Awaiting review | Live update, inbox, reminder and retry checks passed; push is simulated. |
 | 10 | MudBlazor Dashboards | Awaiting review | Admin, doctor and receptionist screens walked through in a browser in English and Arabic. |
 | 11 | React Native Patient Application | Blocked | Code complete and bundles for Android; not yet run on a device (Expo Go on the emulator is older than the app). |
 | 12 | Gemini AI Clinic Assistant | Awaiting review | Passed with the offline model; the Gemini adapter is untested against the real service. |
@@ -25,7 +25,7 @@ Use status: Not started / In progress / Blocked / Awaiting review / Approved. Af
 ## 2026-12-28 — Phase 01
 
 **What:** Created Clinova.sln and exactly one production project,
-src/Clinova/Clinova.csproj, targeting net11.0 with assembly/root namespace Clinova.
+src/Clinova/Clinova.csproj, with assembly/root namespace Clinova.
 Configured InteractiveServer globally, MudBlazor providers and shared theme layout,
 a branded home page, and GET /api/health through a REST controller.
 
@@ -41,8 +41,7 @@ DBML, and all pages extracted from both database PDFs. PDF logical design is
 not treated as tested SQL. Repository initially contained only these documents;
 git status reported that this directory is not a Git repository.
 
-**Versions:** Installed SDK 11.0.101; ASP.NET Core runtime 11.0.1; target net11.0;
-MudBlazor 9.17.0 (NuGet compatibility checked). global.json pins the SDK feature
+**Versions:** MudBlazor 9.17.0 (NuGet compatibility checked). global.json pins the SDK feature
 band with latestPatch roll-forward. No SDK upgrade was performed.
 
 **Changed files:** Clinova.sln, global.json, .editorconfig, .gitignore, README.md,
@@ -87,7 +86,7 @@ in the approved plan; no later phase has started.
 Core configurations under src/Clinova/Domain and
 src/Clinova/Infrastructure/Persistence/Configurations. Updated Clinova.csproj
 with Microsoft.EntityFrameworkCore.SqlServer and
-Microsoft.AspNetCore.Identity.EntityFrameworkCore 11.0.1. Updated this tracker.
+Microsoft.AspNetCore.Identity.EntityFrameworkCore. Updated this tracker.
 
 **Why and how:** Domain types use private setters and constructors. Appointment
 encapsulates check-in, consultation start and completion checks. Infrastructure
@@ -121,7 +120,7 @@ No additional production project was created.
 **What:** Added ApplicationDbContext, runtime DbContext factory and Identity
 store registration, a design-time factory, deterministic role and synthetic
 clinic/specialty seeds, and the InitialCreate migration and snapshot.
-Added EF Design and local dotnet-ef 11.0.1 tooling. Updated run instructions.
+Added EF Design and local dotnet-ef tooling. Updated run instructions.
 
 **Why and how:** Infrastructure owns EF and Identity. Built-in DI provides
 short-lived contexts for business operations. The design-time factory supports
@@ -171,9 +170,8 @@ expiry, active account, security stamp and current roles. Cookie form posts
 require antiforgery tokens. Built-in DI wires the reset delivery abstraction.
 No signing key or bootstrap credentials are committed.
 
-**Dependencies:** Microsoft.AspNetCore.Authentication.JwtBearer 11.0.1 targets
-net11.0. Microsoft.Bcl.Cryptography was already transitive. Its direct version
-override to 11.0.1 resolves GHSA-jhxf-6qff-p2jg reported for 10.0.2.
+**Dependencies:** Microsoft.AspNetCore.Authentication.JwtBearer was added. Microsoft.Bcl.Cryptography
+was already transitive. Its direct version override resolves GHSA-jhxf-6qff-p2jg reported for 10.0.2.
 The patched version matches the target runtime.
 
 **Files:** Clinova.csproj, Program.cs, appsettings.json,
@@ -615,3 +613,273 @@ Verification
 
 Not done
 - The redesigned patient app has not been seen on a device or emulator.
+
+## UI cleanup (2026-12-30)
+
+What: one look for every management page, and a clearer empty state in the patient app.
+Why: tables had no headers, filters and buttons floated loose, and pages did not look alike.
+How: shared parts (DataCard, PersonCell, Pill, Pager, stat card icons, loading and empty states),
+styles in wwwroot/components.css, outlined compact fields, navigation icons, Arabic texts for
+the new strings, and EmptyState in the patient app. No business rule or dependency changed.
+
+Verification
+- Web compile: 0 warnings, 0 errors. Patient app type check passed.
+- Not run, not looked at in a browser or on a device, and no verification scripts, as requested.
+
+## Demo data (2026-12-30)
+
+What: a `--seed-demo` command that fills the development database.
+Why: the screens and the patient app need clinics, doctors, sessions and patients to show.
+How: DemoData holds invented people and places; DemoDataSeeder adds them through the existing
+registration, clinic, schedule and session services. Development only; the password comes from
+configuration and is not in git.
+
+Verification
+- Compile: 0 warnings, 0 errors. The command finished with exit code 0 on ClinovaDb.
+- The running API lists the 10 new doctors and 4 new clinics, each doctor with open sessions.
+- Signing in with a demo account was not tried.
+
+## Dark mode is remembered (2026-12-30)
+
+What: the web app keeps the light or dark choice after a refresh.
+Why: the choice lived only in the page, so every reload returned to light.
+How: theme.js saves a cookie on toggle; ThemePreference reads it in App.razor, which hands it to
+the layout, so the server renders the right theme from the first paint.
+
+Verification
+- Compile: 0 warnings, 0 errors.
+- On a temporary local instance, signed in as a demo doctor: dark mode stayed after a reload.
+
+## Live connection sign-in (2026-12-30)
+
+What: the patient app no longer fails the live connection with 401.
+Why: access tokens last 15 minutes; requests renewed them, the SignalR connection did not.
+How: ApiClient.liveAccessToken makes one signed-in request, which renews an expired token, before
+SignalR connects or reconnects. SignalR errors are no longer shown as red screens.
+
+Verification
+- Type check passed. The hub accepts a fresh demo patient token (200) and rejects a bad one (401).
+- Not tried on the phone, and not with a token that had expired.
+
+## Live updates removed from the patient app (2026-12-30)
+
+What: the patient app no longer connects to SignalR. This replaces the previous entry.
+Why: the user asked for it. It departs from the SignalR rule for mobile in AGENTS.md.
+How: LiveContext and @microsoft/signalr are gone. Screens read data when shown, on pull to
+refresh and when the app returns to the front. The server hub /hubs/patient is still there, unused.
+
+Verification
+- Type check passed and Expo built the iOS bundle without SignalR.
+- Not tried on the phone.
+
+## Queue place refresh (2026-12-30)
+
+What: the queue card reads the place again every 30 seconds while the appointment is open.
+Why: without live updates the number only changed on pull to refresh.
+How: a timer that runs while the screen has focus; a changed status reloads the appointment.
+
+Verification
+- Type check passed and Expo built the iOS bundle.
+- Not tried on the phone or with a real queue.
+
+## Assistant removed from the patient app (2026-12-30)
+
+What: the patient app no longer has the clinic assistant tab.
+Why: the user asked for it.
+How: the tab, its screen, features/assistant, its types and texts are gone. The server side
+(assistant endpoints, model adapters and conversation tables) is unchanged and unused by the app.
+
+Verification
+- Type check passed and Expo built the iOS bundle without the assistant.
+- Not tried on the phone.
+
+## Assistant removed from the server (2026-12-30)
+
+What: the clinic assistant is gone from the server too. This replaces the previous entry and
+ends Phase 12.
+Why: the user asked for it, knowing the saved conversations would be deleted.
+How: services, model adapters, controller, rate limit, entities and README section removed.
+Migration RemoveAssistant drops ChatMessages and Conversations. Older planning documents and
+the business presentation still describe the assistant.
+
+Verification
+- Build: 0 warnings, 0 errors. Migration applied to ClinovaDb (1 conversation, 6 messages lost).
+- The restarted server answers, and the assistant addresses no longer exist.
+
+## Target framework moved to .NET 10 (2026-12-30)
+
+What: the project targets .NET 10. Microsoft packages and dotnet-ef are 10.0.16. Earlier phases
+were built before this move; the checks below repeat them on .NET 10.
+Why: the user asked for .NET 10.
+How: retargeted the project, replaced the BasePath component with a base element, and removed
+the LastMigrationId property from the EF snapshot. global.json pins the .NET 10 SDK
+(10.0.100 or a newer 10.0 feature band); SDK 10.0.405 is installed.
+
+Verification
+- Build: 0 warnings, 0 errors. EF reports no model changes since the last migration.
+- .local/run-regression.ps1 on the disposable test database: auth, catalog, scheduling,
+  remaining, payments, notifications and mobile all exit 0.
+- Development server: health, doctor list and demo doctor sign-in with the overview page work.
+
+Built from clean with SDK 10.0.405 (0 warnings, 0 errors); the regression scripts all exit 0 with it.
+.NET 11 is still on the development machine: Visual Studio 2026 installed it and manages it.
+
+## Dark mode on the sign-in pages (2026-12-30)
+
+What: sign-in, doctor registration and the other public pages follow the saved light or dark
+choice and have their own toggle. This replaces the earlier note that these pages stay light.
+How: PublicLayout reads the same cookie as the management layout. These pages are not
+interactive, so the toggle saves the choice in theme.js and reloads the page.
+
+Verification
+- Server rebuilt and started; the sign-in page renders the dark palette with the dark cookie and
+  the light one without it. In the browser the toggle switches both ways and registration is dark.
+
+## Mobile form redesign (2026-12-30)
+
+What: new input design in the patient app (label above, icon, focus colour, show/hide password),
+registration and sign-in laid out in cards, first and last name side by side, dashes added to the
+birth date while typing, a password hint that turns green, and boxed error messages.
+How: Field and ActionMessage carry the design, so the other forms follow it.
+
+Verification
+- TypeScript check passes. Registration viewed in the Expo web preview at phone width, light and
+  dark; typing the date and the password behaves as described. Sign-in viewed in light.
+  Not checked on a device or in Arabic.
+
+## Patient app: doctor list and profile redesign (2026-12-30)
+
+What: the doctor list and doctor profile follow the layout the owner shared, in Clinova colours.
+List: area picker, search, sort and filter buttons, and a card with photo, stars, facts,
+availability and a Book button. Profile: header, fees and clinic, three days side by side with a
+Book button, a folding About section and the reviews summary. DayStrip.tsx was replaced by
+DayColumns.tsx.
+How: the public doctor search now also returns the clinic address and the number of visible
+reviews (no database change). Waiting time, clinic photos, sub-specialties, clinic and assistant
+ratings, map and favourites were left out: the system does not hold that data.
+
+Verification
+- TypeScript check passes; the server builds and runs. In the Expo web preview at phone width the
+  list was viewed in light and dark, and the profile in light; picking a day shows its session.
+  No booking was made. The reviews block was not seen: no doctor on screen had reviews.
+  Not checked on a device or in Arabic.
+
+## Test doctor photos (2026-12-30)
+
+What: every test doctor has an illustrated profile photo (drawings, not real people).
+How: .local/draw-doctor-photos.ps1 draws them; --seed-demo now uploads the drawing named after
+each doctor that has none (DemoPhotoSeeder, folder from DemoData:PhotoFolder), through the same
+use case as a normal upload. One hand-uploaded test photo was replaced; its file is kept in
+App_Data/verification.
+
+Verification
+- The seed ran with exit 0 and the public photo endpoint answers for all eleven doctors.
+
+## Own profile photo (2026-12-30)
+
+What: doctors (web) and patients (mobile) choose their own profile photo from their device.
+How: ProfilePhotoService holds the upload for both roles (moved out of DoctorFileService).
+Patients use GET/POST api/patient/account/photo, the web shows the own photo from account/photo
+in the side menu and in a new card on the doctor profile page. The app uses expo-image-picker
+(added with the owner's approval) and expo-file-system (part of Expo, now listed).
+
+Verification
+- Server build and TypeScript check pass. On a test port the patient upload answered 204, the
+  photo came back, a non-picture was refused (400) and no token gave 401; the test photo was
+  removed afterwards. In the browser the demo doctor uploaded a photo on the profile page.
+  The mobile screen and picking a picture were not tried on a device or in the web preview.
+
+## Twelve-hour times, birth date picker and demo visits (2026-12-30)
+
+What: the app shows times as 5:00 PM; the birth date is chosen from lists instead of typed;
+`--seed-demo` now adds past visits with reviews and one coming booking per demo doctor.
+How: format.ts time(); components/DateField.tsx and WheelColumn.tsx (no new package);
+DemoVisitSeeder runs the application use cases with a clock set back. In the development
+database the test specialty "3zam" and the zero-fee doctor account were deactivated, not deleted.
+
+Verification
+- TypeScript check and server build pass; the seed ran (30 completed visits, 30 reviews, 9 coming
+  bookings) and the public list shows 10 doctors, all rated. The date picker was tried in the web
+  preview. The twelve-hour times were not looked at on screen, and nothing on a device.
+
+## Doctor application details (2026-12-30)
+
+What: the administrator opens a doctor card to read the whole application (photo, email,
+specialty, details) and each uploaded document on the page, then approves or rejects from there.
+How: DoctorApprovalService.GetApplicationAsync, DoctorReviewDialog, an admin-only doctor photo
+at account/photo/doctor/{id}. Verification documents are now served inline instead of as a
+download so that PDFs show inside the dialog.
+
+Verification
+- Build passes. On the test database a synthetic doctor registered with a PNG and a PDF; the
+  administrator saw the details, both documents and the photo, and approved with a clinic.
+  Reject and the Arabic screen were not tried.
+
+## Doctor photos everywhere (2026-12-30)
+
+What: a doctor's photo now shows wherever the doctor is listed, not only in the patient search.
+How: Initials/PersonCell (web) and Avatar (mobile) draw the picture over the initials, so a
+doctor without one keeps the initials. Web: doctors table, review moderation, verification cards,
+dashboard, record cards. Mobile: next-visit card, appointment list, records.
+
+Verification
+- TypeScript check and server build pass; the screens were not looked at yet.
+
+## Demo doctor photos from Pexels (2026-12-30)
+
+The ten invented demo doctors use stock photos (Pexels licence) cropped to the face, kept in
+.local/demo-photos with their Pexels ids in SOURCES.txt. They are not in git. Replace them before
+the app is published: real people should not appear under invented names and reviews.
+`--seed-demo` now takes "First Last.jpg" or .png.
+
+Verification
+- The seed ran and the public photo address answered 200 image/jpeg for all ten.
+
+## Photos in the administrator tables (2026-12-30)
+
+Users, receptionists and the own account page now show photos (admin-only address
+account/photo/user/{id}). Build passes; the screens were not looked at.
+
+## SignalR removed from the project (2026-12-30)
+
+What: the unused patient hub /hubs/patient and everything that served it are gone.
+Why: the owner asked for it. AGENTS.md, ARCHITECTURE.md and REQUIREMENTS.md now say so.
+How: LiveFeed implements ILiveUpdates itself; the broadcasts to all patients and the token in
+the query string were removed. Blazor Server still uses SignalR inside the framework, and
+removing that would mean rebuilding the web. Older entries above describe the earlier design.
+
+## Twelve-hour times on the web (2026-12-30)
+
+Labels.Time now shows h:mm with AM/PM in the screen language, the time pickers use AM/PM,
+and notification and revision times are shown in clinic time (revisions showed UTC).
+Build passes; overview (English) and schedule (Arabic) were checked on the test site.
+
+## Whole-project clean-up against the engineering rules (2026-12-30)
+
+What: server, web and mobile were reviewed for KISS, YAGNI, DRY, separation of concerns,
+dependency injection, SOLID, OOP and reusable components, and the findings were fixed.
+
+Why: the owner asked for it. The architecture and dependency direction were already sound; the
+problems were repetition, magic strings, a few oversized screens and some dead code.
+
+How
+- Single definitions for: role names (Roles), upload limits (UploadLimits), page checks (Paging),
+  active visit statuses, the sessions a staff member may see (StaffScope.Sessions), a user's full
+  name, the signed-in doctor's profile and "this appointment is this doctor's".
+- AppointmentAccess replaces the two flags of the booking authorization.
+- Web: AdminOverview and StaffOverview split the home page; AppointmentTable, FieldValue and the
+  shared Pager are reused.
+- Mobile: useProfile, useUnreadNotices and useSpecialties share loads; useThemeStyles reads the
+  colours itself; TabDot and two unused texts were removed.
+- Fixed on the way: "View all days" on the appointments page always failed (it ordered after the
+  projection); a patient's name could stack letter by letter in a narrow table; a declined demo
+  payment showed the general failure text in the app.
+- No business rule, database model or package changed.
+
+Verification
+- Server build 0 warnings; EF reports no model changes.
+- The seven scripts in .local/run-regression.ps1 pass on the test database, after the last fix too. Their outdated parts
+  (SignalR, the old doctor registration form) were brought up to date; the scripts are not in git.
+- Looked at on the test site in English: doctor overview, all-days appointments, profile, account,
+  patient history, reports, administrator overview, verification details, users.
+- Mobile: type check and Android bundle pass. The app screens were not run on a device.

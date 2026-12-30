@@ -61,12 +61,12 @@ Follow the phases in sequence. This is a **plan, not implemented code**. Build a
 - Ratings 1–5 and one review per completed appointment, owner-only submission; admin moderation and average rating.
 **Acceptance:** mock success/failure/retries test; duplicate payment denied/idempotent; real clinic revenue excludes simulated attempts; rating/contact permissions and uniqueness.
 
-## Phase 09 — SignalR & Notifications
-- Authorized app events after database commit for appointment, availability, check-in, queue and payment updates; target authorized users/groups only, connection recovery and fresh data retrieval.
-- Blazor Server dashboard refresh via application notification mechanism; distinguish internal Blazor circuit from app hub. Do not expose other patient data.
+## Phase 09 — Live refresh & Notifications
+- In-process events after database commit for appointment, check-in, queue and payment updates, sent to the users concerned.
+- Blazor Server dashboard refresh through that mechanism. The application SignalR hub planned here was removed later. Do not expose other patient data.
 - In-app notification history/read status and count; FCM adapter for mobile pushes; durable reminders with BackgroundService, retries and fake adapter for local development.
 - Minimal non-sensitive notifications; personal/clinical data never in lock-screen payload.
-**Acceptance:** test reconnect/refetch, correct scope, notification retry and failure isolation, committed booking remains correct if event or push fails. Actual FCM delivery requires valid approved test credentials/device.
+**Acceptance:** test refetch, correct scope, notification retry and failure isolation, committed booking remains correct if event or push fails. Actual FCM delivery requires valid approved test credentials/device.
 
 ## Phase 10 — MudBlazor Management Dashboards
 - Implement role-specific web pages in the single Clinova project: doctor schedule/appointments/queue/clinical/prescriptions; receptionist bookings/check-in/queue/payment; admin management/verification/moderation/reports.
@@ -78,7 +78,7 @@ Follow the phases in sequence. This is a **plan, not implemented code**. Build a
 ## Phase 11 — React Native Patient Application
 - Separate mobile workspace under mobile/; patient-only auth/API; secure platform-appropriate token handling, API URL configuration.
 - Browse specialties/doctors/availability, fixed/queue booking, self-cancel/reschedule, visits, payment demo, medical records/prescriptions, reviews and notifications.
-- Handle SignalR reconnection and authoritative refresh, FCM token registration, permission and token refresh. Use Arabic/English and RTL; accessible screens.
+- Handle authoritative refresh, FCM token registration, permission and token refresh. Use Arabic/English and RTL; accessible screens.
 - Provide screen/navigation structure for clinic assistant; AI integration occurs next phase.
 **Acceptance:** verify patient-only flows on available Android/iOS environment(s), unauthenticated restrictions, refresh/reconnect and error handling; report toolchain/device/platform limitations.
 

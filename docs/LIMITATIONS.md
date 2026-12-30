@@ -23,7 +23,7 @@ Clinova is a development build. Nothing is deployed and it is not ready for real
 - Serve only over HTTPS with a real certificate, and set AllowedHosts.
 - Keep Jwt:Key and provider keys in a secret store, and persist the data protection keys.
 - Run one server instance. Live updates and reminders are in-process; several instances
-  need a SignalR backplane and a single reminder worker.
+  need a shared message channel for them and a single reminder worker.
 - Decide data retention, privacy notice and provider terms for clinical data.
 - Add monitoring, alerting and scheduled backups with restore drills.
 - Review dependency advisories: npm reports moderate ones in the Expo tooling.

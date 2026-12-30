@@ -28,7 +28,7 @@
 | FR-14 | Payments | Consultation fee snapshot; pay at clinic or optional mock online card payment in mobile. Record amounts, transaction attempts/status/reference and history. Failed mock payment does not cancel booking. No real gateway, card details or money. |
 | FR-15 | Reviews | One 1–5 rating/comment per completed appointment, attending patient only; public doctor average/reviews and admin moderation. |
 | FR-16 | Notifications | Mobile push via FCM plus in-app history/read status/unread count. Confirmations, cancellations, reschedules, reminders, queue updates, prescription availability; web new-booking and verification notices. Durable scheduled reminders and retry. |
-| FR-17 | Real-time | Authorized SignalR updates to bookings, slots, queue, check-in, visit status and payment status across mobile/dashboard. Publish after commit; refresh state after reconnect. |
+| FR-17 | Refresh | Management screens update themselves after a committed change; the patient app reads fresh data when a screen is shown, pulled or returns to the front. No SignalR (owner's decision, 2026-12-30). |
 | FR-18 | AI clinic assistant | Arabic/English chat, new/history/delete conversation, public provider/clinic/specialty search in natural language, administrative app guidance and assisted booking only after explicit confirmation. Personal booking information remains inside authorized backend; no medical advice, sensitive inputs or direct AI database access. Gemini Free Tier is for synthetic/public development data only; production terms/privacy need review. |
 | FR-19 | Dashboards | Doctor: own appointments, queue, schedule, records, prescriptions, statistics. Receptionist: clinic bookings, check-in, queue, payment. Admin: verification, clinic/user/specialty/receptionist management, moderation/reports. |
 | FR-20 | Reports | Date-filtered appointment counts by state, patient/doctor/clinic counts and payment statistics restricted to permitted scope. Distinguish simulated and real at-clinic amounts. |
@@ -44,7 +44,7 @@
 7. Completed visit requires MedicalRecord; prescription optional. Only authorized treating doctor writes clinical information. A doctor with a non-cancelled, non-no-show booking for the patient may read all of the patient's records; no separate consent step. Only the treating doctor writes, at any time, with revisions. Receptionist/admin have no default clinical access. Store revisions and audit metadata.
 8. Payment usually recorded on arrival; unpaid visits may still begin/complete. Optional simulated online card payment uses a predetermined test flow (success/failure), server-derived amount and idempotency. Never accept real PAN/CVV. No real charge, settlement or refund. Label the simulation everywhere. Explicitly exclude simulated transactions from actual revenue, even if the demo displays a paid status.
 9. Review one per completed visit. Status transitions and permissions are enforced by server-side services, not only UI.
-10. Core booking must remain correct if SignalR, notification provider, or AI is unavailable.
+10. Core booking must remain correct if live refresh, notification provider, or AI is unavailable.
 
 ## Non-functional requirements
 
