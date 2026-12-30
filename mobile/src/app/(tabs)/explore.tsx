@@ -1,15 +1,17 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import type { Doctor, Option, Page } from "../../api/types";
+import type { Doctor, Page } from "../../api/types";
 import { Chips } from "../../components/Chips";
-import { Field } from "../../components/Field";
+import { EmptyState } from "../../components/EmptyState";
 import { Loadable } from "../../components/Loadable";
 import { Pager } from "../../components/Pager";
 import { Screen } from "../../components/Screen";
 import { Text } from "../../components/Text";
 import { useLoad } from "../../components/useLoad";
 import { DoctorCard } from "../../features/booking/DoctorCard";
-import { DoctorFilters, filterQuery, noFilters } from "../../features/booking/DoctorFilters";
+import { filterQuery, noFilters } from "../../features/booking/DoctorFilters";
+import { SearchPanel } from "../../features/booking/SearchPanel";
+import { useSpecialties } from "../../features/booking/useSpecialties";
 import { useSession } from "../../features/session/SessionContext";
 import { useLanguage } from "../../i18n/LanguageContext";
 
@@ -33,7 +35,7 @@ export default function Explore() {
   }, [chosen, router]);
 
   const query = `name=${encodeURIComponent(name)}&sort=${sort}&page=${page}${specialtyId ? `&specialtyId=${specialtyId}` : ""}${filterQuery(filters)}`;
-  const specialties = useLoad("specialties", () => api.get<Option[]>("/api/catalog/specialties"));
+  const specialties = useSpecialties();
   const doctors = useLoad(query, () => api.get<Page<Doctor>>(`/api/catalog/doctors?${query}`));
   const filter = <T,>(apply: (value: T) => void) => (value: T) => {
     apply(value);
@@ -42,9 +44,14 @@ export default function Explore() {
 
   return (
     <Screen noHeader onRefresh={doctors.reload} refreshing={doctors.loading}>
-      <Text variant="heading">{t.findDoctor}</Text>
-      <Text variant="muted">{t.searchByNameOrSpecialty}</Text>
-      <Field label={t.searchByName} value={name} onChangeText={filter(setName)} />
+      <SearchPanel
+        name={name}
+        onName={filter(setName)}
+        sort={sort}
+        onSort={filter(setSort)}
+        filters={filters}
+        onFilters={filter(setFilters)}
+      />
       <Chips
         selected={specialtyId}
         onSelect={filter(setSpecialtyId)}
@@ -53,20 +60,10 @@ export default function Explore() {
           ...(specialties.data ?? []).map((item) => ({ value: item.id, label: item.name })),
         ]}
       />
-      <Chips
-        selected={sort}
-        onSelect={filter(setSort)}
-        options={[
-          { value: "fee", label: t.sortFee },
-          { value: "rating", label: t.sortRating },
-          { value: "earliest", label: t.sortEarliest },
-        ]}
-      />
-      <DoctorFilters value={filters} onChange={filter(setFilters)} />
       <Loadable load={doctors}>
         {(result) => (
           <>
-            {result.items.length === 0 && <Text variant="muted">{t.empty}</Text>}
+            {result.items.length === 0 && <EmptyState />}
             {result.items.map((doctor, index) => (
               <DoctorCard key={doctor.id} doctor={doctor} order={index} />
             ))}

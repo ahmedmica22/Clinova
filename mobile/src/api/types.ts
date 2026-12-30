@@ -12,7 +12,6 @@ export const AppointmentStatus = {
 export const TransactionStatus = { Pending: 1, Succeeded: 2, Failed: 3 } as const;
 export const Gender = { Female: 1, Male: 2, PreferNotToSay: 3 } as const;
 export const DevicePlatform = { Android: 1, IOS: 2 } as const;
-export const LiveTopic = { Appointment: 1, Payment: 2, Availability: 3, Notification: 4 } as const;
 
 export interface PatientSession {
   accessToken: string;
@@ -23,6 +22,7 @@ export interface AccountProfile {
   firstName: string;
   lastName: string;
   email: string | null;
+  hasPhoto: boolean;
 }
 
 export interface Option {
@@ -44,12 +44,15 @@ export interface Doctor {
   clinic: string;
   governorate: string;
   area: string;
+  address: string;
+  hasPhoto: boolean;
   biography: string | null;
   qualifications: string;
   yearsOfExperience: number;
   consultationFee: number;
   followUpFee: number;
   rating: number | null;
+  reviewCount: number;
   nextAvailableDate: string | null;
 }
 
@@ -95,6 +98,7 @@ export interface Appointment {
 export interface QueuePlace {
   queueNumber: number;
   ahead: number;
+  status: number; // AppointmentStatus
 }
 
 export interface Payment {
@@ -123,6 +127,7 @@ export interface Prescription {
 
 export interface MedicalRecord {
   id: number;
+  doctorId: number;
   doctor: string;
   visitDate: string;
   symptoms: string;
@@ -144,25 +149,4 @@ export interface Notification {
 
 export interface NotificationPage extends Page<Notification> {
   unread: number;
-}
-
-export const SenderType = { Patient: 1, Assistant: 2 } as const;
-
-export interface Conversation {
-  id: number;
-  title: string;
-  updatedAt: string;
-}
-
-export interface ChatMessage {
-  id: number;
-  sender: number;
-  content: string;
-}
-
-export interface AssistantReply {
-  conversationId: number;
-  question: ChatMessage;
-  answer: ChatMessage;
-  doctors: Doctor[];
 }

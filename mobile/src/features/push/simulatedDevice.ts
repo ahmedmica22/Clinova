@@ -1,4 +1,4 @@
-import * as SecureStore from "expo-secure-store";
+import * as SecureStore from "../../api/deviceStorage";
 import { Platform } from "react-native";
 import type { ApiClient } from "../../api/ApiClient";
 import { DevicePlatform } from "../../api/types";
@@ -16,10 +16,12 @@ async function deviceToken() {
 }
 
 export async function registerDevice(api: ApiClient) {
+  if (Platform.OS === "web") return;
   const platform = Platform.OS === "ios" ? DevicePlatform.IOS : DevicePlatform.Android;
   await api.post("/api/patient/devices", { token: await deviceToken(), platform });
 }
 
 export async function removeDevice(api: ApiClient) {
+  if (Platform.OS === "web") return;
   await api.post("/api/patient/devices/remove", { token: await deviceToken() });
 }

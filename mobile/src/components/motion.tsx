@@ -10,7 +10,7 @@ import {
 } from "react-native";
 
 // Movement is skipped for people who turned animations off on their device.
-export function useReducedMotion() {
+function useReducedMotion() {
   const [reduced, setReduced] = useState(false);
   useEffect(() => {
     AccessibilityInfo.isReduceMotionEnabled().then(setReduced);

@@ -1,5 +1,5 @@
 import { getLocales } from "expo-localization";
-import * as SecureStore from "expo-secure-store";
+import * as SecureStore from "../api/deviceStorage";
 import { createContext, use, useEffect, useMemo, useState, type PropsWithChildren } from "react";
 import { ar } from "./ar";
 import { en } from "./en";

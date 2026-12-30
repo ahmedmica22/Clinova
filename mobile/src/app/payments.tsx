@@ -1,4 +1,4 @@
-import { LiveTopic, TransactionStatus, type Payment } from "../api/types";
+import { TransactionStatus, type Payment } from "../api/types";
 import { Card } from "../components/Card";
 import { Loadable } from "../components/Loadable";
 import { Pill } from "../components/Pill";
@@ -13,7 +13,7 @@ import { useLanguage } from "../i18n/LanguageContext";
 export default function Payments() {
   const { api } = useSession();
   const { t } = useLanguage();
-  const payments = useLoad("payments", () => api.get<Payment[]>("/api/patient/payments"), [LiveTopic.Payment]);
+  const payments = useLoad("payments", () => api.get<Payment[]>("/api/patient/payments"));
   return (
     <Screen onRefresh={payments.reload} refreshing={payments.loading}>
       <Loadable load={payments}>

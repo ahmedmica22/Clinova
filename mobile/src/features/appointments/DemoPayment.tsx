@@ -1,3 +1,4 @@
+import { ApiError } from "../../api/ApiError";
 import { TransactionStatus, type Payment } from "../../api/types";
 import { useIdempotencyKeys } from "../../api/useIdempotencyKeys";
 import { ActionMessage } from "../../components/ActionMessage";
@@ -22,7 +23,7 @@ export function DemoPayment({ appointmentId, onPaid }: { appointmentId: number; 
         idempotencyKey: keys.keyFor(cardToken),
       });
       keys.finished(cardToken);
-      if (payment.status !== TransactionStatus.Succeeded) throw new Error(t.paymentDeclined);
+      if (payment.status !== TransactionStatus.Succeeded) throw new ApiError(402, t.paymentDeclined);
       onPaid();
     }, t.paymentDone);
   }

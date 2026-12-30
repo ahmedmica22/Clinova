@@ -1,4 +1,4 @@
-import * as SecureStore from "expo-secure-store";
+import * as SecureStore from "./deviceStorage";
 import type { PatientSession } from "./types";
 
 const KEY = "clinova.session";

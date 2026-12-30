@@ -1,6 +1,7 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Card } from "../../components/Card";
+import { EmptyState } from "../../components/EmptyState";
 import { Chips } from "../../components/Chips";
 import { Loadable } from "../../components/Loadable";
 import { Screen } from "../../components/Screen";
@@ -32,7 +33,7 @@ export default function Bookings() {
           if (view === "past") shown.reverse(); // the latest visit first
           return (
             <>
-              {shown.length === 0 && <Text variant="muted">{t.empty}</Text>}
+              {shown.length === 0 && <EmptyState />}
               {shown.map((appointment, index) => (
                 <Card
                   key={appointment.id}

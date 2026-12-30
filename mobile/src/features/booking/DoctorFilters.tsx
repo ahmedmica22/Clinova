@@ -1,4 +1,3 @@
-import { useState } from "react";
 import type { Option } from "../../api/types";
 import { Button } from "../../components/Button";
 import { Chips } from "../../components/Chips";
@@ -35,14 +34,18 @@ export function filterQuery({ governorate, area, clinicId, maxFee, minRating, av
     .join("");
 }
 
-export function DoctorFilters({ value, onChange }: { value: Filters; onChange: (value: Filters) => void }) {
+interface Props {
+  value: Filters;
+  onChange: (value: Filters) => void;
+  onClose: () => void;
+}
+
+export function DoctorFilters({ value, onChange, onClose }: Props) {
   const { api } = useSession();
   const { t } = useLanguage();
-  const [open, setOpen] = useState(false);
   const clinics = useLoad("clinics", () => api.get<Option[]>("/api/catalog/clinics"));
   const set = <K extends keyof Filters>(name: K) => (next: Filters[K]) => onChange({ ...value, [name]: next });
 
-  if (!open) return <Button title={t.filters} variant="outlined" onPress={() => setOpen(true)} />;
   return (
     <>
       <Field label={t.governorate} value={value.governorate} onChangeText={set("governorate")} />
@@ -69,7 +72,7 @@ export function DoctorFilters({ value, onChange }: { value: Filters; onChange: (
         ]}
       />
       <Button title={t.clearFilters} variant="outlined" onPress={() => onChange(noFilters)} />
-      <Button title={t.showDoctors} onPress={() => setOpen(false)} />
+      <Button title={t.showDoctors} onPress={onClose} />
     </>
   );
 }

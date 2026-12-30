@@ -44,7 +44,7 @@ function Details({ appointment, onChanged }: { appointment: Appointment; onChang
       <Card>
         <AppointmentSummary appointment={appointment} />
       </Card>
-      {inQueue && <QueuePlace appointmentId={appointment.id} />}
+      {inQueue && <QueuePlace appointment={appointment} onChanged={onChanged} />}
       {payable && <DemoPayment appointmentId={appointment.id} onPaid={onChanged} />}
       {status === AppointmentStatus.Completed &&
         (isReviewed ? <Text variant="muted">{t.reviewed}</Text> : <ReviewForm appointmentId={appointment.id} onSent={onChanged} />)}

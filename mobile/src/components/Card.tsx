@@ -1,7 +1,9 @@
 import type { PropsWithChildren } from "react";
 import { StyleSheet, View } from "react-native";
 import { FadeIn, PressScale } from "./motion";
-import { colors, radius, spacing } from "./theme";
+import { radius, spacing } from "./theme";
+import type { ThemeColors } from "./theme";
+import { useThemeStyles } from "./ThemeContext";
 
 interface Props extends PropsWithChildren {
   onPress?: () => void;
@@ -10,6 +12,7 @@ interface Props extends PropsWithChildren {
 }
 
 export function Card({ children, onPress, tone = "plain", order }: Props) {
+  const styles = useThemeStyles(makeStyles);
   const style = [styles.card, styles[tone]];
   return (
     <FadeIn order={order}>
@@ -24,9 +27,9 @@ export function Card({ children, onPress, tone = "plain", order }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  card: { borderWidth: 1, borderRadius: radius.large, padding: spacing.large, gap: spacing.small, overflow: "hidden" },
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
+  card: { borderWidth: 1, borderRadius: radius.large, padding: spacing.large, gap: spacing.medium, overflow: "hidden" },
   plain: { backgroundColor: colors.surface, borderColor: colors.border },
   tint: { backgroundColor: colors.tint, borderColor: colors.tint },
-  primary: { backgroundColor: colors.primary, borderColor: colors.primary },
+  primary: { backgroundColor: colors.primaryFill, borderColor: colors.primaryFill },
 });

@@ -1,4 +1,5 @@
 import { StyleSheet, View } from "react-native";
+import { doctorPhoto } from "../../api/config";
 import { AppointmentStatus, BookingType, type Appointment } from "../../api/types";
 import { Avatar } from "../../components/Avatar";
 import { Pill } from "../../components/Pill";
@@ -19,7 +20,7 @@ export function AppointmentSummary({ appointment }: { appointment: Appointment }
   return (
     <>
       <View style={styles.header}>
-        <Avatar name={appointment.doctor} />
+        <Avatar name={appointment.doctor} photo={doctorPhoto(appointment.doctorId)} />
         <View style={styles.name}>
           <Text variant="title">{appointment.doctor}</Text>
           <Text variant="muted">{appointment.clinic}</Text>
@@ -27,7 +28,7 @@ export function AppointmentSummary({ appointment }: { appointment: Appointment }
         <Pill label={t.statuses[appointment.status]} tone={toneOf(appointment.status)} />
       </View>
       <Row label={t.date}>{localDate(appointment.date, language, { weekday: "short", day: "numeric", month: "long" })}</Row>
-      <Row label={t.timeLabel}>{time(appointment.start)}</Row>
+      <Row label={t.timeLabel}>{time(appointment.start, language)}</Row>
       {appointment.bookingType === BookingType.Queue && <Row label={t.queueNumber}>{appointment.queueNumber ?? ""}</Row>}
       <Row label={t.fee}>{`${appointment.fee} ${t.currency} · ${appointment.isPaid ? t.paid : t.unpaid}`}</Row>
     </>

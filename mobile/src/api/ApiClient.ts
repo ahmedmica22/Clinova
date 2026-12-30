@@ -13,10 +13,6 @@ export class ApiClient {
     private readonly onSessionLost: () => void,
   ) {}
 
-  get accessToken() {
-    return this.session?.accessToken ?? "";
-  }
-
   async restore() {
     this.session = await tokenStore.load();
     return this.session !== null;
@@ -41,14 +37,30 @@ export class ApiClient {
     return this.send<T>("POST", path, body);
   }
 
-  delete(path: string) {
-    return this.send<void>("DELETE", path);
+  upload(path: string, form: FormData) {
+    return this.send<void>("POST", path, form);
   }
 
-  private async send<T>(method: string, path: string, body?: unknown): Promise<T> {
+  // A protected picture as a data URI, so the token never goes into an address. Null when there is none.
+  async image(path: string): Promise<string | null> {
+    const response = await this.request("GET", path);
+    if (response.status === 404) return null;
+    if (!response.ok) throw await ApiError.from(response);
+    let bytes = "";
+    for (const byte of new Uint8Array(await response.arrayBuffer())) bytes += String.fromCharCode(byte);
+    return `data:${response.headers.get("content-type")};base64,${btoa(bytes)}`;
+  }
+
+  // Renews an expired access token once and repeats the request.
+  private async request(method: string, path: string, body?: unknown) {
     let response = await this.fetch(method, path, body);
     if (response.status === 401 && this.session && (await this.renew()))
       response = await this.fetch(method, path, body);
+    return response;
+  }
+
+  private async send<T>(method: string, path: string, body?: unknown): Promise<T> {
+    const response = await this.request(method, path, body);
     if (!response.ok) throw await ApiError.from(response);
     const text = await response.text();
     return (text ? JSON.parse(text) : undefined) as T;
@@ -56,16 +68,23 @@ export class ApiClient {
 
   private async fetch(method: string, path: string, body?: unknown) {
     const headers: Record<string, string> = { "Accept-Language": this.language() };
-    if (body !== undefined) headers["Content-Type"] = "application/json";
+    // A form sets its own content type, with the boundary between its parts.
+    const form = body instanceof FormData;
+    if (body !== undefined && !form) headers["Content-Type"] = "application/json";
     if (this.session) headers.Authorization = `Bearer ${this.session.accessToken}`;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 15000);
     try {
       return await fetch(API_URL + path, {
         method,
         headers,
-        body: body === undefined ? undefined : JSON.stringify(body),
+        signal: controller.signal,
+        body: body === undefined ? undefined : form ? body : JSON.stringify(body),
       });
     } catch {
       throw new ApiError(0, "");
+    } finally {
+      clearTimeout(timeout);
     }
   }
 

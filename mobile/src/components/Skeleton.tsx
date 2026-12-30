@@ -1,9 +1,12 @@
 import { Animated, StyleSheet, View } from "react-native";
 import { useLoop } from "./motion";
-import { colors, radius, spacing } from "./theme";
+import { radius, spacing } from "./theme";
+import type { ThemeColors } from "./theme";
+import { useThemeStyles } from "./ThemeContext";
 
 // Placeholder cards that breathe while the data is on its way.
 export function Skeleton({ label }: { label: string }) {
+  const styles = useThemeStyles(makeStyles);
   const pulse = useLoop(700);
   const opacity = pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 0.45] });
   return (
@@ -18,7 +21,7 @@ export function Skeleton({ label }: { label: string }) {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   list: { gap: spacing.medium },
   card: {
     backgroundColor: colors.surface,

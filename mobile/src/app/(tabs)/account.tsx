@@ -1,41 +1,34 @@
 import { useRouter } from "expo-router";
-import { StyleSheet, View } from "react-native";
-import { LiveTopic, type AccountProfile, type NotificationPage } from "../../api/types";
-import { Avatar } from "../../components/Avatar";
+import { StyleSheet, Switch, View } from "react-native";
+import { useTheme } from "../../components/ThemeContext";
 import { Button } from "../../components/Button";
-import { Card } from "../../components/Card";
 import { Chips } from "../../components/Chips";
 import { Loadable } from "../../components/Loadable";
 import { Screen } from "../../components/Screen";
 import { Text } from "../../components/Text";
 import { spacing } from "../../components/theme";
-import { useLoad } from "../../components/useLoad";
 import { MenuRow } from "../../features/account/MenuRow";
 import { PasswordForm } from "../../features/account/PasswordForm";
+import { ProfileHeader } from "../../features/account/ProfileHeader";
 import { ProfileForm } from "../../features/account/ProfileForm";
+import { useProfile } from "../../features/account/useProfile";
+import { useUnreadNotices } from "../../features/notifications/useUnreadNotices";
 import { useSession } from "../../features/session/SessionContext";
 import { useLanguage, type Language } from "../../i18n/LanguageContext";
 
 export default function Account() {
-  const { api, signOut } = useSession();
+  const { dark, setDark, colors } = useTheme();
+  const { signOut } = useSession();
   const { t, language, setLanguage } = useLanguage();
   const router = useRouter();
-  const profile = useLoad("profile", () => api.get<AccountProfile>("/api/patient/account/profile"));
-  const notices = useLoad("unread", () => api.get<NotificationPage>("/api/patient/notifications"), [LiveTopic.Notification]);
+  const profile = useProfile();
+  const notices = useUnreadNotices();
   return (
     <Screen>
       <Loadable load={profile}>
         {(data) => (
           <>
-            <Card tone="tint">
-              <View style={styles.header}>
-                <Avatar name={`${data.firstName} ${data.lastName}`} size={60} />
-                <View style={styles.name}>
-                  <Text variant="title">{`${data.firstName} ${data.lastName}`}</Text>
-                  <Text variant="muted">{data.email}</Text>
-                </View>
-              </View>
-            </Card>
+            <ProfileHeader profile={data} />
             <MenuRow title={t.records} onPress={() => router.push("/records")} />
             <MenuRow title={t.payments} onPress={() => router.push("/payments")} />
             <MenuRow title={t.notifications} badge={notices.data?.unread} onPress={() => router.push("/notifications")} />
@@ -44,6 +37,11 @@ export default function Account() {
           </>
         )}
       </Loadable>
+      <View style={[styles.appearance, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+        <Text variant="title">{t.darkMode}</Text>
+        <Switch accessibilityLabel={t.darkMode} value={dark} onValueChange={setDark}
+          trackColor={{ false: colors.border, true: colors.primaryFill }} />
+      </View>
       <Text variant="muted">{t.language}</Text>
       <Chips<Language>
         stretch
@@ -60,6 +58,6 @@ export default function Account() {
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: "row", alignItems: "center", gap: spacing.medium },
-  name: { flex: 1 },
+  appearance: { flexDirection: "row", justifyContent: "space-between", alignItems: "center",
+    borderWidth: 1, borderRadius: 14, padding: spacing.medium },
 });

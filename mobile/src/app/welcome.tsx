@@ -6,10 +6,13 @@ import { Card } from "../components/Card";
 import { FadeIn } from "../components/motion";
 import { Screen } from "../components/Screen";
 import { Text } from "../components/Text";
-import { colors, spacing } from "../components/theme";
+import { spacing } from "../components/theme";
+import type { ThemeColors } from "../components/theme";
+import { useThemeStyles } from "../components/ThemeContext";
 import { useLanguage } from "../i18n/LanguageContext";
 
 export default function Welcome() {
+  const styles = useThemeStyles(makeStyles);
   const { t, language, setLanguage } = useLanguage();
   const router = useRouter();
   return (
@@ -39,7 +42,7 @@ export default function Welcome() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   brand: { color: colors.primary, fontSize: 30, lineHeight: 38, fontWeight: "800" },
   headline: { color: colors.primary, fontSize: 40, lineHeight: 50, fontWeight: "800", marginTop: spacing.xlarge },
   intro: { marginBottom: spacing.xlarge },

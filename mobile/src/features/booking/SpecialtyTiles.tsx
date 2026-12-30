@@ -1,14 +1,19 @@
 import { useRouter } from "expo-router";
-import { StyleSheet, View } from "react-native";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { ScrollView, StyleSheet, View } from "react-native";
 import type { Option } from "../../api/types";
 import { FadeIn, PressScale } from "../../components/motion";
 import { Text } from "../../components/Text";
-import { colors, radius, spacing } from "../../components/theme";
+import { radius, spacing } from "../../components/theme";
+import type { ThemeColors } from "../../components/theme";
+import { useTheme, useThemeStyles } from "../../components/ThemeContext";
 
 export function SpecialtyTiles({ specialties }: { specialties: Option[] }) {
+  const { colors } = useTheme();
+  const styles = useThemeStyles(makeStyles);
   const router = useRouter();
   return (
-    <View style={styles.row}>
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
       {specialties.map((specialty, index) => (
         <FadeIn key={specialty.id} order={index + 2} style={styles.cell}>
           <PressScale
@@ -18,21 +23,21 @@ export function SpecialtyTiles({ specialties }: { specialties: Option[] }) {
             onPress={() => router.navigate({ pathname: "/explore", params: { specialtyId: specialty.id } })}
           >
             <View style={styles.badge}>
-              <Text style={styles.letter}>{specialty.name.slice(0, 1).toUpperCase()}</Text>
+              <MaterialCommunityIcons name="stethoscope" size={24} color={colors.primary} />
             </View>
-            <Text variant="muted" numberOfLines={1}>
+            <Text variant="muted" numberOfLines={2} style={styles.name}>
               {specialty.name}
             </Text>
           </PressScale>
         </FadeIn>
       ))}
-    </View>
+    </ScrollView>
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   row: { flexDirection: "row", gap: spacing.small },
-  cell: { flex: 1 },
+  cell: { width: 112 },
   tile: {
     alignItems: "center",
     gap: spacing.small,
@@ -42,7 +47,9 @@ const styles = StyleSheet.create({
     borderRadius: radius.medium,
     paddingVertical: spacing.medium,
     paddingHorizontal: 4,
+    minHeight: 108,
+    justifyContent: "center",
   },
   badge: { width: 44, height: 44, borderRadius: radius.medium, backgroundColor: colors.tint, alignItems: "center", justifyContent: "center" },
-  letter: { color: colors.primary, fontSize: 20, lineHeight: 26, fontWeight: "800" },
+  name: { textAlign: "center", fontWeight: "600" },
 });

@@ -1,7 +1,13 @@
 import type { Language } from "./i18n/LanguageContext";
 
 // The server sends dates as yyyy-MM-dd and times as HH:mm:ss.
-export const time = (value: string) => value.slice(0, 5);
+// Twelve hours with the period, such as 5:00 PM, in the digits of the language.
+export const time = (value: string, language: Language) =>
+  new Date(`1970-01-01T${value.slice(0, 5)}:00`).toLocaleTimeString(language === "ar" ? "ar-EG" : "en-US", {
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+  });
 
 export const day = (value: string) => value.slice(0, 10);
 

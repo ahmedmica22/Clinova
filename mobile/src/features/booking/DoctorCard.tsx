@@ -1,34 +1,73 @@
-import { StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import type { Doctor } from "../../api/types";
-import { Avatar } from "../../components/Avatar";
-import { Card } from "../../components/Card";
-import { Pill } from "../../components/Pill";
+import { Button } from "../../components/Button";
+import { IconLine } from "../../components/IconLine";
+import { FadeIn } from "../../components/motion";
 import { Text } from "../../components/Text";
-import { spacing } from "../../components/theme";
+import { radius, spacing } from "../../components/theme";
+import type { ThemeColors } from "../../components/theme";
+import { useThemeStyles } from "../../components/ThemeContext";
 import { friendlyDay } from "../../format";
 import { useLanguage } from "../../i18n/LanguageContext";
+import { DoctorPhoto } from "./DoctorPhoto";
+import { RatingLine } from "./RatingLine";
 import { useOpenDoctor } from "./useOpenDoctor";
 
 export function DoctorCard({ doctor, order }: { doctor: Doctor; order?: number }) {
+  const styles = useThemeStyles(makeStyles);
   const { t, language } = useLanguage();
   const open = useOpenDoctor();
-  const rating = doctor.rating === null ? "" : `★ ${doctor.rating.toFixed(1)} · `;
+  const next = doctor.nextAvailableDate;
   return (
-    <Card order={order} onPress={() => open(doctor)}>
-      <View style={styles.row}>
-        <Avatar name={doctor.name} size={56} />
-        <View style={styles.details}>
-          <Text variant="title">{doctor.name}</Text>
-          <Text variant="muted">{`${doctor.specialty} · ${doctor.area}`}</Text>
-          <Text variant="accent">{`${rating}${doctor.consultationFee} ${t.currency}`}</Text>
+    <FadeIn order={order}>
+      <View style={styles.card}>
+        <Pressable accessibilityRole="button" onPress={() => open(doctor)}>
+          <View style={styles.header}>
+            <DoctorPhoto doctor={doctor} size={72} />
+            <View style={styles.fill}>
+              <Text variant="title" style={styles.name} numberOfLines={1}>{doctor.name}</Text>
+              <RatingLine doctor={doctor} />
+              <Text variant="muted" numberOfLines={1}>{doctor.specialty}</Text>
+            </View>
+          </View>
+          <View style={styles.facts}>
+            <IconLine icon="stethoscope">
+              <Text variant="muted" numberOfLines={2}>{doctor.biography || doctor.qualifications}</Text>
+            </IconLine>
+            <IconLine icon="map-marker-outline">
+              <Text variant="muted" numberOfLines={2}>{`${doctor.area} : ${doctor.address}`}</Text>
+            </IconLine>
+            <IconLine icon="cash">
+              <Text variant="muted">{`${t.fees}: ${doctor.consultationFee} ${t.currency}`}</Text>
+            </IconLine>
+          </View>
+        </Pressable>
+        <View style={styles.actions}>
+          <View style={styles.availability}>
+            <Text variant="muted">{next ? `${t.available} ${friendlyDay(next, language, t)}` : t.noUpcoming}</Text>
+          </View>
+          <View style={styles.book}>
+            <Button title={t.book} disabled={!next} onPress={() => open(doctor)} />
+          </View>
         </View>
-        {doctor.nextAvailableDate && <Pill label={friendlyDay(doctor.nextAvailableDate, language, t)} />}
+        <View style={styles.clinic}>
+          <IconLine icon="hospital-building">
+            <Text>{doctor.clinic}</Text>
+          </IconLine>
+        </View>
       </View>
-    </Card>
+    </FadeIn>
   );
 }
 
-const styles = StyleSheet.create({
-  row: { flexDirection: "row", alignItems: "center", gap: spacing.medium },
-  details: { flex: 1 },
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
+  card: { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1, borderRadius: radius.large, overflow: "hidden" },
+  header: { flexDirection: "row", alignItems: "center", gap: spacing.medium, padding: spacing.large, backgroundColor: colors.tint },
+  fill: { flex: 1, gap: 2 },
+  name: { color: colors.primary },
+  facts: { gap: spacing.medium, padding: spacing.large },
+  actions: { flexDirection: "row", gap: spacing.small, paddingHorizontal: spacing.large, paddingBottom: spacing.large },
+  availability: { flex: 1, alignItems: "center", justifyContent: "center", borderRadius: radius.medium, backgroundColor: colors.background, padding: spacing.small },
+  book: { minWidth: 110 },
+  clinic: { padding: spacing.large, borderTopWidth: 1, borderTopColor: colors.border },
 });

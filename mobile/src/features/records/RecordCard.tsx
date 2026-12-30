@@ -1,4 +1,5 @@
 import { StyleSheet, View } from "react-native";
+import { doctorPhoto } from "../../api/config";
 import type { MedicalRecord } from "../../api/types";
 import { Avatar } from "../../components/Avatar";
 import { Button } from "../../components/Button";
@@ -22,7 +23,7 @@ export function RecordCard({ record, order }: { record: MedicalRecord; order: nu
   return (
     <Card order={order}>
       <View style={styles.header}>
-        <Avatar name={record.doctor} />
+        <Avatar name={record.doctor} photo={doctorPhoto(record.doctorId)} />
         <View>
           <Text variant="title">{record.doctor}</Text>
           <Text variant="muted">{day(record.visitDate)}</Text>

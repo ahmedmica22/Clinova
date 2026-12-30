@@ -2,10 +2,13 @@ import { StyleSheet, View } from "react-native";
 import { Card } from "../../components/Card";
 import { Pill } from "../../components/Pill";
 import { Text } from "../../components/Text";
-import { colors, spacing } from "../../components/theme";
+import { spacing } from "../../components/theme";
+import type { ThemeColors } from "../../components/theme";
+import { useThemeStyles } from "../../components/ThemeContext";
 import { useLanguage } from "../../i18n/LanguageContext";
 
 export function MenuRow({ title, badge, onPress }: { title: string; badge?: number; onPress: () => void }) {
+  const styles = useThemeStyles(makeStyles);
   const { direction } = useLanguage();
   return (
     <Card onPress={onPress}>
@@ -20,7 +23,7 @@ export function MenuRow({ title, badge, onPress }: { title: string; badge?: numb
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: spacing.medium },
   title: { flex: 1 },
   chevron: { color: colors.primary, fontSize: 24, lineHeight: 26 },

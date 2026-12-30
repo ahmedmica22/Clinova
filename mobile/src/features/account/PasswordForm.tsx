@@ -26,8 +26,8 @@ export function PasswordForm({ email }: { email: string }) {
   return (
     <Card>
       <Text variant="title">{t.changePassword}</Text>
-      <Field label={t.currentPassword} value={currentPassword} onChangeText={setCurrent} secureTextEntry />
-      <Field label={t.newPassword} value={newPassword} onChangeText={setNew} secureTextEntry />
+      <Field label={t.currentPassword} icon="lock-outline" value={currentPassword} onChangeText={setCurrent} secureTextEntry />
+      <Field label={t.newPassword} icon="lock-outline" value={newPassword} onChangeText={setNew} secureTextEntry />
       <ActionMessage message={action.message} />
       <Button
         title={t.changePassword}

@@ -1,29 +1,38 @@
 import { useRouter } from "expo-router";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { StyleSheet, View } from "react-native";
-import { LiveTopic, type AccountProfile, type Doctor, type NotificationPage, type Option, type Page } from "../../api/types";
+import { type Doctor, type Page } from "../../api/types";
 import { FadeIn, PressScale } from "../../components/motion";
+import { EmptyState } from "../../components/EmptyState";
 import { Pill } from "../../components/Pill";
 import { Screen } from "../../components/Screen";
 import { SectionHeader } from "../../components/SectionHeader";
 import { Text } from "../../components/Text";
-import { colors, radius, spacing } from "../../components/theme";
+import { radius, spacing } from "../../components/theme";
+import type { ThemeColors } from "../../components/theme";
+import { useTheme, useThemeStyles } from "../../components/ThemeContext";
 import { useLoad } from "../../components/useLoad";
 import { byTime, isUpcoming } from "../../features/appointments/isUpcoming";
+import { useProfile } from "../../features/account/useProfile";
 import { UpcomingHero } from "../../features/appointments/UpcomingHero";
 import { useAppointments } from "../../features/appointments/useAppointments";
 import { DoctorCard } from "../../features/booking/DoctorCard";
 import { SpecialtyTiles } from "../../features/booking/SpecialtyTiles";
+import { useSpecialties } from "../../features/booking/useSpecialties";
+import { useUnreadNotices } from "../../features/notifications/useUnreadNotices";
 import { useSession } from "../../features/session/SessionContext";
 import { useLanguage } from "../../i18n/LanguageContext";
 
 export default function Home() {
+  const { colors } = useTheme();
+  const styles = useThemeStyles(makeStyles);
   const { api } = useSession();
   const { t } = useLanguage();
   const router = useRouter();
-  const profile = useLoad("profile", () => api.get<AccountProfile>("/api/patient/account/profile"));
+  const profile = useProfile();
   const appointments = useAppointments();
-  const notices = useLoad("unread", () => api.get<NotificationPage>("/api/patient/notifications"), [LiveTopic.Notification]);
-  const specialties = useLoad("specialties", () => api.get<Option[]>("/api/catalog/specialties"));
+  const notices = useUnreadNotices();
+  const specialties = useSpecialties();
   const doctors = useLoad("home-doctors", () =>
     api.get<Page<Doctor>>("/api/catalog/doctors?sort=earliest&availableOnly=true&page=1&pageSize=3"),
   );
@@ -41,13 +50,18 @@ export default function Home() {
           <Text variant="heading">{firstName ? `${greeting}${t.comma} ${firstName}` : greeting}</Text>
           <Text variant="muted">{t.howHelp}</Text>
         </View>
-        <PressScale accessibilityRole="button" onPress={() => router.push("/notifications")}>
-          <Pill label={unread ? `${unread} ${t.newAlerts}` : t.notifications} />
+        <PressScale accessibilityRole="button" accessibilityLabel={t.notifications}
+          style={styles.notification} onPress={() => router.push("/notifications")}>
+          <MaterialCommunityIcons name="bell-outline" size={23} color={colors.primaryDark} />
+          {unread > 0 && <View style={styles.badge}><Text style={styles.badgeText}>{unread > 99 ? "99+" : unread}</Text></View>}
         </PressScale>
       </FadeIn>
 
       <PressScale accessibilityRole="search" style={styles.search} onPress={() => router.navigate("/explore")}>
-        <Text variant="muted">{t.searchDoctors}</Text>
+        <View style={styles.searchText}>
+          <MaterialCommunityIcons name="magnify" size={22} color={colors.muted} />
+          <Text variant="muted" numberOfLines={1} style={{ flex: 1 }}>{t.searchDoctors}</Text>
+        </View>
         <Pill label={t.filters} />
       </PressScale>
 
@@ -57,7 +71,7 @@ export default function Home() {
       <SpecialtyTiles specialties={specialties.data?.slice(0, 4) ?? []} />
 
       <SectionHeader title={t.availableDoctors} action={t.seeAll} onPress={() => router.navigate("/explore")} />
-      {doctors.data?.items.length === 0 && <Text variant="muted">{t.empty}</Text>}
+      {doctors.data?.items.length === 0 && <EmptyState />}
       {doctors.data?.items.map((doctor, index) => (
         <DoctorCard key={doctor.id} doctor={doctor} order={index + 2} />
       ))}
@@ -65,9 +79,15 @@ export default function Home() {
   );
 }
 
-const styles = StyleSheet.create({
-  header: { flexDirection: "row", alignItems: "flex-start", gap: spacing.medium },
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
+  header: { flexDirection: "row", alignItems: "center", gap: spacing.medium },
   greeting: { flex: 1 },
+  notification: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.surface, borderWidth: 1,
+    borderColor: colors.border, alignItems: "center", justifyContent: "center" },
+  badge: { position: "absolute", top: -3, end: -4, backgroundColor: colors.primaryFill, borderRadius: radius.pill,
+    minWidth: 18, paddingHorizontal: 3, alignItems: "center" },
+  badgeText: { color: colors.onPrimary, fontSize: 10, fontWeight: "700" },
+  searchText: { flex: 1, flexDirection: "row", alignItems: "center", gap: spacing.small },
   search: {
     flexDirection: "row",
     justifyContent: "space-between",

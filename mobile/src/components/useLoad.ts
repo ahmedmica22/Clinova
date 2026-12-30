@@ -1,6 +1,6 @@
 import { useFocusEffect } from "expo-router";
-import { useCallback, useRef, useState } from "react";
-import { useLive } from "../features/live/LiveContext";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { AppState } from "react-native";
 
 export interface Load<T> {
   data: T | undefined;
@@ -9,8 +9,8 @@ export interface Load<T> {
   reload(): void;
 }
 
-// Fetches when the screen is shown, when `key` changes and when the server reports a change.
-export function useLoad<T>(key: string, fetch: () => Promise<T>, topics: readonly number[] = []): Load<T> {
+// Fetches when the screen is shown, when `key` changes and when the app returns to the front.
+export function useLoad<T>(key: string, fetch: () => Promise<T>): Load<T> {
   const [state, setState] = useState<{ key: string; data?: T; error?: unknown; loading: boolean }>({
     key,
     loading: true,
@@ -32,7 +32,12 @@ export function useLoad<T>(key: string, fetch: () => Promise<T>, topics: readonl
 
   // Runs on focus, and again when the key changes while the screen is shown.
   useFocusEffect(useCallback(() => reload(), [key, reload]));
-  useLive(topics, reload);
+  useEffect(() => {
+    const appState = AppState.addEventListener("change", (state) => {
+      if (state === "active") reload();
+    });
+    return () => appState.remove();
+  }, [reload]);
 
   const current = state.key === key;
   return { data: current ? state.data : undefined, error: current ? state.error : undefined, loading: state.loading, reload };

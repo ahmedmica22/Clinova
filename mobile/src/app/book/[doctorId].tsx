@@ -1,7 +1,7 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { useIdempotencyKeys } from "../../api/useIdempotencyKeys";
-import { LiveTopic, type Doctor, type Session } from "../../api/types";
+import { BookingType, type Doctor, type Session } from "../../api/types";
 import { ActionMessage } from "../../components/ActionMessage";
 import { Loadable } from "../../components/Loadable";
 import { Screen } from "../../components/Screen";
@@ -9,13 +9,20 @@ import { Text } from "../../components/Text";
 import { useAction } from "../../components/useAction";
 import { useLoad } from "../../components/useLoad";
 import { BookingConfirmed } from "../../features/booking/BookingConfirmed";
-import { DayStrip } from "../../features/booking/DayStrip";
+import { DayColumns } from "../../features/booking/DayColumns";
+import { DoctorAbout } from "../../features/booking/DoctorAbout";
 import { DoctorProfile } from "../../features/booking/DoctorProfile";
 import { DoctorReviews } from "../../features/booking/DoctorReviews";
 import { SessionCard } from "../../features/booking/SessionCard";
 import { useSession } from "../../features/session/SessionContext";
 import { nextDays } from "../../format";
 import { useLanguage } from "../../i18n/LanguageContext";
+
+// A queue with places left, or a fixed session with a free time.
+const isOpen = (session: Session) =>
+  session.type === BookingType.Queue ? (session.capacity ?? 0) > 0 : session.slots.some((slot) => slot.available);
+
+const DAYS_PER_PAGE = 3;
 
 // Used for new bookings, and with `reschedule` or `followUp` set to an appointment id.
 export default function Book() {
@@ -31,14 +38,18 @@ export default function Book() {
   const router = useRouter();
   const action = useAction();
   const keys = useIdempotencyKeys();
-  const days = nextDays(14);
-  const [date, setDate] = useState(days[0]);
+  const allDays = nextDays(14);
+  const [page, setPage] = useState(0);
+  const days = allDays.slice(page * DAYS_PER_PAGE, (page + 1) * DAYS_PER_PAGE);
+  const [date, setDate] = useState<string | null>(null);
   const [booked, setBooked] = useState<{ date: string; start: string } | null>(null);
-  const sessions = useLoad(
-    `${params.doctorId}-${date}`,
-    () => api.get<Session[]>(`/api/availability/${params.doctorId}?date=${date}`),
-    [LiveTopic.Availability, LiveTopic.Appointment],
-  );
+  // The open sessions of the days on screen.
+  const sessions = useLoad(`${params.doctorId}-${page}`, async () => {
+    const lists = await Promise.all(
+      days.map((day) => api.get<Session[]>(`/api/availability/${params.doctorId}?date=${day}`)),
+    );
+    return lists.map((list) => list.filter(isOpen));
+  });
   const doctor = params.profile ? (JSON.parse(params.profile) as Doctor) : null;
 
   const path = params.reschedule
@@ -53,8 +64,13 @@ export default function Book() {
       await api.post(path, { workingSessionId, slotId, idempotencyKey: keys.keyFor(choice) });
       keys.finished(choice);
     });
-    if (done) setBooked({ date, start });
+    if (done && date) setBooked({ date, start });
     else sessions.reload();
+  }
+
+  function turnPage(next: number) {
+    setPage(next);
+    setDate(null);
   }
 
   function showBookings() {
@@ -72,13 +88,20 @@ export default function Book() {
   return (
     <Screen onRefresh={sessions.reload} refreshing={sessions.loading}>
       {doctor ? <DoctorProfile doctor={doctor} /> : <Text variant="heading">{params.name}</Text>}
-      <Text variant="title">{t.selectSession}</Text>
-      <DayStrip days={days} selected={date} onSelect={setDate} />
+      <Text variant="title" style={{ textAlign: "center" }}>{t.chooseAppointment}</Text>
       <ActionMessage message={action.message} />
       <Loadable load={sessions}>
-        {(list) => (
+        {(lists) => (
           <>
-            {list.map((session, index) => (
+            <DayColumns
+              days={days}
+              sessions={lists}
+              selected={date}
+              onSelect={setDate}
+              onPrevious={page > 0 ? () => turnPage(page - 1) : undefined}
+              onNext={(page + 1) * DAYS_PER_PAGE < allDays.length ? () => turnPage(page + 1) : undefined}
+            />
+            {(date ? (lists[days.indexOf(date)] ?? []) : []).map((session, index) => (
               <SessionCard
                 key={session.id}
                 session={session}
@@ -90,7 +113,8 @@ export default function Book() {
           </>
         )}
       </Loadable>
-      {!params.reschedule && !params.followUp && <DoctorReviews doctorId={params.doctorId} />}
+      {doctor && <DoctorAbout doctor={doctor} />}
+      {!params.reschedule && !params.followUp && <DoctorReviews doctorId={params.doctorId} rating={doctor?.rating ?? null} />}
     </Screen>
   );
 }

@@ -1,9 +1,10 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { LiveTopic, type Notification, type NotificationPage } from "../api/types";
+import { type Notification, type NotificationPage } from "../api/types";
 import { ActionMessage } from "../components/ActionMessage";
 import { Button } from "../components/Button";
 import { Card } from "../components/Card";
+import { EmptyState } from "../components/EmptyState";
 import { Loadable } from "../components/Loadable";
 import { Pager } from "../components/Pager";
 import { Screen } from "../components/Screen";
@@ -22,8 +23,7 @@ export default function Notifications() {
   const [page, setPage] = useState(1);
   const notices = useLoad(
     `notifications-${page}`,
-    () => api.get<NotificationPage>(`/api/patient/notifications?page=${page}`),
-    [LiveTopic.Notification],
+    () => api.get<NotificationPage>(`/api/patient/notifications?page=${page}`)
   );
 
   async function open(notice: Notification) {
@@ -42,7 +42,7 @@ export default function Notifications() {
       <Loadable load={notices}>
         {(result) => (
           <>
-            {result.items.length === 0 && <Text variant="muted">{t.empty}</Text>}
+            {result.items.length === 0 && <EmptyState />}
             {result.unread > 0 && <Button title={t.markAllRead} variant="outlined" onPress={readAll} />}
             {result.items.map((notice, index) => (
               <Card key={notice.id} order={index} tone={notice.isRead ? "plain" : "tint"} onPress={() => open(notice)}>
