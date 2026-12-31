@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 import type { AccountProfile } from "../../api/types";
 import { ActionMessage } from "../../components/ActionMessage";
 import { Avatar } from "../../components/Avatar";
+import { Bubble } from "../../components/Bubble";
 import { Card } from "../../components/Card";
 import { Text } from "../../components/Text";
 import { spacing } from "../../components/theme";
@@ -46,17 +47,20 @@ export function ProfileHeader({ profile }: { profile: AccountProfile }) {
   }
 
   return (
-    <Card tone="tint">
+    <Card tone="primary">
+      <Bubble size={160} color="rgba(255,255,255,0.10)" position={{ top: -70, end: -40 }} />
       <View style={styles.row}>
         <Pressable accessibilityRole="button" accessibilityLabel={t.changePhoto} disabled={action.busy} onPress={choose}>
-          <Avatar name={name} size={72} round photo={photo.data ?? undefined} />
+          <View style={styles.ring}>
+            <Avatar name={name} size={76} round photo={photo.data ?? undefined} />
+          </View>
           <View style={styles.badge}>
-            <MaterialCommunityIcons name="camera" size={15} color={colors.onPrimary} />
+            <MaterialCommunityIcons name="camera" size={15} color={colors.onLight} />
           </View>
         </Pressable>
         <View style={styles.details}>
-          <Text variant="title">{name}</Text>
-          <Text variant="muted">{profile.email}</Text>
+          <Text variant="title" style={styles.strong}>{name}</Text>
+          <Text style={styles.soft}>{profile.email}</Text>
           <Pressable accessibilityRole="button" disabled={action.busy} hitSlop={spacing.small} onPress={choose}>
             <Text style={styles.change}>{action.busy ? t.loading : t.changePhoto}</Text>
           </Pressable>
@@ -78,10 +82,11 @@ const makeStyles = (colors: ThemeColors) => StyleSheet.create({
     borderRadius: 13,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: colors.primaryFill,
-    borderWidth: 2,
-    borderColor: colors.surface,
+    backgroundColor: colors.onPrimary,
   },
+  ring: { padding: 3, borderRadius: 999, backgroundColor: "rgba(255,255,255,0.35)" },
+  strong: { color: colors.onPrimary },
+  soft: { color: "rgba(255,255,255,0.85)", fontSize: 13 },
   details: { flex: 1, gap: 2 },
-  change: { color: colors.primary, fontWeight: "700" },
+  change: { color: colors.onPrimary, fontWeight: "700", textDecorationLine: "underline" },
 });

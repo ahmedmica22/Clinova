@@ -280,7 +280,9 @@
   <data name="Rescheduling requires the same booking mode." xml:space="preserve"><value>تغيير الموعد يكون بنفس نوع الحجز.</value></data>
   <data name="Rescheduling stays with the same doctor. Cancel and book again instead." xml:space="preserve"><value>تغيير الموعد مع نفس الطبيب. ألغِ واحجز من جديد.</value></data>
   <data name="Reserved idempotency key prefix." xml:space="preserve"><value>تعذر تنفيذ الطلب. حاول مرة أخرى.</value></data>
-  <data name="Resolve all appointments and wait until the session ends." xml:space="preserve"><value>أنهِ كل المواعيد وانتظر انتهاء الجلسة.</value></data>
+  <data name="Resolve all appointments before closing the session." xml:space="preserve"><value>أنهِ كل المواعيد قبل إغلاق الجلسة.</value></data>
+  <data name="A session can be closed from its own day." xml:space="preserve"><value>يمكن إغلاق الجلسة ابتداءً من يومها.</value></data>
+  <data name="Close this session? It will take no more bookings." xml:space="preserve"><value>إغلاق هذه الجلسة؟ لن تقبل حجوزات جديدة.</value></data>
   <data name="Resolve existing sessions before adding an exception." xml:space="preserve"><value>توجد جلسات في هذا الوقت. عالجها أولاً.</value></data>
   <data name="Resolve future bookings before changing clinic hours." xml:space="preserve"><value>توجد حجوزات قادمة. عالجها قبل تغيير الساعات.</value></data>
   <data name="Resolve future bookings before deactivating the clinic." xml:space="preserve"><value>توجد حجوزات قادمة. عالجها قبل إيقاف العيادة.</value></data>
@@ -313,20 +315,7 @@
   <data name="Unknown device platform." xml:space="preserve"><value>نوع الجهاز غير معروف.</value></data>
   <data name="Unknown sort." xml:space="preserve"><value>طريقة الترتيب غير معروفة.</value></data>
   <data name="Working intervals must be valid and must not overlap." xml:space="preserve"><value>ساعات العمل يجب أن تكون صحيحة وغير متعارضة.</value></data>
-  <data name="Available specialties:" xml:space="preserve"><value>التخصصات المتاحة:</value></data>
-  <data name="Our clinics:" xml:space="preserve"><value>عياداتنا:</value></data>
-  <data name="Ask me for doctors, specialties or clinics. Book from the Doctors tab, change or cancel from Appointments (at least two hours before a fixed time), and find prescriptions in Records." xml:space="preserve"><value>اسألني عن الأطباء أو التخصصات أو العيادات. احجز من تبويب الأطباء، وغيّر أو ألغِ من مواعيدي (قبل الميعاد المحدد بساعتين على الأقل)، وستجد الروشتات في السجلات.</value></data>
-  <data name="No doctor matches that. Try another specialty or area." xml:space="preserve"><value>لا يوجد طبيب مطابق. جرّب تخصصاً أو منطقة أخرى.</value></data>
-  <data name="Doctors found:" xml:space="preserve"><value>الأطباء المطابقون:</value></data>
-  <data name="[Removed: personal details]" xml:space="preserve"><value>[تم حذف بيانات شخصية]</value></data>
-  <data name="Please do not share phone, ID, card numbers or email addresses here." xml:space="preserve"><value>من فضلك لا تكتب أرقام هاتف أو بطاقة أو بريداً إلكترونياً هنا.</value></data>
-  <data name="I cannot give medical advice. Book a doctor to discuss it. In an emergency call 123." xml:space="preserve"><value>لا أستطيع تقديم نصيحة طبية. احجز مع طبيب لمناقشة الأمر. في الطوارئ اتصل بـ 123.</value></data>
-  <data name="The assistant is unavailable right now. Please try again later." xml:space="preserve"><value>المساعد غير متاح الآن. حاول مرة أخرى لاحقاً.</value></data>
-  <data name="You have no upcoming appointments." xml:space="preserve"><value>لا توجد مواعيد قادمة.</value></data>
-  <data name="Your next appointment is with {0} on {1} at {2}. Open My appointments to change it." xml:space="preserve"><value>موعدك القادم مع {0} يوم {1} الساعة {2}. لتغييره افتح مواعيدي.</value></data>
-  <data name="Write a question of up to 500 characters." xml:space="preserve"><value>اكتب سؤالاً لا يزيد عن 500 حرف.</value></data>
   <data name="Account created. Sign in to complete your verification." xml:space="preserve"><value>تم إنشاء الحساب. سجّل الدخول لاستكمال التوثيق.</value></data>
-  <data name="Registration failed. Use a new email and a password of at least 6 characters with upper and lower case letters, a number and a symbol." xml:space="preserve"><value>تعذر التسجيل. استخدم بريدًا جديدًا وكلمة مرور من 6 أحرف على الأقل تحتوي على حرف كبير وصغير ورقم ورمز.</value></data>
   <data name="Page not found" xml:space="preserve"><value>الصفحة غير موجودة</value></data>
   <data name="Overview" xml:space="preserve"><value>نظرة عامة</value></data>
   <data name="Workspace" xml:space="preserve"><value>مساحة العمل</value></data>
@@ -346,7 +335,6 @@
   <data name="Review" xml:space="preserve"><value>مراجعة</value></data>
   <data name="Verification requests" xml:space="preserve"><value>طلبات توثيق</value></data>
   <data name="Registered" xml:space="preserve"><value>مسجلون</value></data>
-  <data name="All bookings today" xml:space="preserve"><value>كل حجوزات اليوم</value></data>
   <data name="Arrived at the clinic" xml:space="preserve"><value>وصلوا العيادة</value></data>
   <data name="With the doctor now" xml:space="preserve"><value>مع الطبيب الآن</value></data>
   <data name="Consultations completed" xml:space="preserve"><value>كشوفات انتهت</value></data>

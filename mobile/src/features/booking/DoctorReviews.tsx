@@ -18,7 +18,7 @@ export function DoctorReviews({ doctorId, rating }: { doctorId: string; rating: 
   const reviews = useLoad(`reviews-${doctorId}`, () => api.get<Page<PublicReview>>(`/api/catalog/doctors/${doctorId}/reviews`));
   if (!reviews.data?.items.length) return null;
   return (
-    <Card>
+    <Card order={4}>
       <Text variant="title">{t.patientReviews}</Text>
       <Text variant="muted" style={styles.center}>{`${t.fromVisitors} ${reviews.data.total} ${t.visitors}`}</Text>
       {rating !== null && (
@@ -40,6 +40,6 @@ export function DoctorReviews({ doctorId, rating }: { doctorId: string; rating: 
 
 const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   center: { textAlign: "center" },
-  summary: { alignItems: "center", gap: spacing.small, borderWidth: 1, borderColor: colors.border, borderRadius: radius.medium, padding: spacing.large },
+  summary: { alignItems: "center", gap: spacing.small, backgroundColor: colors.background, borderRadius: radius.medium, padding: spacing.large },
   review: { gap: 4, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: spacing.medium },
 });

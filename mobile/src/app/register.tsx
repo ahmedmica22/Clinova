@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useRouter } from "expo-router";
-import { ActivityIndicator, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { Gender } from "../api/types";
 import { ActionMessage } from "../components/ActionMessage";
 import { Button } from "../components/Button";
@@ -13,14 +13,14 @@ import { Screen } from "../components/Screen";
 import { Text } from "../components/Text";
 import { useAction } from "../components/useAction";
 import { isStrongPassword } from "../features/session/passwordRules";
+import { registrationProblem } from "../features/session/registrationProblem";
 import { useSession } from "../features/session/SessionContext";
 import { useLanguage } from "../i18n/LanguageContext";
 import { spacing } from "../components/theme";
 import type { ThemeColors } from "../components/theme";
-import { useTheme, useThemeStyles } from "../components/ThemeContext";
+import { useThemeStyles } from "../components/ThemeContext";
 
 export default function Register() {
-  const { colors } = useTheme();
   const styles = useThemeStyles(makeStyles);
   const { api } = useSession();
   const { t } = useLanguage();
@@ -33,17 +33,10 @@ export default function Register() {
   const [created, setCreated] = useState(false);
 
   const submit = async () => {
+    const problem = registrationProblem(form);
+    setValidation(problem ? t[problem] : "");
+    if (problem) return;
     const email = form.email.trim();
-    const date = new Date(`${form.dateOfBirth}T00:00:00Z`);
-    const validDate = /^\d{4}-\d{2}-\d{2}$/.test(form.dateOfBirth) &&
-      !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === form.dateOfBirth &&
-      date.getTime() < Date.now();
-    const error = Object.values(form).some(value => !value.trim()) ? t.requiredFields
-      : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? t.invalidEmail
-      : !isStrongPassword(form.password) ? t.passwordHint
-      : !validDate ? t.invalidBirthDate : "";
-    setValidation(error);
-    if (error) return;
     if (await action.run(() => api.post("/api/patient/account/register", { ...form, email, gender }))) {
       setCreated(true);
     }
@@ -104,8 +97,7 @@ export default function Register() {
         />
       </Card>
       <ActionMessage message={validation ? { text: validation, failed: true } : action.message} />
-      {action.busy && <ActivityIndicator color={colors.primary} accessibilityLabel={t.loading} />}
-      <Button title={action.busy ? t.loading : t.register} onPress={submit} disabled={action.busy} />
+      <Button title={action.busy ? t.loading : t.register} icon="account-plus-outline" busy={action.busy} onPress={submit} />
     </Screen>
   );
 }

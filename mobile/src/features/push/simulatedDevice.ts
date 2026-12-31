@@ -1,6 +1,7 @@
 import * as SecureStore from "../../api/deviceStorage";
 import { Platform } from "react-native";
 import type { ApiClient } from "../../api/ApiClient";
+import { randomId } from "../../api/randomId";
 import { DevicePlatform } from "../../api/types";
 
 const KEY = "clinova.device";
@@ -9,7 +10,7 @@ const KEY = "clinova.device";
 async function deviceToken() {
   let token = await SecureStore.getItemAsync(KEY);
   if (!token) {
-    token = `sim-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+    token = `sim-${randomId()}`;
     await SecureStore.setItemAsync(KEY, token);
   }
   return token;

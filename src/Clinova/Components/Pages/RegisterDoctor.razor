@@ -12,8 +12,10 @@
     }
     <form class="plain-form" method="post" enctype="multipart/form-data" action="/account/doctor-registration" data-enhance="false">
         <AntiforgeryToken />
-        <label>@L["First name"] <input name="FirstName" required maxlength="200" /></label>
-        <label>@L["Last name"] <input name="LastName" required maxlength="200" /></label>
+        <div class="field-pair">
+            <label>@L["First name"] <input name="FirstName" required maxlength="200" /></label>
+            <label>@L["Last name"] <input name="LastName" required maxlength="200" /></label>
+        </div>
         <label>@L["Email"] <input name="Email" type="email" required /></label>
         <label>@L["Password"] <input name="Password" type="password" autocomplete="new-password" required /></label>
         <label>@L["Specialty"]

@@ -1,5 +1,5 @@
 @* A titled surface for a table, a list or a form. *@
-<MudPaper Class="@($"data-card {Class}")" Elevation="0">
+<MudPaper Class="data-card" Elevation="0">
     @if (Title is not null || Actions is not null)
     {
         <header class="data-card-head">
@@ -26,5 +26,4 @@
     [Parameter] public string? Subtitle { get; set; }
     [Parameter] public RenderFragment? Actions { get; set; }
     [Parameter] public RenderFragment? ChildContent { get; set; }
-    [Parameter] public string? Class { get; set; }
 }

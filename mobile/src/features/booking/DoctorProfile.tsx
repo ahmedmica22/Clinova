@@ -1,6 +1,7 @@
 import { StyleSheet, View } from "react-native";
 import type { Doctor } from "../../api/types";
 import { Card } from "../../components/Card";
+import { Fact, Facts } from "../../components/Fact";
 import { IconLine } from "../../components/IconLine";
 import { Pill } from "../../components/Pill";
 import { Text } from "../../components/Text";
@@ -27,12 +28,11 @@ export function DoctorProfile({ doctor }: { doctor: Doctor }) {
         </View>
       </Card>
       <Card order={1}>
-        <IconLine icon="cash">
-          <Text>{`${t.consultationFee}: ${money(doctor.consultationFee)}`}</Text>
-        </IconLine>
-        <IconLine icon="cash-refund">
-          <Text>{`${t.followUpFee}: ${money(doctor.followUpFee)}`}</Text>
-        </IconLine>
+        <Facts>
+          <Fact icon="cash" label={t.consultationFee} value={money(doctor.consultationFee)} />
+          <Fact icon="cash-refund" label={t.followUpFee} value={money(doctor.followUpFee)} />
+          <Fact icon="briefcase-outline" label={t.experience} value={String(doctor.yearsOfExperience)} />
+        </Facts>
         <IconLine icon="hospital-building">
           <Text variant="title">{doctor.clinic}</Text>
           <Text variant="muted">{`${doctor.governorate} · ${doctor.area} · ${doctor.address}`}</Text>

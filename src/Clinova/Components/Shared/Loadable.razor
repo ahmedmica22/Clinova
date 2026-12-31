@@ -2,9 +2,16 @@
 @if (Loading)
 {
     <div class="loading-block" role="status" aria-label="@L["Loading"]">
-        <MudSkeleton Height="28px" Width="40%" />
-        <MudSkeleton Height="64px" />
-        <MudSkeleton Height="64px" />
+        @for (var row = 0; row < 3; row++)
+        {
+            <div class="loading-row">
+                <MudSkeleton SkeletonType="SkeletonType.Circle" Width="44px" Height="44px" Animation="Animation.Wave" />
+                <div>
+                    <MudSkeleton Width="38%" Animation="Animation.Wave" />
+                    <MudSkeleton Width="72%" Animation="Animation.Wave" />
+                </div>
+            </div>
+        }
     </div>
 }
 else if (Error is not null)
@@ -13,10 +20,7 @@ else if (Error is not null)
 }
 else if (Empty)
 {
-    <div class="empty-state">
-        <MudIcon Icon="@EmptyIcon" />
-        <div>@L[EmptyText]</div>
-    </div>
+    <EmptyState Text="@EmptyText" Icon="@EmptyIcon" />
 }
 else
 {

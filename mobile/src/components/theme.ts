@@ -43,4 +43,14 @@ export const darkColors: ThemeColors = {
 
 export const spacing = { small: 8, medium: 12, large: 16, xlarge: 24 };
 
-export const radius = { medium: 14, large: 20, pill: 999 };
+export const radius = { medium: 14, large: 22, pill: 999 };
+
+// Gradients and soft shadows, drawn by the platform without extra packages.
+export const gradients = {
+  brand: "linear-gradient(135deg, #066673 0%, #087F8C 45%, #0FA3A0 100%)",
+};
+
+export const shadows = {
+  card: "0px 8px 22px rgba(23, 43, 77, 0.07)",
+  raised: "0px 10px 20px rgba(8, 127, 140, 0.28)",
+};

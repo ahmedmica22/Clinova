@@ -3,7 +3,9 @@ import { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import type { Doctor } from "../../api/types";
 import { Card } from "../../components/Card";
+import { FadeIn } from "../../components/motion";
 import { Text } from "../../components/Text";
+import { spacing } from "../../components/theme";
 import { useTheme } from "../../components/ThemeContext";
 import { useLanguage } from "../../i18n/LanguageContext";
 
@@ -13,7 +15,7 @@ export function DoctorAbout({ doctor }: { doctor: Doctor }) {
   const { t } = useLanguage();
   const [open, setOpen] = useState(true);
   return (
-    <Card>
+    <Card order={3}>
       <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} onPress={() => setOpen(!open)}>
         <View style={styles.header}>
           <Text variant="title">{t.aboutDoctor}</Text>
@@ -21,15 +23,16 @@ export function DoctorAbout({ doctor }: { doctor: Doctor }) {
         </View>
       </Pressable>
       {open && (
-        <>
+        <FadeIn style={styles.body}>
           {doctor.biography ? <Text>{doctor.biography}</Text> : null}
           <Text variant="muted">{`${doctor.qualifications} · ${t.experience}: ${doctor.yearsOfExperience}`}</Text>
-        </>
+        </FadeIn>
       )}
     </Card>
   );
 }
 
 const styles = StyleSheet.create({
+  body: { gap: spacing.medium },
   header: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
 });

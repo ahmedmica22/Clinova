@@ -1,11 +1,14 @@
 import { useLocalSearchParams } from "expo-router";
 import { AppointmentStatus, BookingType, type Appointment } from "../../api/types";
 import { Card } from "../../components/Card";
+import { EmptyState } from "../../components/EmptyState";
 import { Loadable } from "../../components/Loadable";
 import { Screen } from "../../components/Screen";
-import { Text } from "../../components/Text";
+import { useTheme } from "../../components/ThemeContext";
+import { Pill } from "../../components/Pill";
 import { AppointmentChanges } from "../../features/appointments/AppointmentChanges";
 import { AppointmentSummary } from "../../features/appointments/AppointmentSummary";
+import { stripeOf } from "../../features/appointments/appointmentTone";
 import { DemoPayment } from "../../features/appointments/DemoPayment";
 import { QueuePlace } from "../../features/appointments/QueuePlace";
 import { ReviewForm } from "../../features/appointments/ReviewForm";
@@ -24,7 +27,7 @@ export default function AppointmentDetails() {
           return appointment ? (
             <Details appointment={appointment} onChanged={appointments.reload} />
           ) : (
-            <Text variant="muted">{t.notFound}</Text>
+            <EmptyState icon="calendar-question" message={t.notFound} />
           );
         }}
       </Loadable>
@@ -34,6 +37,7 @@ export default function AppointmentDetails() {
 
 function Details({ appointment, onChanged }: { appointment: Appointment; onChanged: () => void }) {
   const { t } = useLanguage();
+  const { colors } = useTheme();
   const { status, isPaid, isReviewed } = appointment;
   const inQueue =
     appointment.bookingType === BookingType.Queue &&
@@ -41,13 +45,13 @@ function Details({ appointment, onChanged }: { appointment: Appointment; onChang
   const payable = !isPaid && status !== AppointmentStatus.Cancelled && status !== AppointmentStatus.NoShow;
   return (
     <>
-      <Card>
+      <Card stripe={stripeOf(status, colors)}>
         <AppointmentSummary appointment={appointment} />
       </Card>
       {inQueue && <QueuePlace appointment={appointment} onChanged={onChanged} />}
       {payable && <DemoPayment appointmentId={appointment.id} onPaid={onChanged} />}
       {status === AppointmentStatus.Completed &&
-        (isReviewed ? <Text variant="muted">{t.reviewed}</Text> : <ReviewForm appointmentId={appointment.id} onSent={onChanged} />)}
+        (isReviewed ? <Pill label={t.reviewed} tone="success" /> : <ReviewForm appointmentId={appointment.id} onSent={onChanged} />)}
       <AppointmentChanges appointment={appointment} onChanged={onChanged} />
     </>
   );

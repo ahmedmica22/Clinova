@@ -1,0 +1,11 @@
+@* The calm placeholder for anything with nothing to show. The compact form sits inside a dashboard panel. *@
+<div class="empty-state @(Compact ? "compact" : null)">
+    <span class="empty-icon"><MudIcon Icon="@Icon" /></span>
+    <div>@L[Text]</div>
+</div>
+
+@code {
+    [Parameter] public string Text { get; set; } = "Nothing to show yet.";
+    [Parameter] public string Icon { get; set; } = Icons.Material.Outlined.Inbox;
+    [Parameter] public bool Compact { get; set; }
+}

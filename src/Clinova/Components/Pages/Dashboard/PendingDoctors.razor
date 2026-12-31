@@ -2,7 +2,7 @@
     <div class="panel-title mb-1">@L["Doctors waiting for review"]</div>
     @if (Doctors.Count == 0)
     {
-        <div class="muted">@L["Nothing to show yet."]</div>
+        <EmptyState Icon="@Icons.Material.Outlined.TaskAlt" Compact="true" />
     }
     @foreach (var doctor in Doctors.Take(5))
     {

@@ -2,12 +2,12 @@ import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useState } from "react";
 import { Pressable, StyleSheet, TextInput, View, type TextInputProps } from "react-native";
 import { useLanguage } from "../i18n/LanguageContext";
+import type { IconName } from "./icons";
 import { Text } from "./Text";
 import { radius, spacing } from "./theme";
 import type { ThemeColors } from "./theme";
 import { useTheme, useThemeStyles } from "./ThemeContext";
 
-type IconName = keyof typeof MaterialCommunityIcons.glyphMap;
 
 interface Props extends TextInputProps {
   label: string;
@@ -81,9 +81,9 @@ export const fieldStyles = (colors: ThemeColors) => StyleSheet.create({
     borderWidth: 1.5,
     borderRadius: radius.medium,
   },
-  focused: { borderColor: colors.primary, backgroundColor: colors.tint },
+  focused: { borderColor: colors.primary, boxShadow: `0px 0px 0px 4px ${colors.tint}` },
   tall: { alignItems: "flex-start", minHeight: 104 },
-  input: { flex: 1, minWidth: 0, color: colors.text, fontSize: 16, paddingHorizontal: 0, paddingVertical: spacing.medium },
+  input: { flex: 1, minWidth: 0, color: colors.text, fontSize: 16, paddingHorizontal: 0, paddingVertical: spacing.medium, outlineWidth: 0 },
   tallInput: { minHeight: 100, textAlignVertical: "top" },
   hint: { flexDirection: "row", gap: 6 },
   hintText: { flex: 1, color: colors.muted, fontSize: 12, lineHeight: 18 },

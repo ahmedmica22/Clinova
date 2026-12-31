@@ -1,11 +1,12 @@
 import { useFocusEffect } from "expo-router";
 import { useCallback, useEffect } from "react";
-import { StyleSheet } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { type Appointment, type QueuePlace as Place } from "../../api/types";
 import { Card } from "../../components/Card";
+import { Ripple } from "../../components/Ripple";
 import { Text } from "../../components/Text";
 import type { ThemeColors } from "../../components/theme";
-import { useThemeStyles } from "../../components/ThemeContext";
+import { useTheme, useThemeStyles } from "../../components/ThemeContext";
 import { useLoad } from "../../components/useLoad";
 import { useLanguage } from "../../i18n/LanguageContext";
 import { useSession } from "../session/SessionContext";
@@ -15,6 +16,7 @@ const REFRESH_MS = 30_000;
 
 export function QueuePlace({ appointment, onChanged }: { appointment: Appointment; onChanged: () => void }) {
   const styles = useThemeStyles(makeStyles);
+  const { colors } = useTheme();
   const { api } = useSession();
   const { t } = useLanguage();
   const place = useLoad(`queue-${appointment.id}`, () =>
@@ -36,7 +38,11 @@ export function QueuePlace({ appointment, onChanged }: { appointment: Appointmen
   if (!place.data) return null;
   return (
     <Card tone="tint" order={1}>
-      <Text style={styles.number}>{place.data.ahead}</Text>
+      <Ripple size={96} color={colors.primary}>
+        <View style={styles.circle}>
+          <Text style={styles.number}>{place.data.ahead}</Text>
+        </View>
+      </Ripple>
       <Text variant="title" style={styles.label} accessibilityLiveRegion="polite">
         {t.peopleAhead}
       </Text>
@@ -45,6 +51,7 @@ export function QueuePlace({ appointment, onChanged }: { appointment: Appointmen
 }
 
 const makeStyles = (colors: ThemeColors) => StyleSheet.create({
-  number: { color: colors.primary, fontSize: 48, lineHeight: 58, fontWeight: "800", textAlign: "center" },
+  circle: { width: 96, height: 96, borderRadius: 48, alignItems: "center", justifyContent: "center", backgroundColor: colors.surface },
+  number: { color: colors.primary, fontSize: 44, lineHeight: 54, fontWeight: "800", textAlign: "center" },
   label: { textAlign: "center" },
 });

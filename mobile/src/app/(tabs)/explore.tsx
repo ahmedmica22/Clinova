@@ -63,7 +63,7 @@ export default function Explore() {
       <Loadable load={doctors}>
         {(result) => (
           <>
-            {result.items.length === 0 && <EmptyState />}
+            {result.items.length === 0 && <EmptyState icon="account-search-outline" message={t.noDoctors} />}
             {result.items.map((doctor, index) => (
               <DoctorCard key={doctor.id} doctor={doctor} order={index} />
             ))}

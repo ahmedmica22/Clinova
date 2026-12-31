@@ -1,11 +1,12 @@
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import type { PropsWithChildren } from "react";
 import { StyleSheet, View } from "react-native";
+import type { IconName } from "./icons";
 import { spacing } from "./theme";
 import { useTheme } from "./ThemeContext";
 
 interface Props extends PropsWithChildren {
-  icon: keyof typeof MaterialCommunityIcons.glyphMap;
+  icon: IconName;
 }
 
 // One fact with its icon.
@@ -13,7 +14,7 @@ export function IconLine({ icon, children }: Props) {
   const { colors } = useTheme();
   return (
     <View style={styles.row}>
-      <MaterialCommunityIcons name={icon} size={22} color={colors.primary} />
+      <MaterialCommunityIcons name={icon} size={20} color={colors.primary} />
       <View style={styles.text}>{children}</View>
     </View>
   );

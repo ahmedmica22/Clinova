@@ -6,9 +6,10 @@ import { FadeIn, PressScale } from "../../components/motion";
 import { EmptyState } from "../../components/EmptyState";
 import { Pill } from "../../components/Pill";
 import { Screen } from "../../components/Screen";
+import { Skeleton } from "../../components/Skeleton";
 import { SectionHeader } from "../../components/SectionHeader";
 import { Text } from "../../components/Text";
-import { radius, spacing } from "../../components/theme";
+import { radius, shadows, spacing } from "../../components/theme";
 import type { ThemeColors } from "../../components/theme";
 import { useTheme, useThemeStyles } from "../../components/ThemeContext";
 import { useLoad } from "../../components/useLoad";
@@ -71,7 +72,8 @@ export default function Home() {
       <SpecialtyTiles specialties={specialties.data?.slice(0, 4) ?? []} />
 
       <SectionHeader title={t.availableDoctors} action={t.seeAll} onPress={() => router.navigate("/explore")} />
-      {doctors.data?.items.length === 0 && <EmptyState />}
+      {doctors.loading && !doctors.data && <Skeleton label={t.loading} count={2} />}
+      {doctors.data?.items.length === 0 && <EmptyState icon="account-search-outline" message={t.noDoctors} />}
       {doctors.data?.items.map((doctor, index) => (
         <DoctorCard key={doctor.id} doctor={doctor} order={index + 2} />
       ))}
@@ -82,11 +84,11 @@ export default function Home() {
 const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   header: { flexDirection: "row", alignItems: "center", gap: spacing.medium },
   greeting: { flex: 1 },
-  notification: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.surface, borderWidth: 1,
-    borderColor: colors.border, alignItems: "center", justifyContent: "center" },
-  badge: { position: "absolute", top: -3, end: -4, backgroundColor: colors.primaryFill, borderRadius: radius.pill,
+  notification: { width: 46, height: 46, borderRadius: 23, backgroundColor: colors.surface, borderWidth: 1,
+    borderColor: colors.border, boxShadow: shadows.card, alignItems: "center", justifyContent: "center" },
+  badge: { position: "absolute", top: -3, end: -4, backgroundColor: colors.danger, borderRadius: radius.pill,
     minWidth: 18, paddingHorizontal: 3, alignItems: "center" },
-  badgeText: { color: colors.onPrimary, fontSize: 10, fontWeight: "700" },
+  badgeText: { color: colors.surface, fontSize: 10, fontWeight: "700" },
   searchText: { flex: 1, flexDirection: "row", alignItems: "center", gap: spacing.small },
   search: {
     flexDirection: "row",
@@ -98,5 +100,6 @@ const makeStyles = (colors: ThemeColors) => StyleSheet.create({
     borderRadius: radius.medium,
     padding: spacing.medium,
     minHeight: 54,
+    boxShadow: shadows.card,
   },
 });

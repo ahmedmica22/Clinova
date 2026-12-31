@@ -3,16 +3,14 @@ import { useState } from "react";
 import { type Notification, type NotificationPage } from "../api/types";
 import { ActionMessage } from "../components/ActionMessage";
 import { Button } from "../components/Button";
-import { Card } from "../components/Card";
 import { EmptyState } from "../components/EmptyState";
 import { Loadable } from "../components/Loadable";
 import { Pager } from "../components/Pager";
 import { Screen } from "../components/Screen";
-import { Text } from "../components/Text";
 import { useAction } from "../components/useAction";
 import { useLoad } from "../components/useLoad";
+import { NoticeCard } from "../features/notifications/NoticeCard";
 import { useSession } from "../features/session/SessionContext";
-import { day } from "../format";
 import { useLanguage } from "../i18n/LanguageContext";
 
 export default function Notifications() {
@@ -42,13 +40,10 @@ export default function Notifications() {
       <Loadable load={notices}>
         {(result) => (
           <>
-            {result.items.length === 0 && <EmptyState />}
-            {result.unread > 0 && <Button title={t.markAllRead} variant="outlined" onPress={readAll} />}
+            {result.items.length === 0 && <EmptyState icon="bell-check-outline" message={t.noNotifications} />}
+            {result.unread > 0 && <Button title={t.markAllRead} icon="check-all" variant="outlined" onPress={readAll} />}
             {result.items.map((notice, index) => (
-              <Card key={notice.id} order={index} tone={notice.isRead ? "plain" : "tint"} onPress={() => open(notice)}>
-                <Text variant={notice.isRead ? "body" : "title"}>{t.notices[notice.type]}</Text>
-                <Text variant="muted">{day(notice.createdAt)}</Text>
-              </Card>
+              <NoticeCard key={notice.id} notice={notice} order={index} onPress={() => open(notice)} />
             ))}
             <Pager page={page} hasNext={page * result.pageSize < result.total} onChange={setPage} />
           </>

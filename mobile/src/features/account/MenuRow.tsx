@@ -1,30 +1,41 @@
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { StyleSheet, View } from "react-native";
 import { Card } from "../../components/Card";
+import { IconBadge } from "../../components/IconBadge";
+import { chevrons, type IconName } from "../../components/icons";
 import { Pill } from "../../components/Pill";
 import { Text } from "../../components/Text";
 import { spacing } from "../../components/theme";
-import type { ThemeColors } from "../../components/theme";
-import { useThemeStyles } from "../../components/ThemeContext";
+import { useTheme } from "../../components/ThemeContext";
 import { useLanguage } from "../../i18n/LanguageContext";
 
-export function MenuRow({ title, badge, onPress }: { title: string; badge?: number; onPress: () => void }) {
-  const styles = useThemeStyles(makeStyles);
+interface Props {
+  icon: IconName;
+  title: string;
+  badge?: number;
+  order?: number;
+  onPress: () => void;
+}
+
+export function MenuRow({ icon, title, badge, order, onPress }: Props) {
+  const { colors } = useTheme();
   const { direction } = useLanguage();
   return (
-    <Card onPress={onPress}>
+    <Card onPress={onPress} order={order}>
       <View style={styles.row}>
+        <IconBadge icon={icon} />
         <Text variant="title" style={styles.title}>
           {title}
         </Text>
-        {badge ? <Pill label={String(badge)} tone="danger" /> : null}
-        <Text style={styles.chevron}>{direction === "rtl" ? "‹" : "›"}</Text>
+        {/* Its own box keeps the pill centred; on its own it lines up with the top. */}
+        {badge ? <View><Pill label={String(badge)} tone="danger" /></View> : null}
+        <MaterialCommunityIcons name={chevrons(direction).forward} size={24} color={colors.muted} />
       </View>
     </Card>
   );
 }
 
-const makeStyles = (colors: ThemeColors) => StyleSheet.create({
+const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: spacing.medium },
   title: { flex: 1 },
-  chevron: { color: colors.primary, fontSize: 24, lineHeight: 26 },
 });

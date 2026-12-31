@@ -1,4 +1,5 @@
 import { useRouter } from "expo-router";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { StyleSheet, View } from "react-native";
 import { doctorPhoto } from "../../api/config";
 import type { Appointment } from "../../api/types";
@@ -8,14 +9,15 @@ import { Button } from "../../components/Button";
 import { Card } from "../../components/Card";
 import { Pill } from "../../components/Pill";
 import { Text } from "../../components/Text";
-import { spacing } from "../../components/theme";
+import { radius, spacing } from "../../components/theme";
 import type { ThemeColors } from "../../components/theme";
-import { useThemeStyles } from "../../components/ThemeContext";
+import { useTheme, useThemeStyles } from "../../components/ThemeContext";
 import { friendlyDay, time } from "../../format";
 import { useLanguage } from "../../i18n/LanguageContext";
 
 // The next visit, or an invitation to book one.
 export function UpcomingHero({ appointment }: { appointment?: Appointment }) {
+  const { colors } = useTheme();
   const styles = useThemeStyles(makeStyles);
   const { t, language } = useLanguage();
   const router = useRouter();
@@ -30,17 +32,22 @@ export function UpcomingHero({ appointment }: { appointment?: Appointment }) {
             <Pill label={t.statuses[appointment.status]} tone="light" />
           </View>
           <View style={styles.doctor}>
-            <Avatar name={appointment.doctor} size={56} round photo={doctorPhoto(appointment.doctorId)} />
+            <View style={styles.ring}>
+              <Avatar name={appointment.doctor} size={56} round photo={doctorPhoto(appointment.doctorId)} />
+            </View>
             <View style={styles.name}>
-              <Text variant="heading" style={styles.strong}>
+              <Text variant="title" style={[styles.strong, styles.doctorName]}>
                 {appointment.doctor}
               </Text>
               <Text style={styles.soft}>{appointment.clinic}</Text>
             </View>
           </View>
-          <Text style={[styles.strong, styles.when]}>
-            {`${friendlyDay(appointment.date, language, t)} · ${time(appointment.start, language)}`}
-          </Text>
+          <View style={styles.when}>
+            <MaterialCommunityIcons name="clock-outline" size={18} color={colors.onPrimary} />
+            <Text style={[styles.strong, styles.whenText]}>
+              {`${friendlyDay(appointment.date, language, t)} · ${time(appointment.start, language)}`}
+            </Text>
+          </View>
           <Button
             title={t.viewDetails}
             variant="light"
@@ -53,7 +60,7 @@ export function UpcomingHero({ appointment }: { appointment?: Appointment }) {
             {t.bookConfidence}
           </Text>
           <Text style={styles.soft}>{t.careFits}</Text>
-          <Button title={t.findDoctor} variant="light" onPress={() => router.navigate("/explore")} />
+          <Button title={t.findDoctor} icon="magnify" variant="light" onPress={() => router.navigate("/explore")} />
         </>
       )}
     </Card>
@@ -63,8 +70,18 @@ export function UpcomingHero({ appointment }: { appointment?: Appointment }) {
 const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   header: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: spacing.small },
   doctor: { flexDirection: "row", alignItems: "center", gap: spacing.medium },
+  ring: { padding: 3, borderRadius: radius.pill, backgroundColor: "rgba(255,255,255,0.3)" },
   name: { flex: 1 },
+  doctorName: { fontSize: 20, lineHeight: 28 },
   strong: { color: colors.onPrimary },
   soft: { color: "rgba(255,255,255,0.85)" },
-  when: { fontWeight: "700", marginBottom: spacing.small },
+  when: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.small,
+    padding: spacing.medium,
+    borderRadius: radius.medium,
+    backgroundColor: "rgba(255,255,255,0.14)",
+  },
+  whenText: { fontWeight: "700" },
 });

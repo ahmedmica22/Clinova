@@ -24,7 +24,7 @@
 <Loadable Loading="Loading" Error="@Error">
     @if (!_all)
     {
-        <SessionStrip Sessions="_sessions" CanClose="IsDoctor" OnClose="CloseAsync" />
+        <SessionStrip Sessions="_sessions" CanClose="CanCloseShownDay" OnClose="CloseAsync" />
     }
     <DataCard Title="Appointments">
         <Loadable Empty="_rows.Count == 0" EmptyText="No appointments to show."
@@ -49,6 +49,7 @@
     private IReadOnlyList<StaffSessionView> _sessions = [];
 
     private bool IsDoctor => User.IsInRole(Roles.Doctor);
+    private bool CanCloseShownDay => IsDoctor && _date <= ClinicTime.DateOf(Clock.GetUtcNow());
 
     protected override Task OnInitializedAsync()
     {
@@ -88,7 +89,12 @@
         return ReloadAsync();
     }
 
-    private Task CloseAsync(int sessionId) => ActAsync(() => Sessions.CloseSessionAsync(User, sessionId, default));
+    // A session may be closed before it ends and cannot be reopened, so ask first.
+    private async Task CloseAsync(int sessionId)
+    {
+        if (await Dialog.ConfirmAsync(L, "Close this session? It will take no more bookings."))
+            await ActAsync(() => Sessions.CloseSessionAsync(User, sessionId, default));
+    }
 
     private async Task<SlotChoice?> ChooseSlotAsync(string title, AppointmentRow? source) =>
         await Dialog.AskAsync<BookingDialog, SlotChoice>(L[title], new DialogParameters<BookingDialog>

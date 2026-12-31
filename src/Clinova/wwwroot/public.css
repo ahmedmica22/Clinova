@@ -1,0 +1,284 @@
+/* Sign in, doctor registration and the other pages outside the signed-in shell. */
+.public-shell {
+    display: grid;
+    grid-template-columns: minmax(320px, 2fr) 3fr;
+    min-height: 100vh;
+    background: var(--mud-palette-background);
+}
+
+.public-hero {
+    position: sticky;
+    top: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100vh;
+    padding: 40px;
+    color: white;
+    background: var(--clinova-gradient);
+    background-size: 160% 160%;
+    animation: drift 14s ease-in-out infinite alternate;
+}
+
+/* A faint dot grid gives the colour some depth. */
+.public-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.16) 1px, transparent 1px);
+    background-size: 22px 22px;
+    mask-image: linear-gradient(160deg, black, transparent 65%);
+}
+
+.public-hero > * {
+    position: relative;
+}
+
+.hero-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.6rem;
+    font-weight: 800;
+}
+
+.public-hero h2 {
+    font-size: clamp(1.8rem, 3.2vw, 2.9rem);
+    font-weight: 800;
+    line-height: 1.15;
+    animation: rise 0.8s var(--clinova-ease) 0.1s backwards;
+}
+
+.public-hero p {
+    max-width: 30rem;
+    margin-top: 14px;
+    opacity: 0.9;
+    animation: rise 0.8s var(--clinova-ease) 0.25s backwards;
+}
+
+.hero-features {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 30px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.hero-features li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: min(320px, 100%);
+    padding: 12px 16px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.11);
+    backdrop-filter: blur(8px);
+    font-weight: 700;
+    animation: slide-in 0.7s var(--clinova-ease) backwards;
+    transition: transform 0.3s var(--clinova-ease), background-color 0.3s;
+}
+
+.hero-features li:nth-child(1) { animation-delay: 0.35s; }
+.hero-features li:nth-child(2) { animation-delay: 0.48s; }
+.hero-features li:nth-child(3) { animation-delay: 0.61s; }
+
+.hero-features li:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: translateY(-3px);
+}
+
+.bubble {
+    position: absolute !important;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.09);
+    animation: float 9s ease-in-out infinite;
+}
+
+.bubble-1 { width: 260px; height: 260px; inset-inline-end: -80px; top: -60px; }
+.bubble-2 { width: 150px; height: 150px; inset-inline-start: -40px; bottom: 6%; animation-delay: -3s; }
+.bubble-3 { width: 80px; height: 80px; inset-inline-end: 18%; bottom: 8%; animation-delay: -6s; }
+
+.public-main {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    padding: 32px 20px;
+    background:
+        radial-gradient(34rem 24rem at 90% 10%, color-mix(in srgb, var(--mud-palette-primary) 12%, transparent), transparent 70%),
+        radial-gradient(28rem 20rem at 5% 95%, color-mix(in srgb, var(--mud-palette-info) 9%, transparent), transparent 70%);
+}
+
+.public-tools {
+    display: flex;
+    align-items: center;
+    align-self: flex-end;
+    gap: 0.5rem;
+    color: var(--mud-palette-primary);
+    font-weight: 700;
+}
+
+.theme-toggle {
+    display: inline-flex;
+    padding: 0.4rem;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    transition: background-color 0.2s, transform 0.35s var(--clinova-spring);
+}
+
+.theme-toggle:hover {
+    background: var(--clinova-tint);
+    transform: rotate(30deg);
+}
+
+.language-switch {
+    color: inherit;
+    text-decoration: none;
+    margin-inline: 0.5rem;
+    font-weight: 600;
+}
+
+.public-card {
+    width: min(500px, 100%);
+    margin: auto;
+    animation: rise 0.6s var(--clinova-ease) backwards;
+}
+
+.public-card .mud-paper {
+    box-shadow: 0 30px 60px -30px rgba(23, 43, 77, 0.35);
+}
+
+.plain-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    margin-bottom: 1rem;
+}
+
+.plain-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+.field-pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+    gap: 0.85rem;
+}
+
+.plain-form input, .plain-form select, .plain-form textarea {
+    min-width: 0;
+    padding: 0.75rem 0.9rem;
+    border: 1.5px solid var(--mud-palette-lines-default);
+    border-radius: 12px;
+    font: inherit;
+    font-weight: 400;
+    font-size: 0.95rem;
+    background: var(--mud-palette-surface);
+    color: inherit;
+    transition: border-color 0.2s, box-shadow 0.25s;
+}
+
+.plain-form input:hover, .plain-form select:hover {
+    border-color: color-mix(in srgb, var(--mud-palette-primary) 55%, transparent);
+}
+
+.plain-form input:focus, .plain-form select:focus, .plain-form textarea:focus {
+    outline: none;
+    border-color: var(--mud-palette-primary);
+    box-shadow: 0 0 0 4px var(--clinova-tint);
+}
+
+.plain-form select option {
+    background: var(--mud-palette-surface);
+}
+
+.plain-form button[type=submit] {
+    position: relative;
+    overflow: hidden;
+    margin-top: 0.3rem;
+    padding: 0.85rem;
+    border: 0;
+    border-radius: 12px;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    background: var(--clinova-gradient);
+    color: white;
+    transition: transform 0.15s var(--clinova-ease), box-shadow 0.25s;
+}
+
+/* A light that passes over the button under the pointer. */
+.plain-form button[type=submit]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.28) 50%, transparent 70%);
+    transform: translateX(-100%);
+    transition: transform 0.6s var(--clinova-ease);
+}
+
+.plain-form button[type=submit]:hover::after {
+    transform: translateX(100%);
+}
+
+.plain-form button[type=submit]:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--clinova-lift);
+}
+
+.plain-form button[type=submit]:active {
+    transform: scale(0.98);
+}
+
+.registration-uploads {
+    display: grid;
+    gap: 12px;
+}
+
+.plain-form .registration-upload {
+    gap: 6px;
+    padding: 12px;
+    border: 1.5px dashed var(--mud-palette-lines-inputs);
+    border-radius: 14px;
+    background: var(--clinova-tint);
+    transition: border-color 0.2s;
+}
+
+.plain-form .registration-upload:hover {
+    border-color: var(--mud-palette-primary);
+}
+
+.plain-form .registration-upload input {
+    width: 100%;
+    padding: 6px;
+    font-size: 0.85rem;
+}
+
+@media (max-width: 840px) {
+    .public-shell {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto 1fr;
+    }
+
+    .public-hero {
+        position: relative;
+        height: auto;
+        gap: 18px;
+        padding: 24px;
+    }
+
+    .public-hero p, .hero-features {
+        display: none;
+    }
+}

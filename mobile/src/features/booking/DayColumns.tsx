@@ -1,9 +1,10 @@
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { Pressable, StyleSheet, View } from "react-native";
 import type { Session } from "../../api/types";
-import { PressScale } from "../../components/motion";
+import { chevrons } from "../../components/icons";
+import { FadeIn, PressScale } from "../../components/motion";
 import { Text } from "../../components/Text";
-import { radius, spacing } from "../../components/theme";
+import { gradients, radius, shadows, spacing } from "../../components/theme";
 import type { ThemeColors } from "../../components/theme";
 import { useTheme, useThemeStyles } from "../../components/ThemeContext";
 import { friendlyDay, time } from "../../format";
@@ -22,15 +23,15 @@ interface Props {
 export function DayColumns({ days, sessions, selected, onSelect, onPrevious, onNext }: Props) {
   const styles = useThemeStyles(makeStyles);
   const { t, language, direction } = useLanguage();
-  const rtl = direction === "rtl";
+  const arrows = chevrons(direction);
   return (
     <View style={styles.row}>
-      <Arrow icon={rtl ? "chevron-right" : "chevron-left"} label={t.previous} onPress={onPrevious} />
+      <Arrow icon={arrows.back} label={t.previous} onPress={onPrevious} />
       {days.map((value, index) => {
         const open = sessions[index] ?? [];
         const empty = open.length === 0;
         return (
-          <View key={value} style={[styles.column, value === selected && styles.selected]}>
+          <FadeIn key={value} order={index} style={[styles.column, value === selected && styles.selected]}>
             <View style={styles.header}>
               <Text style={styles.onPrimary}>{friendlyDay(value, language, t)}</Text>
             </View>
@@ -53,10 +54,10 @@ export function DayColumns({ days, sessions, selected, onSelect, onPrevious, onN
             >
               <Text style={styles.onPrimary}>{t.book}</Text>
             </PressScale>
-          </View>
+          </FadeIn>
         );
       })}
-      <Arrow icon={rtl ? "chevron-left" : "chevron-right"} label={t.next} onPress={onNext} />
+      <Arrow icon={arrows.forward} label={t.next} onPress={onNext} />
     </View>
   );
 }
@@ -81,8 +82,8 @@ function Arrow({ icon, label, onPress }: { icon: "chevron-left" | "chevron-right
 const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   row: { flexDirection: "row", alignItems: "stretch", gap: 6 },
   column: { flex: 1, borderWidth: 2, borderColor: colors.border, borderRadius: radius.medium, overflow: "hidden", backgroundColor: colors.surface },
-  selected: { borderColor: colors.primary },
-  header: { minHeight: 52, alignItems: "center", justifyContent: "center", padding: 4, backgroundColor: colors.primaryFill },
+  selected: { borderColor: colors.primary, boxShadow: shadows.raised },
+  header: { minHeight: 52, alignItems: "center", justifyContent: "center", padding: 4, backgroundColor: colors.primaryFill, backgroundImage: gradients.brand },
   onPrimary: { color: colors.onPrimary, fontWeight: "700", textAlign: "center" },
   hours: { flex: 1, justifyContent: "center", gap: spacing.small, paddingVertical: spacing.large, paddingHorizontal: 4 },
   time: { fontWeight: "700", textAlign: "center" },

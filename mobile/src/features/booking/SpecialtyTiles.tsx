@@ -1,15 +1,15 @@
 import { useRouter } from "expo-router";
-import { MaterialCommunityIcons } from "@expo/vector-icons";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { ScrollView, StyleSheet } from "react-native";
 import type { Option } from "../../api/types";
+import { IconBadge } from "../../components/IconBadge";
 import { FadeIn, PressScale } from "../../components/motion";
 import { Text } from "../../components/Text";
-import { radius, spacing } from "../../components/theme";
+import { radius, shadows, spacing } from "../../components/theme";
 import type { ThemeColors } from "../../components/theme";
-import { useTheme, useThemeStyles } from "../../components/ThemeContext";
+import { useThemeStyles } from "../../components/ThemeContext";
+import { specialtyIcon } from "./specialtyIcon";
 
 export function SpecialtyTiles({ specialties }: { specialties: Option[] }) {
-  const { colors } = useTheme();
   const styles = useThemeStyles(makeStyles);
   const router = useRouter();
   return (
@@ -22,9 +22,7 @@ export function SpecialtyTiles({ specialties }: { specialties: Option[] }) {
             style={styles.tile}
             onPress={() => router.navigate({ pathname: "/explore", params: { specialtyId: specialty.id } })}
           >
-            <View style={styles.badge}>
-              <MaterialCommunityIcons name="stethoscope" size={24} color={colors.primary} />
-            </View>
+            <IconBadge icon={specialtyIcon(specialty.name)} size={48} />
             <Text variant="muted" numberOfLines={2} style={styles.name}>
               {specialty.name}
             </Text>
@@ -36,7 +34,7 @@ export function SpecialtyTiles({ specialties }: { specialties: Option[] }) {
 }
 
 const makeStyles = (colors: ThemeColors) => StyleSheet.create({
-  row: { flexDirection: "row", gap: spacing.small },
+  row: { flexDirection: "row", gap: spacing.small, paddingVertical: 4 },
   cell: { width: 112 },
   tile: {
     alignItems: "center",
@@ -44,12 +42,12 @@ const makeStyles = (colors: ThemeColors) => StyleSheet.create({
     backgroundColor: colors.surface,
     borderColor: colors.border,
     borderWidth: 1,
-    borderRadius: radius.medium,
+    borderRadius: radius.large,
     paddingVertical: spacing.medium,
     paddingHorizontal: 4,
-    minHeight: 108,
+    minHeight: 112,
     justifyContent: "center",
+    boxShadow: shadows.card,
   },
-  badge: { width: 44, height: 44, borderRadius: radius.medium, backgroundColor: colors.tint, alignItems: "center", justifyContent: "center" },
   name: { textAlign: "center", fontWeight: "600" },
 });

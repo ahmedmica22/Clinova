@@ -70,10 +70,11 @@ public sealed class SessionService(IClinovaDbContextFactory factory, TimeProvide
             ?? throw new KeyNotFoundException();
         if (!await BookingAccess.IsStaffForSessionAsync(db, actor, session, AppointmentAccess.Doctor, ct))
             throw new UnauthorizedAccessException();
-        if (clock.GetUtcNow() < ClinicTime.ToUtc(session.Date, session.EndTime) ||
-            await db.Appointments.AnyAsync(a => a.WorkingSessionId == id &&
+        if (session.Date > ClinicTime.DateOf(clock.GetUtcNow()))
+            throw new InvalidOperationException("A session can be closed from its own day.");
+        if (await db.Appointments.AnyAsync(a => a.WorkingSessionId == id &&
                 Appointment.ActiveStatuses.Contains(a.Status), ct))
-            throw new InvalidOperationException("Resolve all appointments and wait until the session ends.");
+            throw new InvalidOperationException("Resolve all appointments before closing the session.");
         session.Close();
         var userId = await db.RequireUserAsync(actor, ct);
         db.Audit(userId, "SessionClosed", nameof(WorkingSession), session.Id, clock.GetUtcNow());

@@ -104,7 +104,7 @@ Approved by the user for Phase 06:
 - Check-in and consultation start are allowed only on the session date (Egypt local date).
 - A follow-up visit date must be within the doctor's follow-up window, counted from completion; the current doctor settings apply; one active follow-up per completed new consultation.
 - A queue no-show consumes capacity; checked-in patients keep queue-number priority.
-- A session can be closed only after its end time, with no unresolved bookings.
+- A doctor can close a session from its own day, before its end time too, with no unresolved bookings; a closed session takes no more bookings (approved 2026-12-31).
 
 Approved by the user for Phase 07 (2026-12-30):
 - A doctor with a booking for the patient reads all of the patient's records; this replaces the separate consent step.

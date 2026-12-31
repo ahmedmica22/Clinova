@@ -1,98 +1,69 @@
 # Clinova repository structure
 
-This is the target structure, not a request to create empty folders/files prematurely. Keep generated template-required files in their appropriate locations. Use one production .NET project/assembly for the web and API. The mobile workspace is separate.
-
-## Immediately after extracting the handoff
-
-```text
-Clinova/
-├── AGENTS.md
-├── README.md
-├── START_CODEX.txt
-└── docs/
-    ├── REQUIREMENTS.md
-    ├── ARCHITECTURE.md
-    ├── DATABASE.md
-    ├── FOLDER_STRUCTURE.md
-    ├── IMPLEMENTATION_PLAN.md
-    ├── PROGRESS.md
-    └── database/
-        ├── Clinova_Complete_ERD_V1_1.pdf
-        ├── Clinova_Entities_Data_Dictionary_V1_1.pdf
-        └── Clinova_ERD_Source_V1_1.dbml
-```
-
-## Target repository after implementation
+This describes the repository as it is. There is one production .NET project and assembly for the
+web and the API; the patient app is a separate workspace. Add a folder only when something needs it.
 
 ```text
 Clinova/
-├── AGENTS.md
+├── AGENTS.md                    # engineering rules
 ├── README.md
-├── START_CODEX.txt
+├── Clinova.sln
+├── global.json                  # .NET SDK version
 ├── .editorconfig
 ├── .gitignore
-├── Clinova.sln
-├── docs/
-│   ├── REQUIREMENTS.md
-│   ├── ARCHITECTURE.md
-│   ├── DATABASE.md
-│   ├── FOLDER_STRUCTURE.md
-│   ├── IMPLEMENTATION_PLAN.md
-│   ├── PROGRESS.md
-│   └── database/
-├── src/
-│   └── Clinova/
-│       ├── Clinova.csproj
-│       ├── Program.cs
-│       ├── appsettings.json
-│       ├── appsettings.Development.json
-│       ├── Properties/
-│       ├── Domain/
-│       │   ├── Entities/
-│       │   ├── Enums/
-│       │   ├── ValueObjects/
-│       │   └── Exceptions/
-│       ├── Application/
-│       │   ├── Interfaces/
-│       │   ├── Services/
-│       │   ├── DTOs/
-│       │   └── Mapping/
-│       ├── Infrastructure/
-│       │   ├── Persistence/
-│       │   │   ├── ApplicationDbContext.cs
-│       │   │   ├── Configurations/
-│       │   │   ├── Migrations/
-│       │   │   └── Seeding/
-│       │   ├── Identity/
-│       │   ├── Payments/
-│       │   ├── Notifications/
-│       │   ├── AI/
-│       │   └── BackgroundServices/
-│       ├── Presentation/
-│       │   ├── Controllers/
-│       │   ├── Hubs/
-│       │   ├── Authorization/
-│       │   └── Middleware/
-│       ├── Components/
-│       │   ├── App.razor
-│       │   ├── Routes.razor
-│       │   ├── _Imports.razor
-│       │   ├── Layout/
-│       │   ├── Pages/
-│       │   │   ├── Account/
-│       │   │   ├── Admin/
-│       │   │   ├── Doctor/
-│       │   │   └── Receptionist/
-│       │   └── Shared/
-│       ├── Extensions/
-│       ├── Options/
-│       └── wwwroot/
-└── mobile/                      # React Native, created in Phase 11
-    ├── package.json
-    └── src/                     # feature-based organization as needed
+├── .config/dotnet-tools.json    # the EF Core command-line tool
+├── docs/                        # requirements, architecture, database, plan, progress, limits
+│   └── database/                # ERD and data dictionary (PDF), editable DBML
+├── src/Clinova/
+│   ├── Program.cs               # composition root
+│   ├── SharedText.cs            # key type of the shared translations
+│   ├── appsettings*.json
+│   ├── Properties/
+│   ├── Extensions/              # service and middleware registration
+│   ├── Domain/
+│   │   ├── ClinicTime.cs
+│   │   ├── Entities/
+│   │   └── Enums/
+│   ├── Application/
+│   │   ├── Common/              # access checks and rules shared by the services
+│   │   ├── DTOs/
+│   │   ├── Interfaces/          # ports that Infrastructure and Presentation implement
+│   │   └── Services/            # use cases
+│   ├── Infrastructure/
+│   │   ├── Identity/            # accounts, sign-in, tokens
+│   │   ├── Notifications/       # mock push sender and the delivery worker
+│   │   ├── Payments/            # mock gateway
+│   │   ├── Persistence/         # DbContext, Configurations/, Migrations/, Seeding/
+│   │   └── Storage/             # protected uploads
+│   ├── Presentation/
+│   │   ├── Controllers/         # REST API and the management form posts
+│   │   └── LiveUpdates/         # in-process refresh of management screens
+│   ├── Components/              # Blazor management web
+│   │   ├── App.razor, Routes.razor, _Imports.razor
+│   │   ├── Layout/
+│   │   ├── Dialogs/
+│   │   ├── Records/             # medical record card
+│   │   ├── Shared/              # reusable components and UI helpers
+│   │   └── Pages/               # Admin/, Dashboard/, Doctor/, Staff/ and the single pages
+│   ├── Resources/               # Arabic translations
+│   └── wwwroot/                 # styles, icon and theme script
+└── mobile/                      # Expo (React Native) patient app
+    ├── app.json, package.json, tsconfig.json
+    ├── assets/                  # app icons
+    └── src/
+        ├── app/                 # screens; every file is an Expo Router route
+        ├── features/            # account, appointments, booking, notifications, push, records, session
+        ├── components/          # shared UI, theme and hooks
+        ├── api/                 # HTTP client, tokens and server types
+        ├── i18n/                # English and Arabic
+        └── format.ts            # dates and times
 ```
 
-An SDK-generated .slnx may be used instead of .sln only after reporting the template/SDK choice; keep one solution. A dedicated test project under tests/ can be proposed when needed; it is not a production assembly and requires the user's approval before creation. Keep framework-generated Identity account components/endpoints in the required location, even if it differs from the illustrative Account folder above. Do not create empty placeholders for phases not yet started.
+Local, ignored folders (`.local/` verification scripts, `bin/`, `obj/`, `App_Data/` uploads,
+`node_modules/`, `.expo/`) are not part of the repository.
+
+A test project under `tests/` can be proposed when needed; it is not a production assembly and
+requires the user's approval before creation.
 
 ## Official naming
 - Product: Clinova; tagline: Connected Care. Simplified.

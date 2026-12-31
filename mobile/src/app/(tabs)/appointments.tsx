@@ -2,11 +2,12 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Card } from "../../components/Card";
 import { EmptyState } from "../../components/EmptyState";
-import { Chips } from "../../components/Chips";
 import { Loadable } from "../../components/Loadable";
 import { Screen } from "../../components/Screen";
-import { Text } from "../../components/Text";
+import { Segmented } from "../../components/Segmented";
+import { useTheme } from "../../components/ThemeContext";
 import { AppointmentSummary } from "../../features/appointments/AppointmentSummary";
+import { stripeOf } from "../../features/appointments/appointmentTone";
 import { byTime, isUpcoming } from "../../features/appointments/isUpcoming";
 import { useAppointments } from "../../features/appointments/useAppointments";
 import { useLanguage } from "../../i18n/LanguageContext";
@@ -14,12 +15,17 @@ import { useLanguage } from "../../i18n/LanguageContext";
 export default function Bookings() {
   const router = useRouter();
   const { t } = useLanguage();
+  const { colors } = useTheme();
   const appointments = useAppointments();
   const [view, setView] = useState<"upcoming" | "past">("upcoming");
+  const nothing =
+    view === "upcoming"
+      ? { icon: "calendar-plus" as const, message: t.noUpcomingBookings,
+          action: { title: t.findDoctor, onPress: () => router.navigate("/explore") } }
+      : { icon: "history" as const, message: t.noPastVisits };
   return (
     <Screen onRefresh={appointments.reload} refreshing={appointments.loading}>
-      <Chips
-        stretch
+      <Segmented
         selected={view}
         onSelect={setView}
         options={[
@@ -27,17 +33,18 @@ export default function Bookings() {
           { value: "past", label: t.pastVisits },
         ]}
       />
-      <Loadable load={appointments}>
+      <Loadable load={appointments} empty={nothing}>
         {(list) => {
           const shown = list.filter((appointment) => isUpcoming(appointment) === (view === "upcoming")).sort(byTime);
           if (view === "past") shown.reverse(); // the latest visit first
           return (
             <>
-              {shown.length === 0 && <EmptyState />}
+              {shown.length === 0 && <EmptyState {...nothing} />}
               {shown.map((appointment, index) => (
                 <Card
-                  key={appointment.id}
+                  key={`${view}-${appointment.id}`}
                   order={index}
+                  stripe={stripeOf(appointment.status, colors)}
                   onPress={() => router.push({ pathname: "/appointment/[id]", params: { id: appointment.id } })}
                 >
                   <AppointmentSummary appointment={appointment} />

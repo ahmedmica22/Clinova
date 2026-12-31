@@ -9,12 +9,10 @@ Clinova is an original clinic booking and management system. This repository hol
 - **docs/ARCHITECTURE.md** — single-assembly Clean Architecture-inspired structure, integrations and naming conventions.
 - **docs/DATABASE.md** — machine-readable entity dictionary and relationship register, plus database invariants.
 - **docs/database/** — presentation PDFs and editable DBML for the same 27-entity logical design. The Identity UserRole join and other Identity infrastructure tables are additional. DBML is illustrative; it is not a validated physical migration.
-- **docs/FOLDER_STRUCTURE.md** — root folder, target src/Clinova structure and naming.
+- **docs/FOLDER_STRUCTURE.md** — the repository layout and naming.
 - **docs/IMPLEMENTATION_PLAN.md** — all 13 phases, tasks, acceptance gates and unresolved decisions.
 - **docs/PROGRESS.md** — status tracker for all 13 phases.
-- **START_CODEX.txt** — suggested first request.
-
-Extract these files at the root of a new project/repository (or merge the documentation into an existing repository without overwriting conflicting files). Open the folder with Codex. Give it the request in START_CODEX.txt. Start Phase 01, then approve each phase before continuation. Keep the root AGENTS.md available while implementing.
+- **docs/LIMITATIONS.md** — what is simulated, unverified or not done.
 
 No API keys, real patient information, or real payment credentials are included. Nothing here deploys a server. Review all generated migrations before using an actual database.
 
@@ -52,8 +50,7 @@ the `ConnectionStrings__ClinovaDb` environment variable. Use your own disposable
 SQL Server instance and integrated authentication where available. Keep
 credentials out of source control.
 
-Apply both migrations (InitialCreate and IncludeCompletedInActiveSlotIndex).
-From the repository root, generate a review script with
+Apply all migrations. From the repository root, generate a review script with
 `dotnet ef migrations script --project src/Clinova`. After reviewing the script
 and confirming the target database, run
 `dotnet ef database update --project src/Clinova`. The initial migration includes

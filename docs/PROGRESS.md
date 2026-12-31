@@ -16,7 +16,7 @@ continue through the remaining phases; finished ones are marked Awaiting review.
 | 09 | Live refresh & Notifications | Awaiting review | Live update, inbox, reminder and retry checks passed; push is simulated. |
 | 10 | MudBlazor Dashboards | Awaiting review | Admin, doctor and receptionist screens walked through in a browser in English and Arabic. |
 | 11 | React Native Patient Application | Blocked | Code complete and bundles for Android; not yet run on a device (Expo Go on the emulator is older than the app). |
-| 12 | Gemini AI Clinic Assistant | Awaiting review | Passed with the offline model; the Gemini adapter is untested against the real service. |
+| 12 | Gemini AI Clinic Assistant | Removed | Removed from the app and the server on 2026-12-30 at the owner's request. |
 | 13 | Testing, Polish & Deployment Preparation | Awaiting review | Passed for the server and web; load testing and device run not done. See docs/LIMITATIONS.md. |
 
 Use status: Not started / In progress / Blocked / Awaiting review / Approved. After each phase add a dated record of files changed, build/test commands, actual results, assumptions and open questions. Await review before starting the next phase.
@@ -883,3 +883,58 @@ Verification
 - Looked at on the test site in English: doctor overview, all-days appointments, profile, account,
   patient history, reports, administrator overview, verification details, users.
 - Mobile: type check and Android bundle pass. The app screens were not run on a device.
+
+## Design and motion pass on the web and patient app (2026-12-31)
+
+**What:** Restyled the management web (shell, cards, tables, statistics, empty and loading states,
+sign-in and doctor registration) and every screen of the patient app, with shared motion on both.
+
+**Why:** To make both apps more attractive and easier to read, without changing behaviour.
+
+**How:** Web changes are in `wwwroot` (`app.css`, `components.css`, new `public.css` and
+`motion.css`), the shared `EmptyState` and the pages that use it. App changes are shared components
+(`FadeIn`, `PressScale`, `Segmented`, `IconBadge`, `EmptyState`, `ErrorState`) used by the screens.
+No new packages; no business rule, API or authorization change. Animations follow the device
+reduced-motion setting. Also fixed: the app home screen stayed empty right after sign-in.
+
+**Verification:** `npm --prefix mobile run typecheck` passed. `dotnet build Clinova.sln` (separate
+output folder, because a running server locked the default one) passed with no warnings. Pages were
+viewed in a browser against a throwaway database in light and dark, English and Arabic. The app was
+viewed only as Expo web: not on a phone or emulator, so native shadows, gradients and transitions are
+unverified. The receptionist role and the queue-position card were not viewed.
+
+## Doctor can close a session early (2026-12-31)
+
+**What:** A doctor can close a session from its own day, without waiting for its end time. Bookings
+that are not finished still block closing, and a closed session takes no more bookings. The web asks
+for confirmation first.
+
+**Why:** Requested by the user; replaces the Phase 06 rule "only after its end time".
+
+**How:** `SessionService.CloseSessionAsync`, the appointments page, Arabic texts, and the rule in
+`REQUIREMENTS.md` and `IMPLEMENTATION_PLAN.md`. No migration.
+
+**Verification:** Build passed. On a throwaway database: an empty session of the day closed before its
+end; a booked one and a future one were refused; booking the closed session returned 409.
+`.local/verify-scheduling.ps1` was not run.
+
+## Second clean-up pass over server, web and patient app (2026-12-31)
+
+**What:** Removed what nothing used: an unused injected service, field and component parameter in
+the web, template CSS rules, 14 Arabic texts left from the removed assistant and old screens, and in
+the app `components/Row.tsx` and `assets/splash-icon.png`. In the app, the random id, the
+direction arrows, the action outcome type and the registration checks are now each declared once,
+outside the screens. `FOLDER_STRUCTURE.md`, `README.md` and `LIMITATIONS.md` match the code again.
+
+**Why:** Requested by the user: cleaner code without unused files or functions.
+
+**How:** No business rule, API, authorization, database or package change. `MedicalAccessConsent`
+stays: it is part of the agreed model. The older requirement, architecture, plan and database
+documents still describe the removed assistant and SignalR in places.
+
+**Verification:** Server build passed with no warnings (separate output folder, because a running
+server locked the default one). `npm --prefix mobile run typecheck` and an Android bundle export
+passed; the registration checks were run on seven inputs. All seven scripts of
+`.local/run-regression.ps1` passed, run from copies on a throwaway database and port 5199; the
+authentication script still warns that it could not delete its synthetic accounts. The app screens
+were not run on a device.

@@ -6,7 +6,6 @@ Clinova is a development build. Nothing is deployed and it is not ready for real
 - Card payments are a mock. No money moves. The mock charge runs inside the scheduling
   transaction; a real gateway needs a pending payment confirmed outside it.
 - Push notifications are recorded and marked sent by a fake sender. There is no FCM project.
-- The Gemini adapter was checked against a stub only: no key, model id or quota verified.
 - The patient app type-checks and bundles for Android but has not run on a device or
   emulator. iOS is untested.
 
@@ -27,4 +26,3 @@ Clinova is a development build. Nothing is deployed and it is not ready for real
 - Decide data retention, privacy notice and provider terms for clinical data.
 - Add monitoring, alerting and scheduled backups with restore drills.
 - Review dependency advisories: npm reports moderate ones in the Expo tooling.
-- The assistant's keyword checks cannot recognise every medical or identifying sentence.

@@ -4,6 +4,7 @@ import { useIdempotencyKeys } from "../../api/useIdempotencyKeys";
 import { BookingType, type Doctor, type Session } from "../../api/types";
 import { ActionMessage } from "../../components/ActionMessage";
 import { Loadable } from "../../components/Loadable";
+import { FadeIn } from "../../components/motion";
 import { Screen } from "../../components/Screen";
 import { Text } from "../../components/Text";
 import { useAction } from "../../components/useAction";
@@ -88,7 +89,9 @@ export default function Book() {
   return (
     <Screen onRefresh={sessions.reload} refreshing={sessions.loading}>
       {doctor ? <DoctorProfile doctor={doctor} /> : <Text variant="heading">{params.name}</Text>}
-      <Text variant="title" style={{ textAlign: "center" }}>{t.chooseAppointment}</Text>
+      <FadeIn order={2}>
+        <Text variant="title" style={{ textAlign: "center" }}>{t.chooseAppointment}</Text>
+      </FadeIn>
       <ActionMessage message={action.message} />
       <Loadable load={sessions}>
         {(lists) => (

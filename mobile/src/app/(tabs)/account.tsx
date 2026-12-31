@@ -2,9 +2,11 @@ import { useRouter } from "expo-router";
 import { StyleSheet, Switch, View } from "react-native";
 import { useTheme } from "../../components/ThemeContext";
 import { Button } from "../../components/Button";
-import { Chips } from "../../components/Chips";
+import { Card } from "../../components/Card";
+import { IconBadge } from "../../components/IconBadge";
 import { Loadable } from "../../components/Loadable";
 import { Screen } from "../../components/Screen";
+import { Segmented } from "../../components/Segmented";
 import { Text } from "../../components/Text";
 import { spacing } from "../../components/theme";
 import { MenuRow } from "../../features/account/MenuRow";
@@ -29,35 +31,41 @@ export default function Account() {
         {(data) => (
           <>
             <ProfileHeader profile={data} />
-            <MenuRow title={t.records} onPress={() => router.push("/records")} />
-            <MenuRow title={t.payments} onPress={() => router.push("/payments")} />
-            <MenuRow title={t.notifications} badge={notices.data?.unread} onPress={() => router.push("/notifications")} />
+            <MenuRow icon="folder-heart-outline" title={t.records} order={1} onPress={() => router.push("/records")} />
+            <MenuRow icon="credit-card-outline" title={t.payments} order={2} onPress={() => router.push("/payments")} />
+            <MenuRow icon="bell-outline" title={t.notifications} order={3} badge={notices.data?.unread}
+              onPress={() => router.push("/notifications")} />
             <ProfileForm profile={data} />
             <PasswordForm email={data.email ?? ""} />
           </>
         )}
       </Loadable>
-      <View style={[styles.appearance, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-        <Text variant="title">{t.darkMode}</Text>
-        <Switch accessibilityLabel={t.darkMode} value={dark} onValueChange={setDark}
-          trackColor={{ false: colors.border, true: colors.primaryFill }} />
-      </View>
-      <Text variant="muted">{t.language}</Text>
-      <Chips<Language>
-        stretch
-        selected={language}
-        onSelect={setLanguage}
-        options={[
-          { value: "ar", label: "العربية" },
-          { value: "en", label: "English" },
-        ]}
-      />
-      <Button title={t.signOut} variant="danger" onPress={signOut} />
+      <Card order={4}>
+        <View style={styles.setting}>
+          <IconBadge icon={dark ? "weather-night" : "white-balance-sunny"} />
+          <Text variant="title" style={styles.name}>{t.darkMode}</Text>
+          <Switch accessibilityLabel={t.darkMode} value={dark} onValueChange={setDark}
+            trackColor={{ false: colors.border, true: colors.primaryFill }} />
+        </View>
+        <View style={styles.setting}>
+          <IconBadge icon="translate" />
+          <Text variant="title" style={styles.name}>{t.language}</Text>
+        </View>
+        <Segmented<Language>
+          selected={language}
+          onSelect={setLanguage}
+          options={[
+            { value: "ar", label: "العربية" },
+            { value: "en", label: "English" },
+          ]}
+        />
+      </Card>
+      <Button title={t.signOut} icon="logout" variant="danger" onPress={signOut} />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  appearance: { flexDirection: "row", justifyContent: "space-between", alignItems: "center",
-    borderWidth: 1, borderRadius: 14, padding: spacing.medium },
+  setting: { flexDirection: "row", alignItems: "center", gap: spacing.medium },
+  name: { flex: 1 },
 });

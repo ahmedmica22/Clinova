@@ -1,5 +1,5 @@
 <PageTitle>@L[Title] - Clinova</PageTitle>
-<header class="page-heading">
+<header class="page-heading @(Hero ? "hero" : null)">
     <div>
         <MudText Typo="Typo.h4" HtmlTag="h1">@(Heading ?? L[Title])</MudText>
         @if (Subtitle is not null)
@@ -17,4 +17,7 @@
     [Parameter] public string? Heading { get; set; }
     [Parameter] public string? Subtitle { get; set; }
     [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    // Draws the heading as a coloured banner, for the landing page.
+    [Parameter] public bool Hero { get; set; }
 }

@@ -16,13 +16,16 @@ export function ProfileForm({ profile }: { profile: AccountProfile }) {
   const [firstName, setFirstName] = useState(profile.firstName);
   const [lastName, setLastName] = useState(profile.lastName);
   return (
-    <Card>
+    <Card order={5}>
+      <Text variant="title">{t.accountDetails}</Text>
       <Field label={t.firstName} value={firstName} onChangeText={setFirstName} autoCapitalize="words" />
       <Field label={t.lastName} value={lastName} onChangeText={setLastName} autoCapitalize="words" />
       <ActionMessage message={action.message} />
       <Button
         title={t.save}
-        disabled={action.busy || !firstName || !lastName}
+        icon="content-save-outline"
+        busy={action.busy}
+        disabled={!firstName || !lastName}
         onPress={() => action.run(() => api.post("/api/patient/account/profile", { firstName, lastName }), t.saved)}
       />
     </Card>

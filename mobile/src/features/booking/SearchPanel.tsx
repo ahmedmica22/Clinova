@@ -3,7 +3,7 @@ import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { Chips } from "../../components/Chips";
 import { Field } from "../../components/Field";
-import { PressScale } from "../../components/motion";
+import { FadeIn, PressScale } from "../../components/motion";
 import { Text } from "../../components/Text";
 import { radius, spacing } from "../../components/theme";
 import type { ThemeColors } from "../../components/theme";
@@ -56,23 +56,30 @@ export function SearchPanel({ name, onName, sort, onSort, filters, onFilters }: 
         {tool("filters", "filter-variant", t.filters, panel === "filters" || filtered)}
       </View>
       {panel === "sort" && (
-        <Chips
-          selected={sort}
-          onSelect={onSort}
-          options={[
-            { value: "fee", label: t.sortFee },
-            { value: "rating", label: t.sortRating },
-            { value: "earliest", label: t.sortEarliest },
-          ]}
-        />
+        <FadeIn>
+          <Chips
+            selected={sort}
+            onSelect={onSort}
+            options={[
+              { value: "fee", label: t.sortFee },
+              { value: "rating", label: t.sortRating },
+              { value: "earliest", label: t.sortEarliest },
+            ]}
+          />
+        </FadeIn>
       )}
-      {panel === "filters" && <DoctorFilters value={filters} onChange={onFilters} onClose={() => setPanel(null)} />}
+      {panel === "filters" && (
+        <FadeIn style={styles.filters}>
+          <DoctorFilters value={filters} onChange={onFilters} onClose={() => setPanel(null)} />
+        </FadeIn>
+      )}
     </>
   );
 }
 
 const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   location: { alignItems: "center", gap: 4 },
+  filters: { gap: spacing.medium, padding: spacing.large, borderRadius: radius.large, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
   place: { flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: colors.tint, borderRadius: radius.medium, paddingHorizontal: spacing.medium, paddingVertical: spacing.small },
   placeName: { fontWeight: "700" },
   tools: { flexDirection: "row", gap: spacing.small },

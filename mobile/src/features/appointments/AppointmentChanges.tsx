@@ -35,9 +35,9 @@ export function AppointmentChanges({ appointment, onChanged }: { appointment: Ap
 
   return (
     <>
-      {canReschedule && <Button title={t.reschedule} variant="outlined" onPress={() => book({ reschedule: id })} />}
-      {canFollowUp && <Button title={t.followUp} onPress={() => book({ followUp: id })} />}
-      {waiting && <Button title={t.cancel} variant="danger" disabled={action.busy} onPress={confirmCancel} />}
+      {canReschedule && <Button title={t.reschedule} icon="calendar-sync-outline" variant="outlined" onPress={() => book({ reschedule: id })} />}
+      {canFollowUp && <Button title={t.followUp} icon="calendar-plus" onPress={() => book({ followUp: id })} />}
+      {waiting && <Button title={t.cancel} icon="close-circle-outline" variant="danger" busy={action.busy} onPress={confirmCancel} />}
       <ActionMessage message={action.message} />
     </>
   );

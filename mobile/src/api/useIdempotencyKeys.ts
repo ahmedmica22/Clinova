@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import { randomId } from "./randomId";
 
 // Retrying the same action reuses its key, so the server does it only once.
 export function useIdempotencyKeys() {
@@ -7,7 +8,7 @@ export function useIdempotencyKeys() {
     keyFor(action: string) {
       let key = keys.current.get(action);
       if (!key) {
-        key = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+        key = randomId();
         keys.current.set(action, key);
       }
       return key;

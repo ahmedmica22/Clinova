@@ -2,7 +2,7 @@
     <div class="panel-title mb-1">@L["Live queue"]</div>
     @if (Waiting.Count == 0)
     {
-        <div class="muted">@L["Nobody is waiting."]</div>
+        <EmptyState Text="Nobody is waiting." Icon="@Icons.Material.Outlined.Weekend" Compact="true" />
     }
     @foreach (var row in Waiting)
     {

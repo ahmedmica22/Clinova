@@ -6,7 +6,7 @@ import { Card } from "../../components/Card";
 import { FadeIn, PressScale } from "../../components/motion";
 import { Pill } from "../../components/Pill";
 import { Text } from "../../components/Text";
-import { radius, spacing } from "../../components/theme";
+import { gradients, radius, spacing } from "../../components/theme";
 import type { ThemeColors } from "../../components/theme";
 import { useThemeStyles } from "../../components/ThemeContext";
 import { time } from "../../format";
@@ -34,7 +34,7 @@ export function SessionCard({ session, order, busy, onChoose }: Props) {
         <Pill label={queue ? t.queueBooking : t.fixedBooking} />
       </View>
       {queue ? (
-        <Button title={t.joinQueue} disabled={busy} onPress={() => onChoose(null, session.start)} />
+        <Button title={t.joinQueue} icon="account-clock-outline" busy={busy} onPress={() => onChoose(null, session.start)} />
       ) : (
         <>
           <View style={styles.slots}>
@@ -58,7 +58,8 @@ export function SessionCard({ session, order, busy, onChoose }: Props) {
             <FadeIn key={chosen.id}>
               <Button
                 title={`${t.confirmBooking} · ${time(chosen.start, language)}`}
-                disabled={busy}
+                icon="check"
+                busy={busy}
                 onPress={() => onChoose(chosen.id, chosen.start)}
               />
             </FadeIn>
@@ -73,7 +74,7 @@ const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   header: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: spacing.small },
   slots: { flexDirection: "row", flexWrap: "wrap", gap: spacing.small },
   slot: { borderRadius: radius.medium, backgroundColor: colors.tint, paddingHorizontal: spacing.large, paddingVertical: spacing.medium },
-  active: { backgroundColor: colors.primaryFill },
+  active: { backgroundColor: colors.primaryFill, backgroundImage: gradients.brand },
   time: { color: colors.primary, fontWeight: "700" },
   activeTime: { color: colors.onPrimary },
 });

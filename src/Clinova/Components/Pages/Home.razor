@@ -4,7 +4,7 @@
 @inject IServiceScopeFactory Scopes
 @inject TimeProvider Clock
 
-<PageHeading Title="Overview" Heading="@Greeting" Subtitle="@Subtitle">
+<PageHeading Title="Overview" Heading="@Greeting" Subtitle="@Subtitle" Hero="true">
     @if (User.IsInRole(Roles.Doctor))
     {
         <MudButton Variant="Variant.Filled" Color="Color.Primary" Href="/doctor/schedule">@L["View schedule"]</MudButton>

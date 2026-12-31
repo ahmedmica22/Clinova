@@ -1,4 +1,4 @@
-/* Page building blocks: headings, cards, tables, people, pills and forms. */
+/* Page building blocks: headings, cards, tables, people, pills, statistics, states and forms. */
 .page-heading {
     display: flex;
     flex-wrap: wrap;
@@ -6,6 +6,10 @@
     justify-content: space-between;
     gap: 16px;
     margin-bottom: 22px;
+}
+
+.page-heading h1 {
+    letter-spacing: -0.01em;
 }
 
 .page-subtitle {
@@ -25,7 +29,81 @@
     justify-content: flex-end;
 }
 
+/* The dashboard greeting, drawn as a banner. */
+.page-heading.hero {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    padding: 30px 32px;
+    border-radius: 24px;
+    color: white;
+    background: var(--clinova-gradient);
+    background-size: 180% 180%;
+    box-shadow: var(--clinova-lift);
+    animation: rise 0.5s var(--clinova-ease) backwards, drift 12s ease-in-out 0.5s infinite alternate;
+}
+
+.page-heading.hero::before,
+.page-heading.hero::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.1);
+    animation: float 9s ease-in-out infinite;
+}
+
+.page-heading.hero::before {
+    width: 220px;
+    height: 220px;
+    inset-inline-end: -60px;
+    top: -110px;
+}
+
+.page-heading.hero::after {
+    width: 110px;
+    height: 110px;
+    inset-inline-end: 24%;
+    bottom: -70px;
+    animation-delay: -4s;
+}
+
+.page-heading.hero .page-subtitle {
+    color: rgba(255, 255, 255, 0.88);
+}
+
+.page-heading.hero .mud-button-root {
+    background: white;
+    background-image: none;
+    color: #066673;
+    font-weight: 700;
+}
+
 /* ---------- Cards ---------- */
+.panel {
+    padding: 20px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.panel-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 1.02rem;
+}
+
+.panel-title::before {
+    content: "";
+    flex: none;
+    width: 4px;
+    height: 1.05em;
+    border-radius: 4px;
+    background: var(--clinova-gradient);
+}
+
 .mud-main-content .mud-paper.data-card {
     overflow: hidden;
     margin-bottom: 18px;
@@ -97,6 +175,14 @@
     border-bottom: 0;
 }
 
+.mud-main-content .mud-table-body .mud-table-row:hover {
+    box-shadow: inset 3px 0 0 var(--mud-palette-primary);
+}
+
+[dir="rtl"] .mud-main-content .mud-table-body .mud-table-row:hover {
+    box-shadow: inset -3px 0 0 var(--mud-palette-primary);
+}
+
 .strong {
     font-weight: 700;
 }
@@ -122,6 +208,33 @@
 .person-name {
     font-weight: 700;
     overflow-wrap: break-word;
+}
+
+.avatar {
+    position: relative;
+    overflow: hidden;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 13px;
+    background: var(--clinova-tint);
+    color: var(--mud-palette-primary);
+    font-weight: 700;
+    font-size: 0.85rem;
+}
+
+img.avatar {
+    object-fit: cover;
+}
+
+.avatar > .avatar-photo {
+    position: absolute;
+    inset: 0;
+    background-position: center;
+    background-size: cover;
 }
 
 .pill {
@@ -154,15 +267,44 @@
 .tone-neutral { --tone: var(--mud-palette-text-secondary); }
 
 /* ---------- Statistics ---------- */
+.stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 16px;
+}
+
 .mud-main-content .mud-paper.stat-card {
     position: relative;
+    overflow: hidden;
     display: flex;
     align-items: flex-start;
     gap: 14px;
+    padding: 18px 20px;
+    transition: transform 0.3s var(--clinova-ease), box-shadow 0.3s, border-color 0.3s;
 }
 
-.stat-grid {
-    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+/* A soft circle in the corner that grows under the pointer. */
+.stat-card::after {
+    content: "";
+    position: absolute;
+    inset-inline-end: -34px;
+    bottom: -44px;
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--tone) 10%, transparent);
+    pointer-events: none;
+    transition: transform 0.5s var(--clinova-ease);
+}
+
+.mud-main-content .mud-paper.stat-card:hover {
+    transform: translateY(-5px);
+    border-color: color-mix(in srgb, var(--tone) 55%, transparent);
+    box-shadow: 0 18px 34px -16px color-mix(in srgb, var(--tone) 55%, transparent);
+}
+
+.stat-card:hover::after {
+    transform: scale(1.7);
 }
 
 .stat-icon {
@@ -172,17 +314,55 @@
     justify-content: center;
     width: 46px;
     height: 46px;
-    border-radius: 13px;
+    border-radius: 14px;
     color: var(--tone);
     background: color-mix(in srgb, var(--tone) 13%, transparent);
 }
 
+.stat-card .stat-icon,
+.action-tile .stat-icon {
+    color: white;
+    background: linear-gradient(140deg, var(--tone), color-mix(in srgb, var(--tone) 68%, #000));
+    box-shadow: 0 10px 18px -10px var(--tone);
+    transition: transform 0.4s var(--clinova-spring);
+}
+
+.stat-card:hover .stat-icon,
+.action-tile:hover .stat-icon {
+    transform: rotate(-8deg) scale(1.1);
+}
+
 .stat-label {
     color: var(--mud-palette-text-secondary);
+    font-weight: 700;
+    font-size: 0.9rem;
 }
 
 .stat-value {
     color: var(--mud-palette-text-primary);
+    font-size: 2rem;
+    font-weight: 800;
+    line-height: 1.25;
+}
+
+/* The number is drawn by these rules, so they stay with the card: without them it is blank. */
+@property --count {
+    syntax: "<integer>";
+    inherits: false;
+    initial-value: 0;
+}
+
+.count-up {
+    counter-reset: count var(--count);
+    animation: count-up 1.1s var(--clinova-ease) backwards;
+}
+
+.count-up::after {
+    content: counter(count);
+}
+
+@keyframes count-up {
+    from { --count: 0; }
 }
 
 .stat-value.stat-text {
@@ -192,15 +372,92 @@
 
 .stat-link {
     position: absolute;
+    z-index: 1;
     inset: 0;
     border-radius: inherit;
+}
+
+/* ---------- Dashboard ---------- */
+.queue-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--mud-palette-lines-default);
+}
+
+.queue-row:last-child {
+    border-bottom: 0;
+}
+
+.queue-state {
+    margin-inline-start: auto;
+    padding: 2px 12px;
+    border-radius: 999px;
+    background: var(--clinova-tint);
+    color: var(--mud-palette-primary);
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 14px;
+    height: 180px;
+    padding-top: 12px;
+}
+
+.bar-column {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    height: 100%;
+}
+
+.bar {
+    width: 100%;
+    max-width: 46px;
+    min-height: 6px;
+    border-radius: 10px 10px 4px 4px;
+    background: linear-gradient(180deg,
+        color-mix(in srgb, var(--mud-palette-primary) 58%, transparent),
+        color-mix(in srgb, var(--mud-palette-primary) 20%, transparent));
+    transform-origin: bottom;
+    animation: grow 0.9s var(--clinova-spring) both;
+    animation-delay: calc(var(--index) * 70ms);
+    transition: filter 0.2s, width 0.2s;
+}
+
+.bar-column:hover .bar {
+    filter: brightness(1.2);
+}
+
+.bar-column:hover .muted {
+    color: var(--mud-palette-primary);
+    font-weight: 700;
+}
+
+/* The last column is today. */
+.bar-column:last-child .bar {
+    background: linear-gradient(180deg, #16b8b4, #087f8c);
+    box-shadow: var(--clinova-lift);
+}
+
+.session-name {
+    color: var(--mud-palette-primary);
+    font-size: 1.25rem;
+    font-weight: 800;
 }
 
 /* ---------- Tiles ---------- */
 .tile-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-    gap: 14px;
+    gap: 16px;
 }
 
 .tile-grid.wide {
@@ -211,10 +468,18 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
-    padding: 16px;
+    padding: 18px;
     border: 1px solid var(--mud-palette-lines-default);
-    border-radius: 14px;
+    border-radius: 18px;
     background: var(--mud-palette-surface);
+    box-shadow: var(--clinova-shadow);
+    transition: border-color 0.25s, transform 0.3s var(--clinova-ease), box-shadow 0.3s;
+}
+
+.tile:hover {
+    border-color: color-mix(in srgb, var(--mud-palette-primary) 55%, transparent);
+    transform: translateY(-3px);
+    box-shadow: var(--clinova-lift);
 }
 
 .tile-head {
@@ -237,37 +502,83 @@ a.action-tile {
     color: var(--mud-palette-text-primary);
     font-weight: 700;
     text-decoration: none;
-    transition: border-color 0.2s, transform 0.25s var(--clinova-ease), box-shadow 0.25s;
 }
 
-a.action-tile:hover {
+.tile-button {
+    cursor: pointer;
+}
+
+.tile-button:focus-visible {
     border-color: var(--mud-palette-primary);
     transform: translateY(-3px);
-    box-shadow: var(--clinova-lift);
+}
+
+.tile-more {
+    justify-content: space-between;
+    color: var(--mud-palette-primary);
+    font-weight: 700;
 }
 
 /* ---------- Loading and empty ---------- */
 .loading-block {
-    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 18px 20px;
+}
+
+.loading-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.loading-row > div {
+    flex: 1;
 }
 
 .empty-state {
     display: flex;
+    flex: 1;
     flex-direction: column;
     align-items: center;
-    gap: 10px;
+    justify-content: center;
+    gap: 14px;
     padding: 38px 20px;
     color: var(--mud-palette-text-secondary);
     text-align: center;
 }
 
-.empty-state .mud-icon-root {
-    width: 58px;
-    height: 58px;
-    padding: 14px;
+.empty-state.compact {
+    padding: 20px 12px;
+    gap: 10px;
+}
+
+.empty-state > .mud-icon-root,
+.empty-icon {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
     border-radius: 50%;
     color: var(--mud-palette-primary);
     background: var(--clinova-tint);
+    animation: float 5s ease-in-out infinite;
+}
+
+.empty-state > .mud-icon-root {
+    padding: 16px;
+}
+
+.empty-icon::after {
+    content: "";
+    position: absolute;
+    inset: -8px;
+    border: 1.5px dashed color-mix(in srgb, var(--mud-palette-primary) 35%, transparent);
+    border-radius: 50%;
+    animation: spin 18s linear infinite;
 }
 
 /* ---------- Forms and details ---------- */
@@ -308,11 +619,32 @@ a.action-tile:hover {
 }
 
 .file-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
     padding: 14px;
-    border: 1px dashed var(--mud-palette-lines-inputs);
-    border-radius: 12px;
+    border: 1.5px dashed var(--mud-palette-lines-inputs);
+    border-radius: 14px;
     font-size: 0.85rem;
     font-weight: 700;
+    transition: border-color 0.2s, background-color 0.2s;
+}
+
+.file-field:hover {
+    border-color: var(--mud-palette-primary);
+    background: var(--clinova-tint);
+}
+
+input[type=file]::file-selector-button {
+    border: 0;
+    border-radius: 8px;
+    padding: 7px 12px;
+    margin-inline-end: 10px;
+    background: var(--mud-palette-primary);
+    color: var(--mud-palette-primary-text);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
 }
 
 .link-list {
@@ -330,16 +662,20 @@ a.action-tile:hover {
     border-radius: 10px;
     font-size: 0.85rem;
     font-weight: 600;
+    transition: border-color 0.2s, background-color 0.2s;
 }
 
-.mud-dialog {
-    border-radius: 18px;
+.link-list a:hover {
+    border-color: var(--mud-palette-primary);
+    background: var(--clinova-tint);
 }
 
 /* ---------- Notifications ---------- */
 .notice {
+    position: relative;
     display: flex;
     align-items: flex-start;
+    justify-content: flex-start;
     gap: 14px;
     width: 100%;
     padding: 16px 20px;
@@ -354,19 +690,27 @@ a.action-tile:hover {
 .notice.unread {
     background: var(--clinova-tint);
     cursor: pointer;
+    transition: background-color 0.2s, padding 0.25s var(--clinova-ease);
 }
 
-@media (max-width: 600px) {
-    .toolbar > .mud-input-control {
-        flex-basis: 100%;
-    }
+.notice.unread:hover {
+    background: color-mix(in srgb, var(--mud-palette-primary) 18%, transparent);
+    padding-inline-start: 26px;
+}
+
+.notice.unread::after {
+    content: "";
+    width: 9px;
+    height: 9px;
+    margin-inline-start: auto;
+    align-self: center;
+    flex: none;
+    border-radius: 50%;
+    background: var(--mud-palette-primary);
+    animation: pulse-dot 2s ease-out infinite;
 }
 
 /* ---------- Profile photo ---------- */
-img.avatar {
-    object-fit: cover;
-}
-
 .photo-card {
     display: flex;
     flex-direction: column;
@@ -384,29 +728,14 @@ img.avatar {
 }
 
 .avatar.photo-preview {
-    width: 88px;
-    height: 88px;
+    width: 104px;
+    height: 104px;
     flex: 0 0 auto;
+    border-radius: 30px;
+    box-shadow: 0 0 0 4px var(--mud-palette-surface), 0 0 0 7px var(--clinova-tint);
 }
 
 /* ---------- Doctor review ---------- */
-.tile-button {
-    cursor: pointer;
-    transition: border-color 0.2s, transform 0.2s;
-}
-
-.tile-button:hover,
-.tile-button:focus-visible {
-    border-color: var(--mud-palette-primary);
-    transform: translateY(-2px);
-}
-
-.tile-more {
-    justify-content: space-between;
-    color: var(--mud-palette-primary);
-    font-weight: 700;
-}
-
 .review {
     display: flex;
     flex-direction: column;
@@ -453,14 +782,12 @@ img.avatar {
     height: 480px;
 }
 
-.avatar {
-    position: relative;
-    overflow: hidden;
-}
+@media (max-width: 600px) {
+    .toolbar > .mud-input-control {
+        flex-basis: 100%;
+    }
 
-.avatar > .avatar-photo {
-    position: absolute;
-    inset: 0;
-    background-position: center;
-    background-size: cover;
+    .page-heading.hero {
+        padding: 22px 20px;
+    }
 }

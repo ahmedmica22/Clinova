@@ -3,7 +3,7 @@
     <div class="muted mb-3">@L["Next working session"]</div>
     @if (Session is null)
     {
-        <div class="muted">@L["No more sessions today."]</div>
+        <EmptyState Text="No more sessions today." Icon="@Icons.Material.Outlined.Bedtime" Compact="true" />
     }
     else
     {

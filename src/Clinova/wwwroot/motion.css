@@ -1,0 +1,102 @@
+/* Shared movement. The last rule switches all of it off for people who asked for less motion. */
+.page-enter {
+    animation: fade 0.3s ease backwards;
+}
+
+.page-enter > * {
+    animation: rise 0.5s var(--clinova-ease) backwards;
+}
+
+.page-enter > *:nth-child(2) { animation-delay: 70ms; }
+.page-enter > *:nth-child(3) { animation-delay: 140ms; }
+.page-enter > *:nth-child(n + 4) { animation-delay: 210ms; }
+
+.stagger > * {
+    animation: rise 0.55s var(--clinova-ease) backwards;
+}
+
+.stagger > *:nth-child(2) { animation-delay: 60ms; }
+.stagger > *:nth-child(3) { animation-delay: 120ms; }
+.stagger > *:nth-child(4) { animation-delay: 180ms; }
+.stagger > *:nth-child(5) { animation-delay: 240ms; }
+.stagger > *:nth-child(6) { animation-delay: 300ms; }
+.stagger > *:nth-child(7) { animation-delay: 360ms; }
+.stagger > *:nth-child(n + 8) { animation-delay: 420ms; }
+
+.app-drawer .mud-nav-link {
+    animation: slide-in 0.45s var(--clinova-ease) backwards;
+}
+
+.mud-table-body .mud-table-row, .queue-row, .notice {
+    animation: fade 0.45s ease backwards;
+}
+
+.mud-table-body .mud-table-row:nth-child(2), .queue-row:nth-child(3), .notice:nth-of-type(2) { animation-delay: 50ms; }
+.mud-table-body .mud-table-row:nth-child(3), .queue-row:nth-child(4), .notice:nth-of-type(3) { animation-delay: 100ms; }
+.mud-table-body .mud-table-row:nth-child(4), .queue-row:nth-child(5), .notice:nth-of-type(4) { animation-delay: 150ms; }
+.mud-table-body .mud-table-row:nth-child(n + 5), .queue-row:nth-child(n + 6), .notice:nth-of-type(n + 5) { animation-delay: 200ms; }
+
+.mud-overlay .mud-dialog {
+    animation: pop 0.32s var(--clinova-spring) backwards;
+}
+
+@keyframes rise {
+    from { opacity: 0; transform: translateY(16px); }
+}
+
+@keyframes fade {
+    from { opacity: 0; }
+}
+
+@keyframes slide-in {
+    from { opacity: 0; transform: translateX(-18px); }
+}
+
+[dir="rtl"] .app-drawer .mud-nav-link,
+[dir="rtl"] .hero-features li {
+    animation-name: slide-in-rtl;
+}
+
+@keyframes slide-in-rtl {
+    from { opacity: 0; transform: translateX(18px); }
+}
+
+@keyframes pop {
+    from { opacity: 0; transform: translateY(14px) scale(0.94); }
+}
+
+@keyframes grow {
+    from { transform: scaleY(0); }
+}
+
+@keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.5); }
+    100% { box-shadow: 0 0 0 8px rgba(22, 163, 74, 0); }
+}
+
+@keyframes pulse-dot {
+    0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--mud-palette-primary) 55%, transparent); }
+    70%, 100% { box-shadow: 0 0 0 8px transparent; }
+}
+
+@keyframes float {
+    50% { transform: translateY(-10px) scale(1.03); }
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes drift {
+    to { background-position: 100% 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-delay: 0ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}

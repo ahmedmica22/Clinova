@@ -32,6 +32,10 @@ export function useLoad<T>(key: string, fetch: () => Promise<T>): Load<T> {
 
   // Runs on focus, and again when the key changes while the screen is shown.
   useFocusEffect(useCallback(() => reload(), [key, reload]));
+  // The tab shown right after signing in can miss its focus event, which would leave it empty.
+  useEffect(() => {
+    if (latest.current.request === 0) reload();
+  }, [reload]);
   useEffect(() => {
     const appState = AppState.addEventListener("change", (state) => {
       if (state === "active") reload();

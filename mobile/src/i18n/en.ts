@@ -4,6 +4,13 @@ export const en = {
   notifications: "Notifications",
   appointment: "Appointment",
   payments: "Payments",
+  // Empty lists
+  noUpcomingBookings: "No upcoming appointments. Find a doctor and book your first one.",
+  noPastVisits: "Your past visits will appear here.",
+  noNotifications: "You are all caught up.",
+  noRecords: "Your visit records and prescriptions will appear here.",
+  noPayments: "Your payments will appear here.",
+  noDoctors: "No doctor matches your search.",
   // Common
   loading: "Loading…",
   retry: "Try again",

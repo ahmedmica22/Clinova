@@ -24,15 +24,17 @@ export function PasswordForm({ email }: { email: string }) {
   }
 
   return (
-    <Card>
+    <Card order={6}>
       <Text variant="title">{t.changePassword}</Text>
       <Field label={t.currentPassword} icon="lock-outline" value={currentPassword} onChangeText={setCurrent} secureTextEntry />
       <Field label={t.newPassword} icon="lock-outline" value={newPassword} onChangeText={setNew} secureTextEntry />
       <ActionMessage message={action.message} />
       <Button
         title={t.changePassword}
+        icon="lock-reset"
         variant="outlined"
-        disabled={action.busy || !currentPassword || !newPassword}
+        busy={action.busy}
+        disabled={!currentPassword || !newPassword}
         onPress={() => action.run(change, t.saved)}
       />
     </Card>

@@ -4,6 +4,7 @@ import { Modal, Pressable, StyleSheet, View } from "react-native";
 import { localDate } from "../format";
 import { useLanguage } from "../i18n/LanguageContext";
 import { Button } from "./Button";
+import { useReducedMotion } from "./reducedMotion";
 import { fieldStyles } from "./Field";
 import { Text } from "./Text";
 import { radius, spacing } from "./theme";
@@ -27,6 +28,7 @@ export function DateField({ label, value, onChange }: Props) {
   const styles = useThemeStyles(makeStyles);
   const { t, language, direction } = useLanguage();
   const [open, setOpen] = useState(false);
+  const reduced = useReducedMotion();
   const [draft, setDraft] = useState({ year: 2000, month: 1, day: 1 });
 
   const thisYear = new Date().getFullYear();
@@ -55,9 +57,10 @@ export function DateField({ label, value, onChange }: Props) {
           {value ? localDate(value, language, { day: "numeric", month: "long", year: "numeric" }) : t.chooseDate}
         </Text>
       </Pressable>
-      <Modal visible={open} transparent animationType="slide" onRequestClose={() => setOpen(false)}>
+      <Modal visible={open} transparent animationType={reduced ? "none" : "slide"} onRequestClose={() => setOpen(false)}>
         <Pressable accessibilityLabel={t.close} style={styles.backdrop} onPress={() => setOpen(false)} />
         <View style={[styles.sheet, { direction }]}>
+          <View style={styles.grabber} />
           <Text variant="title">{label}</Text>
           <View style={styles.columns}>
             <WheelColumn
@@ -98,4 +101,5 @@ const makeStyles = (colors: ThemeColors) => StyleSheet.create({
     gap: spacing.medium,
   },
   columns: { flexDirection: "row", gap: spacing.small },
+  grabber: { alignSelf: "center", width: 44, height: 5, borderRadius: radius.pill, backgroundColor: colors.border },
 });

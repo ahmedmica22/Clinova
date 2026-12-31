@@ -2,7 +2,7 @@
     <div class="panel-title mb-2">@L["Today's appointments"]</div>
     @if (Rows.Count == 0)
     {
-        <div class="muted">@L["No appointments on this day."]</div>
+        <EmptyState Text="No appointments on this day." Icon="@Icons.Material.Outlined.EventAvailable" Compact="true" />
     }
     else
     {
